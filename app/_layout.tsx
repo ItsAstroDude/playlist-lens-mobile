@@ -49,6 +49,7 @@ import { StartQueueSheet } from '@/components/queue/StartQueueSheet'
 import type { QueueItem } from '@/utils/queueCart'
 import { checkForUpdate, applyUpdate } from '@/utils/updates'
 import { startOutbox } from '@/utils/outbox'
+import { refreshSmart } from '@/utils/smartPlaylists'
 import {
   shouldShowTutorial, markTutorialSeen, shouldShowWhatsNew, markWhatsNewSeen,
 } from '@/utils/whatsNew'
@@ -205,10 +206,11 @@ export default function RootLayout() {
     flushErrors()
     // Weekly backup (2.0.47): a while after opening, so it never competes with the first
     // screen; it does nothing unless it's switched on, due, and there are new plays.
+    // The "every Monday" smart playlists (2.0.60) go along: once a week, if there are any.
     let backupTimer: ReturnType<typeof setTimeout> | null = null
     const backupSoon = () => {
       if (backupTimer) clearTimeout(backupTimer)
-      backupTimer = setTimeout(() => { maybeAutoBackup().catch(() => {}) }, 12_000)
+      backupTimer = setTimeout(() => { maybeAutoBackup().catch(() => {}); refreshSmart().catch(() => {}) }, 12_000)
     }
     backupSoon()
     const sub = AppState.addEventListener('change', s => {
@@ -267,6 +269,9 @@ export default function RootLayout() {
             <Stack.Screen name="taste"     options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="compare"   options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="recaps"    options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="eras"      options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="then"      options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="smart"     options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="history"   options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="artist"    options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="song"      options={{ animation: 'slide_from_right' }} />

@@ -19,6 +19,22 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.60',
+    name:    'Eras',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'Your 2026 in review: the year’s story now has your number one of every month, who you found, your eras and the big moments, and ends on a poster to save or share. Rewind › Year.',
+          'Eras: the phases you went through, on a timeline with the song that ruled each one. Rewind › All time.',
+          'Then vs now: this month next to the same month in earlier years. Who’s still here, who’s new, who faded away. Rewind › Month or Year.',
+          'Smart playlists: your top 50, songs on repeat, forgotten favourites and more, saved to Spotify in one tap. Turn on “Every Monday” to keep one fresh. Find them in Queue.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.59',
     name:    'Material You',
     date:    '2026-12-22',

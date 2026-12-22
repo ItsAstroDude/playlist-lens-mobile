@@ -4,6 +4,9 @@
  */
 import { periodTitle, type PeriodComparison, type SummaryKind } from '@/utils/listening'
 import type { ArtKind } from '@/hooks/useArtwork'
+import type { YearExtras } from '@/utils/yearReview'
+import { eraRange } from '@/utils/eras'
+import { milestoneTitle } from '@/utils/highlights'
 
 export type Palette = [string, string, string, string]
 export interface StorySlide {
@@ -36,6 +39,14 @@ export interface StorySlide {
   pyramid?: { name: string; value: string }[]
   /** A few songs with a title over them ("Tuesday's soundtrack", "At 22:00 you play"). */
   songs?:  { title: string; items: { name: string; artist: string; plays: number }[] }
+  /** The year's twelve months, each with its top artist (null: nothing played). */
+  months?: { label: string; artist: string | null }[]
+  /** Eras, oldest first. */
+  eras?:   { artist: string; range: string; value: string }[]
+  /** Things that happened: a big word or two, and what. */
+  moments?: { icon: 'musical-note' | 'flame' | 'time' | 'trophy'; big: string; text: string }[]
+  /** The song to play under this slide (else slideSongs picks one). */
+  song?:   SlideSong
 }
 
 export interface StoryOpts {
@@ -48,6 +59,10 @@ export interface StoryOpts {
   /** Most played in the peak hour / on the biggest day (storyData). */
   hourTracks?: { name: string; artist: string; uri: string | null; plays: number }[]
   dayTracks?:  { name: string; artist: string; uri: string | null; plays: number }[]
+  /** A year's extras (utils/yearReview): makes it the year in review. */
+  year?:       YearExtras
+  /** The year is as good as over (December), or over. */
+  review?:     boolean
 }
 
 const PALETTES: Palette[] = [
@@ -111,7 +126,7 @@ export function buildStory(c: PeriodComparison, opts: StoryOpts = {}): StorySlid
   // ── Intro: the period, over a wall of what you played ──
   slides.push(opts.all
     ? { id: 'intro', kicker: 'Everything you’ve played', big: 'All time', sub: `Since ${since} · tap to skip ahead · hold to pause`, palette: pal(0) }
-    : { id: 'intro', kicker: `Your ${w} in music`, big: periodTitle(s), sub: 'Tap to skip ahead · hold to pause', palette: pal(0) })
+    : { id: 'intro', kicker: opts.year && opts.review ? 'Your year in review' : `Your ${w} in music`, big: periodTitle(s), sub: 'Tap to skip ahead · hold to pause', palette: pal(0) })
   // Up to 12: the screen shows as many rows as fit.
   if (s.topTracks.length >= 3) slides[0].mosaic = s.topTracks.slice(0, 12).map(x => ({ kind: 'track' as const, name: x.name, artist: x.sub }))
 
@@ -143,6 +158,16 @@ export function buildStory(c: PeriodComparison, opts: StoryOpts = {}): StorySlid
     ...(opts.dayTracks?.length ? { songs: { title: `${peakName}’s soundtrack`, items: opts.dayTracks } } : {}),
   })
 
+  const Y = opts.year
+  const active = Y?.months.filter(Boolean).length ?? 0
+  if (Y && active >= 3) {
+    const n = new Set(Y.months.filter(Boolean).map(m => m!.artist)).size
+    slides.push({
+      id: 'months', kicker: 'Month by month', big: n === 1 ? 'One artist, all year' : `${n} different #1s`, palette: pal(4),
+      months: Y.months.map((m, i) => ({ label: MONTHS[i].slice(0, 3), artist: m?.artist ?? null })),
+    })
+  }
+
   // ── Top artists: #1 big, the rest under it ──
   const a = s.topArtists[0]
   if (a) {
@@ -165,6 +190,24 @@ export function buildStory(c: PeriodComparison, opts: StoryOpts = {}): StorySlid
     })
   }
 
+  if (Y?.found.length) {
+    const f = Y.found[0]
+    slides.push({
+      id: 'found', kicker: `You found them ${opts.past ? 'that' : 'this'} year`, big: '', palette: pal(0), listKind: 'artist',
+      hero: { kind: 'artist', name: f.name, meta: `${fmtListen(f.ms)} · ${f.plays.toLocaleString()} plays since` },
+      list: Y.found.slice(1).map(x => ({ name: x.name, value: fmtListen(x.ms) })),
+      ...(Y.foundSong ? { song: Y.foundSong } : {}),
+    })
+  }
+  if (Y?.eras.length) {
+    const e = [...Y.eras].sort((x, y) => y.ms - x.ms)[0]
+    slides.push({
+      id: 'eras', kicker: Y.eras.length === 1 ? 'You had an era' : 'You had eras', big: `Your ${e.artist} era`, palette: pal(2),
+      eras: Y.eras.map(x => ({ artist: x.artist, range: eraRange(x), value: fmtListen(x.ms) })),
+      ...(e.track ? { song: { name: e.track.name, artist: e.artist, uri: e.track.uri } } : {}),
+    })
+  }
+
   // ── When in the day ──
   if (s.clock && s.clock.some(v => v > 0)) {
     const h = s.clock.indexOf(Math.max(...s.clock))
@@ -183,9 +226,19 @@ export function buildStory(c: PeriodComparison, opts: StoryOpts = {}): StorySlid
     ...(s.topArtists.length >= 3 ? { pyramid: s.topArtists.slice(0, 10).map(x => ({ name: x.name, value: fmtListen(x.ms) })) } : {}),
   })
 
+  if (Y) {
+    const day = (t: number) => new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+    const m: NonNullable<StorySlide['moments']> = []
+    if (Y.firstSong) m.push({ icon: 'musical-note', big: day(Y.firstSong.t), text: `Your first song: ${Y.firstSong.name}${Y.firstSong.artist ? ` by ${Y.firstSong.artist}` : ''}` })
+    if (Y.bigDay) m.push({ icon: 'time', big: day(Y.bigDay.t), text: `Your biggest day: ${fmtListen(Y.bigDay.ms)}, ${Y.bigDay.plays.toLocaleString()} plays` })
+    if (Y.streak && Y.streak.length >= 3) m.push({ icon: 'flame', big: `${Y.streak.length} days`, text: `in a row with music, ${day(Y.streak.from)} – ${day(Y.streak.to)}` })
+    for (const x of Y.milestones.slice(-2)) m.push({ icon: 'trophy', big: milestoneTitle(x), text: `${day(x.t)}${x.kind === 'artists' ? (x.artist ? `: ${x.artist}` : '') : x.track ? `: ${x.track}` : ''}` })
+    if (m.length >= 2) slides.push({ id: 'moments', kicker: 'And then there was', big: 'The big moments', palette: pal(3), moments: m })
+  }
+
   slides.push(opts.all
     ? { id: 'outro', kicker: 'That’s all of it, so far', big: 'Keep listening', sub: 'Share your card, or tap to close.', palette: pal(0), share: true }
-    : { id: 'outro', kicker: opts.past ? `That was your ${w}` : `That’s your ${w}`, big: opts.past ? 'Nice one' : 'See you next one', sub: 'Share your card, or tap to close.', palette: pal(0), share: true })
+    : { id: 'outro', kicker: opts.past ? `That was your ${w}` : `That’s your ${w}`, big: opts.past ? 'Nice one' : 'See you next one', sub: Y ? 'Keep it as a poster or a card, or tap to close.' : 'Share your card, or tap to close.', palette: pal(0), share: true })
   return slides
 }
 
@@ -213,6 +266,7 @@ export function slideSongs(slides: StorySlide[], tracks: { name: string; sub?: s
   }
   let k = 0
   return slides.map(s => {
+    if (s.song) return s.song
     if (s.id === 'tracks') return song(top)
     if (s.id === 'artists') return song(byArtist)
     if (!pool.length) return song(top)

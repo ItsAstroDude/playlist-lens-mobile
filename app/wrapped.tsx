@@ -29,7 +29,8 @@ import { useNowPlayingGutter } from '@/hooks/useNowPlayingGutter'
 import type { QueueItem } from '@/utils/queueCart'
 import { confirmDialog } from '@/utils/dialog'
 import type { ArtKind } from '@/hooks/useArtwork'
-import { Icon } from '@/components/ui/Icon'
+import { Icon, type IconName } from '@/components/ui/Icon'
+import { reviewYear } from '@/utils/yearReview'
 import { useLoadTime, useRenderStart } from '@/utils/perf'
 import { RollingNumber, RackFocus, LiquidFill } from '@/components/motion'
 import { Bubble } from '@/components/motion/Bubble'
@@ -49,6 +50,7 @@ type Block =
   | { t: 'miles'; m: { reached: Milestone[]; next: NextMilestone[] } }
   | { t: 'years'; rows: { year: number; ms: number; topArtist: string; frac: number }[] }
   | { t: 'foot'; real: number; skipPct: number | null; podcast: number }
+  | { t: 'link'; key: string; icon: IconName; label: string; hint: string; path: '/eras' | '/then' | '/smart' }
   | { t: 'manage' }
   | { t: 'importCta' }
   // ── Period views (v1.8): this week / month / year from the play buffer ──
@@ -139,6 +141,7 @@ function buildBlocks(stats: WrappedStats, imported: boolean, years: number[], ex
     { t: 'hero', ms: stats.totalMs, since, artist: stats.topArtists[0]?.name },
     { t: 'pills', streams: stats.totalStreams, artists: stats.uniqueArtists, tracks: stats.uniqueTracks },
   ]
+  blocks.push({ t: 'link', key: 'eras', icon: 'hourglass-outline', label: 'Your eras', hint: 'The artists you went through a phase with, and when', path: '/eras' })
   if (extra.streaks?.longest) blocks.push({ t: 'streaks', s: extra.streaks })
   if (extra.miles && (extra.miles.reached.length || extra.miles.next.length)) blocks.push({ t: 'miles', m: extra.miles })
   if (artistRows.length) blocks.push({ t: 'list', key: 'artists', title: 'TOP ARTISTS · BY TIME', kind: 'artist', color: Colors.greenPrimary, rows: artistRows })
@@ -178,6 +181,7 @@ function buildPeriodBlocks(c: PeriodComparison, tracked: boolean, now: Date, ext
   const today = currentBucket(kind, now)
   blocks.push({ t: 'pTiles', plays: s.plays, playsDelta: c.deltaPlays, artists: s.artists, tracks: s.tracks })
   blocks.push({ t: 'pBars', kind, buckets: s.buckets, labels: bucketLabels(s), current: today })
+  if (kind !== 'week') blocks.push({ t: 'link', key: 'then', icon: 'git-compare-outline', label: 'Then vs now', hint: `This ${PERIOD_WORD[kind]} next to the same one in earlier years`, path: '/then' })
   if (kind === 'year') blocks.push({ t: 'heat', years: [new Date(s.start).getFullYear()] })
   if (extra.otd?.length) blocks.push({ t: 'otd', years: extra.otd })
 
@@ -428,7 +432,7 @@ export default function WrappedTab() {
             line={item.delta === null
               ? `listened this ${PERIOD_WORD[item.kind]}`
               : `${item.delta >= 0 ? '+' : ''}${item.delta}% vs last ${PERIOD_WORD[item.kind]} at this point`}
-            story={`Play your ${PERIOD_WORD[item.kind]}`} onStory={item.artist ? () => openStory(item.kind) : undefined} />
+            story={item.kind === 'year' && reviewYear()?.back === 0 ? `Play your ${item.title} in review` : `Play your ${PERIOD_WORD[item.kind]}`} onStory={item.artist ? () => openStory(item.kind) : undefined} />
         )
       case 'pTiles':
         // 2.0 Liquid: the headline numbers float as glass bubbles
@@ -482,6 +486,12 @@ export default function WrappedTab() {
         return <View style={styles.block}><MilestonesCard reached={item.m.reached} next={item.m.next} /></View>
       case 'heat':
         return <View style={styles.block}><CalendarHeatmap years={item.years} /></View>
+      case 'link':
+        return (
+          <Card style={styles.block}>
+            <ListRow icon={item.icon} label={item.label} hint={item.hint} onPress={() => { haptic.light(); router.push(item.path) }} last />
+          </Card>
+        )
       case 'importCta':
         return (
           <Card style={styles.block}>

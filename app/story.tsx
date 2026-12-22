@@ -12,6 +12,8 @@ import { Aurora, RollingNumber, RackFocus, useMotionReduced } from '@/components
 import { KineticText } from '@/components/motion/KineticText'
 import { ArtThumb } from '@/components/ui'
 import { ShareCard, CARD_W, CARD_H } from '@/components/story/ShareCard'
+import { YearPoster, POSTER_W, POSTER_H } from '@/components/story/YearPoster'
+import { StoryMonths, StoryEras, StoryMoments } from '@/components/story/YearVisuals'
 import { FitHeadline } from '@/components/story/FitHeadline'
 import { StoryMosaic, StoryClock, StorySongs, StoryCardPreview, StoryTime, StoryHero, StoryPyramid, previewMaxH } from '@/components/story/Visuals'
 import { useArtwork } from '@/hooks/useArtwork'
@@ -56,7 +58,7 @@ export default function StoryScreen() {
     return () => { alive = false }
   }, [kind, back])
   const slides = useMemo(
-    () => (data ? buildStory(data.comparison, { all: data.all, past: data.past, newArtists: data.newArtists, hourTracks: data.hourTracks, dayTracks: data.dayTracks }) : null),
+    () => (data ? buildStory(data.comparison, { all: data.all, past: data.past, newArtists: data.newArtists, hourTracks: data.hourTracks, dayTracks: data.dayTracks, year: data.year, review: data.past || new Date().getMonth() === 11 }) : null),
     [data],
   )
 
@@ -100,6 +102,10 @@ export default function StoryScreen() {
 
   // ── Share card ──
   const card = useRef<View>(null)
+  const posterRef = useRef<View>(null)
+  // A year ends on its poster; the story-sized card is a tap away.
+  const [asPoster, setAsPoster] = useState(true)
+  const poster = asPoster ? data?.year ?? null : null
   const [sharing, setSharing] = useState<null | 'share' | 'save'>(null)
   /** Make the card image, then share it or save it to the user's folder. */
   const cardAction = useCallback(async (action: 'share' | 'save') => {
@@ -111,12 +117,12 @@ export default function StoryScreen() {
     music.pause()
     setSharing(action)
     try {
-      const uri = await captureRef(card, { format: 'png', quality: 1, width: CARD_W * 3, height: CARD_H * 3 })
+      const uri = await captureRef(poster ? posterRef : card, { format: 'png', quality: 1, width: (poster ? POSTER_W : CARD_W) * 3, height: (poster ? POSTER_H : CARD_H) * 3 })
       if (action === 'share') {
         if (!(await Sharing.isAvailableAsync())) { showToast('Sharing isn’t available on this phone', 'alert-circle-outline'); return }
         await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share your story' })
       } else {
-        const name = `playlist-lens-${data.all ? 'all-time' : data.comparison.current.kind}-${new Date().toISOString().slice(0, 10)}`
+        const name = `playlist-lens-${poster ? 'poster-' : ''}${data.all ? 'all-time' : data.comparison.current.kind}-${new Date().toISOString().slice(0, 10)}`
         const r = await saveImageToFolder(uri, name)
         if (r === 'saved') { haptic.success(); showToast('Card saved', 'checkmark-circle') }
         else if (r === 'unsupported') await Sharing.shareAsync(uri, { mimeType: 'image/png' })
@@ -128,7 +134,7 @@ export default function StoryScreen() {
       music.resume()
       if (!reduced) run(Math.max(remaining.current, 1500))
     }
-  }, [sharing, data, reduced, run])
+  }, [sharing, data, poster, reduced, run])
 
   // Cover slides take their colours from the cover (like the Now Playing sheet).
   const artSlide = slides?.[i]?.art ?? slides?.[i]?.hero
@@ -206,7 +212,9 @@ export default function StoryScreen() {
     : about.kind === 'artist' ? artistHref(about.name)
     : about.kind === 'track' && about.artist ? songHref(about.name, about.artist)
     : null
-  const hasVisual = !!(s.hero || s.list || s.bars || s.compare || s.chips || s.mosaic || s.pyramid || s.clock || s.share)
+  const hasVisual = !!(s.hero || s.list || s.bars || s.compare || s.chips || s.mosaic || s.pyramid || s.clock || s.months || s.eras || s.moments || s.share)
+  // The cover screen has no room for the closing words and the card: the card wins.
+  const tightShare = !!s.share && SH < 620
   return (
     <View style={styles.root}>
       <Aurora colors={coverPalette ?? s.palette} style={StyleSheet.absoluteFill} dim={0.34} />
@@ -254,10 +262,10 @@ export default function StoryScreen() {
           </RackFocus>
         ) : null}
         <KineticText text={s.kicker} style={styles.kicker} stagger={60} containerStyle={s.art ? styles.center : undefined} />
-        {!s.big ? null : s.roll
+        {!s.big || tightShare ? null : s.roll
           ? <RollingNumber value={s.big} style={styles.big} unitStyle={styles.bigUnit} stagger={90} />
           : <FitHeadline text={s.big} style={styles.big} delay={260} stagger={110} containerStyle={s.art ? styles.center : undefined} />}
-        {s.sub ? <KineticText text={s.sub} style={styles.sub} delay={700} stagger={40} containerStyle={s.art ? styles.center : undefined} /> : null}
+        {s.sub && !tightShare ? <KineticText text={s.sub} style={styles.sub} delay={700} stagger={40} containerStyle={s.art ? styles.center : undefined} /> : null}
 
         {hasVisual && !s.art ? (
           <View style={[styles.visual, (s.bars || s.compare || s.chips) && styles.visualTop]}>
@@ -265,13 +273,16 @@ export default function StoryScreen() {
               : (s.bars || s.compare || s.chips) ? <StoryTime slide={s} />
               : s.mosaic ? <StoryMosaic items={s.mosaic} />
               : s.pyramid ? <StoryPyramid items={s.pyramid} />
+              : s.months ? <StoryMonths months={s.months} />
+              : s.eras ? <StoryEras eras={s.eras} />
+              : s.moments ? <StoryMoments moments={s.moments} />
               : s.clock ? (
                 <View>
                   <StoryClock clock={s.clock} compact={!!s.songs} />
                   {s.songs ? <StorySongs songs={s.songs} /> : null}
                 </View>
               )
-              : s.share ? <StoryCardPreview s={data.comparison.current} all={data.all} palette={cardPalette} line={line} maxHeight={previewMaxH(SH)} />
+              : s.share ? <StoryCardPreview s={data.comparison.current} all={data.all} palette={cardPalette} line={line} poster={poster} maxHeight={tightShare ? SH - insets.top - insets.bottom - 92 - 158 - 34 : previewMaxH(SH)} />
               : null}
           </View>
         ) : null}
@@ -288,16 +299,28 @@ export default function StoryScreen() {
           <Icon name="chevron-forward" size={12} color="#fff" />
         </Pressable>
       )}
-      {s.share && coverColours && (
-        <Pressable
-          onPress={() => { haptic.light(); setUseCoverColours(v => !v) }}
-          style={[styles.colourChip, { bottom: insets.bottom + 112 }]}
-          accessibilityRole="switch" accessibilityState={{ checked: useCoverColours }}
-          accessibilityLabel="Card colours from your top song's cover"
-        >
-          <Icon name="color-palette-outline" size={14} color="#fff" />
-          <Text style={styles.colourText}>{useCoverColours ? 'Cover colours' : 'Story colours'}</Text>
-        </Pressable>
+      {s.share && (coverColours || data.year) && (
+        <View style={[styles.chipRow, { bottom: insets.bottom + 112 }]} pointerEvents="box-none">
+          {data.year && (
+            <Pressable
+              onPress={() => { haptic.light(); setAsPoster(v => !v) }} style={styles.colourChip} hitSlop={6}
+              accessibilityRole="button" accessibilityLabel={poster ? 'Switch to the story-sized card' : 'Switch to the poster'}
+            >
+              <Icon name={poster ? 'phone-portrait-outline' : 'image-outline'} size={14} color="#fff" />
+              <Text style={styles.colourText}>{poster ? 'Make it a card' : 'Make it a poster'}</Text>
+            </Pressable>
+          )}
+          {coverColours && (
+            <Pressable
+              onPress={() => { haptic.light(); setUseCoverColours(v => !v) }} style={styles.colourChip} hitSlop={6}
+              accessibilityRole="switch" accessibilityState={{ checked: useCoverColours }}
+              accessibilityLabel="Card colours from your top song's cover"
+            >
+              <Icon name="color-palette-outline" size={14} color="#fff" />
+              <Text style={styles.colourText}>{useCoverColours ? 'Cover colours' : 'Story colours'}</Text>
+            </Pressable>
+          )}
+        </View>
       )}
       {music.now && !paused && (
         <View style={[styles.nowPlaying, { bottom: insets.bottom + 18 }]} pointerEvents="none" accessible
@@ -331,7 +354,9 @@ export default function StoryScreen() {
       {/* Off-screen, captured on Share. */}
       {s.share && (
         <View style={styles.offscreen} pointerEvents="none">
-          <ShareCard ref={card} s={data.comparison.current} all={data.all} palette={cardPalette} line={line} />
+          {poster
+            ? <YearPoster ref={posterRef} s={data.comparison.current} year={poster} palette={cardPalette} />
+            : <ShareCard ref={card} s={data.comparison.current} all={data.all} palette={cardPalette} line={line} />}
         </View>
       )}
 
@@ -378,8 +403,9 @@ const styles = StyleSheet.create({
   },
   saveBtn:   { backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
   topBtns:   { flexDirection: 'row', alignItems: 'center' },
+  chipRow:   { position: 'absolute', alignSelf: 'center', flexDirection: 'row', gap: Spacing.sm },
   colourChip: {
-    position: 'absolute', alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
     paddingHorizontal: 12, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.14)',
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)',
   },
@@ -396,5 +422,5 @@ const styles = StyleSheet.create({
   nowText:   { fontFamily: FontFamily.monoMedium, fontSize: 12, color: '#fff', flexShrink: 1 },
   nowArtist: { fontFamily: FontFamily.mono, color: 'rgba(255,255,255,0.7)' },
   shareText: { fontFamily: FontFamily.monoMedium, fontSize: 14, color: '#0d0b14' },
-  offscreen: { position: 'absolute', left: -CARD_W * 3, top: 0 },
+  offscreen: { position: 'absolute', left: -POSTER_W * 3, top: 0 },
 })

@@ -9,17 +9,19 @@ import { Icon } from '@/components/ui/Icon'
  * or why it's suggested), and a trailing control (＋ / ✕ / drag handle).
  * Used by the queue, rediscovery shelves, the start-queue sheet and the song picker.
  */
-export function TrackRow({ title, sub, image, trailing, accessibilityLabel }: {
+export function TrackRow({ title, sub, image, leading, trailing, accessibilityLabel }: {
   title:     string
   sub?:      string
   image?:    string | null
+  /** Its cover, when there's no image url (an ArtThumb). */
+  leading?:  React.ReactNode
   trailing?: React.ReactNode
   accessibilityLabel?: string
 }) {
   return (
     <View style={styles.row}>
       <View accessible accessibilityLabel={accessibilityLabel ?? [title, sub].filter(Boolean).join(', ')} style={styles.main}>
-        {image
+        {leading ? leading : image
           ? <Image source={{ uri: image }} style={styles.cover} contentFit="cover" transition={120} cachePolicy="memory-disk" />
           : <View style={[styles.cover, styles.coverEmpty]}><Icon name="musical-note" size={16} color={Colors.textMuted} /></View>}
         <View style={styles.text}>

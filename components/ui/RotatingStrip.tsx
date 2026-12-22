@@ -11,10 +11,12 @@ import { loadCachedWrapped } from '@/hooks/useWrapped'
 import type { WrappedStats } from '@/utils/wrapped'
 import { reduceMotionEnabled, getCustomQuote } from '@/utils/settings'
 import { weekFacts } from '@/utils/liveLines'
-import { allTimeAsync } from '@/utils/stats'
+import { allTimeAsync, yearsWithPlays } from '@/utils/stats'
+import { erasAsync, type Era } from '@/utils/eras'
+import { reviewYear } from '@/utils/yearReview'
 import { peekCached } from '@/utils/sqlJob'
 import { backupStatus } from '@/utils/backup'
-import { buildStrip, weekStripLines, lifetimeStripLines, stripHref, type StripLine } from '@/utils/stripLines'
+import { buildStrip, weekStripLines, lifetimeStripLines, seasonLines, stripHref, type StripLine } from '@/utils/stripLines'
 import { GlyphOrIcon, Icon } from '@/components/ui/Icon'
 import { ArtThumb } from '@/components/ui/ArtThumb'
 
@@ -31,10 +33,18 @@ import { ArtThumb } from '@/components/ui/ArtThumb'
 const ACCENTS = [Colors.greenPrimary, Colors.lavender, Colors.pink]
 const ROTATE_MS = 5600
 
+function hasYear(y: number): boolean {
+  try { return yearsWithPlays().includes(y) } catch { return false }
+}
+
 /** The rotation from what's known right now — instant (saved answers only). */
 function readStrip(): StripLine[] {
   const life = peekCached<WrappedStats | null>('allTime') ?? loadCachedWrapped()
+  const review = reviewYear()
+  // A saved "now" can be weeks old: only an era that reaches the last fortnight counts.
+  const era = peekCached<Era[]>('eras')?.find(e => e.now && e.end * 1000 > Date.now() - 14 * 86_400_000) ?? null
   return buildStrip({
+    season: seasonLines({ review: review && hasYear(review.year) ? review : null, era }),
     custom: getCustomQuote(),
     week: weekStripLines(weekFacts()),
     life: lifetimeStripLines(life),
@@ -74,7 +84,7 @@ export function RotatingStrip({ override }: { override?: string }) {
   // once the screen has settled (off the UI thread, cached until a play changes).
   useEffect(() => {
     const task = InteractionManager.runAfterInteractions(() => {
-      allTimeAsync(loadCachedWrapped()).then(() => rebuild(), () => {})
+      allTimeAsync(loadCachedWrapped()).then(() => erasAsync()).then(() => rebuild(), () => {})
     })
     return () => task.cancel()
   }, [rebuild])

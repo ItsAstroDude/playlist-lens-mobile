@@ -5,6 +5,8 @@ import { FontFamily, Spacing } from '@/constants/theme'
 import { RackFocus } from '@/components/motion'
 import { ArtThumb } from '@/components/ui'
 import { ShareCard, CARD_W, CARD_H } from './ShareCard'
+import { YearPoster, POSTER_W, POSTER_H } from './YearPoster'
+import type { YearExtras } from '@/utils/yearReview'
 import { fmtListen, type StorySlide, type Palette } from '@/utils/story'
 import type { PeriodSummary } from '@/utils/listening'
 import { useLiveWindow } from '@/utils/liveWindow'
@@ -143,14 +145,15 @@ export function StoryClock({ clock, compact }: { clock: number[]; compact?: bool
 }
 
 /** The share card itself, scaled to the free space — what you'd send. */
-export function StoryCardPreview({ s, all, palette, maxHeight, line }: { s: PeriodSummary; all: boolean; palette: Palette; maxHeight: number; line?: string }) {
+export function StoryCardPreview({ s, all, palette, maxHeight, line, poster }: { s: PeriodSummary; all: boolean; palette: Palette; maxHeight: number; line?: string; poster?: YearExtras | null }) {
   const { INNER } = useStorySize()
-  const scale = Math.min(INNER / CARD_W, maxHeight / CARD_H, 1)
+  const W = poster ? POSTER_W : CARD_W, H = poster ? POSTER_H : CARD_H
+  const scale = Math.min(INNER / W, maxHeight / H, 1)
   return (
     <RackFocus index={1} step={120} style={{ alignSelf: 'center' }}>
-      <View style={[styles.preview, { width: CARD_W * scale, height: CARD_H * scale }]}>
-        <View style={{ width: CARD_W, height: CARD_H, transform: [{ scale }], transformOrigin: 'top left' }}>
-          <ShareCard s={s} all={all} palette={palette} line={line} />
+      <View style={[styles.preview, { width: W * scale, height: H * scale }]}>
+        <View style={{ width: W, height: H, transform: [{ scale }], transformOrigin: 'top left' }}>
+          {poster ? <YearPoster s={s} year={poster} palette={palette} /> : <ShareCard s={s} all={all} palette={palette} line={line} />}
         </View>
       </View>
     </RackFocus>

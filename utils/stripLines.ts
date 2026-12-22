@@ -13,7 +13,7 @@ export type StripAction =
   | { kind: 'artist'; name: string }
   | { kind: 'song'; name: string; artist: string }
   | { kind: 'story'; period: 'week' | 'year' | 'all'; back?: number }
-  | { kind: 'route'; path: '/history' | '/backup' | '/play' | '/taste' | '/learn' }
+  | { kind: 'route'; path: '/history' | '/backup' | '/play' | '/taste' | '/learn' | '/eras' }
 
 export interface StripLine {
   /** Stable id (rotation keeps its place when lines are rebuilt). */
@@ -75,6 +75,14 @@ export function lifetimeStripLines(s: WrappedStats | null, nowYear = new Date().
   return out
 }
 
+/** The era you're in, and in season (December to mid-January) the year in review: that one leads. */
+export function seasonLines(o: { review: { year: number; back: number } | null; era: { artist: string } | null }): StripLine[] {
+  const out: StripLine[] = []
+  if (o.review) out.push({ id: 's.review', glyph: '★', personal: true, text: `Your ${o.review.year} in review is ready`, action: { kind: 'story', period: 'year', back: o.review.back } })
+  if (o.era) out.push({ id: 's.era', glyph: '✦', personal: true, text: `You’re in your ${o.era.artist} era`, art: { kind: 'artist', name: o.era.artist }, action: { kind: 'route', path: '/eras' } })
+  return out
+}
+
 /** Quotes: no destination, a breath between your lines. */
 export const QUOTES = [
   '♪  Shuffle is just trust with extra steps.',
@@ -111,9 +119,10 @@ function quoteLines(): StripLine[] {
  * show early. With fewer than MIN_PERSONAL lines about you, tips and quotes fill in;
  * an unbacked-up history always gets its reminder.
  */
-export function buildStrip(o: { custom?: string | null; week: StripLine[]; life: StripLine[]; backedUp: boolean }): StripLine[] {
+export function buildStrip(o: { custom?: string | null; season?: StripLine[]; week: StripLine[]; life: StripLine[]; backedUp: boolean }): StripLine[] {
   const out: StripLine[] = []
   if (o.custom?.trim()) out.push({ id: 'custom', glyph: '✦', text: o.custom.trim(), personal: true })
+  out.push(...(o.season ?? []))
   const max = Math.max(o.week.length, o.life.length)
   for (let i = 0; i < max; i++) {
     if (i < o.week.length) out.push(o.week[i])

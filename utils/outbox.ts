@@ -3,6 +3,7 @@ import { api, ApiError } from '@/utils/api'
 import { storage, deleteCache, CacheKeys } from '@/utils/cache'
 import { setScopeStatus } from '@/utils/scopeStatus'
 import { showToast } from '@/utils/dialog'
+import { smartSaved, updateSmart, forgetSmart } from '@/utils/smartState'
 
 /**
  * The outbox (2.0.36, "instant like Instagram"): changes to your Spotify that the app
@@ -15,6 +16,8 @@ import { showToast } from '@/utils/dialog'
 export type OutboxJob =
   | { kind: 'create'; name: string; uris: string[]; description: string }
   | { kind: 'trim'; playlistId: string; backupName: string; cutUris: string[]; backedUp?: boolean }
+  /** A smart playlist: made the first time, its songs swapped after that. */
+  | { kind: 'smart'; id: string; name: string; description: string; uris: string[]; auto?: boolean }
 
 interface Entry { id: string; job: OutboxJob; tries: number; nextAt: number }
 
@@ -35,10 +38,20 @@ export function pendingCount(): number { return load().length }
 
 /** Queue a change and start sending it. Returns at once. */
 export function enqueue(job: OutboxJob, now = Date.now()): void {
-  const list = load()
+  // A newer version of the same smart playlist replaces the one still waiting.
+  const list = load().filter(e => !(job.kind === 'smart' && e.job.kind === 'smart' && e.job.id === job.id))
   list.push({ id: `${now}-${Math.random().toString(36).slice(2, 8)}`, job, tries: 0, nextAt: now })
   save(list)
   kick()
+}
+
+/**
+ * "Deleting" a playlist on Spotify only takes it out of your library; it can still be
+ * written to. So look at the library. It lists the first 50: with more, no verdict.
+ */
+async function deletedOnSpotify(id: string): Promise<boolean> {
+  const r = await api.get<{ items?: { id: string }[]; total?: number }>('/api/playlists')
+  return !!r.items && r.total !== undefined && r.total <= r.items.length && !r.items.some(p => p.id === id)
 }
 
 /** One job, one step at a time; a trim remembers that its backup is done. */
@@ -46,6 +59,27 @@ async function send(e: Entry): Promise<void> {
   const j = e.job
   if (j.kind === 'create') {
     await api.post('/api/playlist/create', { name: j.name, uris: j.uris, description: j.description })
+    deleteCache(CacheKeys.playlists)
+    return
+  }
+  if (j.kind === 'smart') {
+    let had = smartSaved()[j.id]
+    if (had?.playlistId && await deletedOnSpotify(had.playlistId)) {
+      forgetSmart(j.id)
+      if (j.auto) return          // you deleted it: Monday doesn't bring it back
+      had = { at: had.at }
+    }
+    if (!had?.playlistId) {
+      const made = await api.post<{ id?: string }>('/api/playlist/create', { name: j.name, uris: j.uris, description: j.description })
+      updateSmart(j.id, { ...had, playlistId: made?.id, uris: j.uris })
+    } else {
+      // Out with last time's songs (and this time's, so a retry can't double them), then
+      // in with the new ones in order. Songs you added to it yourself stay.
+      await api.post(`/api/playlist/${had.playlistId}/remove`, { uris: [...new Set([...(had.uris ?? []), ...j.uris])] })
+      await api.post(`/api/playlist/${had.playlistId}/add`, { uris: j.uris })
+      updateSmart(j.id, { uris: j.uris })
+      deleteCache(CacheKeys.playlistAnalysis(had.playlistId))
+    }
     deleteCache(CacheKeys.playlists)
     return
   }

@@ -9,6 +9,7 @@ import {
 } from '@/utils/stats'
 import { newToYouJob } from '@/utils/highlights'
 import { isoWeek } from '@/utils/periods'
+import { yearExtrasJob, type YearExtras } from '@/utils/yearReview'
 import type { PeriodComparison, SummaryKind } from '@/utils/listening'
 
 export type StoryKind = SummaryKind | 'all'
@@ -23,6 +24,8 @@ export interface StoryData {
   /** What you played most in your peak hour, and on your biggest day / month / year. */
   hourTracks: MiniTrack[]
   dayTracks:  MiniTrack[]
+  /** Years only: months, finds, eras, moments. */
+  year?:      YearExtras
 }
 
 export interface MiniTrack { name: string; artist: string; uri: string | null; plays: number }
@@ -89,15 +92,16 @@ export function* storyJob(kind: StoryKind, back: number, now: Date, offsetSec: n
   const { start, end } = periodRange(kind, now, offsetSec, Math.max(0, back))
   const fresh = yield* newToYouJob(start, end, 1)
   const extras = yield* extrasJob(kind, comparison, offsetSec)
-  return { comparison, all: false, past: back > 0, newArtists: fresh.trusted ? fresh.artists : null, ...extras }
+  const year = kind === 'year' && comparison.current.plays ? yield* yearExtrasJob(start, end, now, offsetSec) : undefined
+  return { comparison, all: false, past: back > 0, newArtists: fresh.trusted ? fresh.artists : null, ...extras, ...(year ? { year } : {}) }
 }
 
 /** Off the UI thread, cached per plays version, timezone and hour. */
 export function storyAsync(kind: StoryKind, back = 0, now: Date = new Date()): Promise<StoryData> {
   const off = localOffsetSec(now)
   const hour = Math.floor(now.getTime() / 3_600_000)
-  // v4: + peak hour / day songs (2.0.15)
-  return cachedAsync(`story4.${kind}.${back}`, `${off}:${hour}`, () => storyJob(kind, back, now, off))
+  // v5: + the year in review (2.0.60)
+  return cachedAsync(`story5.${kind}.${back}`, `${off}:${hour}`, () => storyJob(kind, back, now, off))
 }
 
 /**

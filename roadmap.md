@@ -269,9 +269,9 @@ The 12 motions picked from the Motion Reel (claude.ai/artifact/5bdHJcHSDSsQb26Si
 - [x] Recap notifications open the period that just ended as a story (week / month / year)
 
 ## Phase 4.5 — Discovery, after the headline (OTA + backend)
-- [ ] Smart playlists, one tap to save to Spotify: Top 50 this month, Discoveries,
+- [x] (2.0.60) Smart playlists, one tap to save to Spotify: Top 50 this month, Discoveries,
       Fading favorites, Second chances, Time machine
-- [ ] Auto-updating smart playlists — the server already holds your (encrypted) token
+- [x] (2.0.60, refreshed by the app each week, not the server) Auto-updating smart playlists — the server already holds your (encrypted) token
       and runs hourly, so it can refresh "Your Weekly Top 30" every Monday
 - [ ] Vibe / mood playlists from genres (audio features are unavailable to this app)
 
@@ -298,19 +298,19 @@ as OTA updates unless marked, and keeps history on the phone.
    loses years of imported + tracked plays. Export the play database to one file (share
    sheet → Drive / Files), import it back on a new phone. Also covers Phase 5's
    "export + delete" requirement.
-3. **Smart playlists to Spotify** (Phase 4.5, now cheap): Top 50 this month, On repeat,
+3. ✅ 2.0.60 **Smart playlists to Spotify** (Phase 4.5, now cheap): Top 50 this month, On repeat,
    Discoveries (new to you), Forgotten favorites, On this day — one tap creates the
    playlist via the existing `/api/playlist/create` + `/add`. Then auto-refresh weekly
    from the hourly server job (backend work).
 
 **Tier 2 — after**
-4. **Eras.** Detect your phases automatically: stretches where one artist (or album)
+4. ✅ 2.0.60 **Eras.** Detect your phases automatically: stretches where one artist (or album)
    dominated your weeks — "Your Radiohead era, Mar–May 2024". A timeline in All time and
    a story slide; Spark gets lines about them.
 5. **Listening goal + streak saver.** A weekly minutes goal shown with the Liquid fill
    (motion #7 was designed for it), and an opt-in evening nudge when a long streak is
    about to break.
-6. **Then vs now.** This month vs the same month last year (or any two periods side by
+6. ✅ 2.0.60 **Then vs now.** This month vs the same month last year (or any two periods side by
    side): who stayed, who's new, who faded. Uses the engine's existing comparisons.
 7. **Milestones in stories.** A slide when a milestone fell in the period ("your
    10,000th play was in this month: …") and the streak record.

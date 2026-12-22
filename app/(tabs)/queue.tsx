@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react'
 import { View, Text, StyleSheet, ScrollView, Pressable, Image, TouchableOpacity } from 'react-native'
 import { confirmDialog, showToast } from '@/utils/dialog'
-import { TabHeader, Card, Chip, Button, EmptyState, TrackRow } from '@/components/ui'
+import { TabHeader, Card, Chip, Button, EmptyState, ListRow, TrackRow } from '@/components/ui'
 import { addAllMessage, cartFull } from '@/utils/queueCart'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
@@ -105,6 +105,11 @@ export default function QueueTab() {
               <PlaylistSongPicker />
             </>
           )}
+
+          <Card>
+            <ListRow icon="sparkles-outline" label="Smart playlists" hint="Your top 50, forgotten favourites and more, saved to Spotify"
+              onPress={() => { haptic.light(); router.push('/smart') }} last />
+          </Card>
 
           {/* ── Rediscover ── */}
           {shelves.length > 0 ? (
