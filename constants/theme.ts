@@ -65,7 +65,7 @@ function darken(hex: string, f: number): string {
   return `#${c(r)}${c(g)}${c(b)}`
 }
 
-/** 'black' (2.0.57) is dark with a true-black (#000000) background: no glow, so OLED pixels switch off. */
+/** 'black' (2.0.57) is dark with a true-black (#000000) background, so OLED pixels switch off; it glows only while a song plays (LiquidBackground). */
 export type ThemeMode = 'dark' | 'black' | 'light'
 export const DEFAULT_THEME_MODE: ThemeMode = 'dark'
 

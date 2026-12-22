@@ -19,6 +19,25 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.64',
+    name:    'Glow',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'True black glows in the song’s colours at the top and bottom while music plays, and goes fully black again when it stops.',
+        ],
+      },
+      {
+        label: 'Fixed',
+        items: [
+          'Wallpaper colours: a mostly dark wallpaper gave an almost grey accent. It now keeps its colour, so a blue wallpaper gives you blue.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.63',
     name:    'Colour bar',
     date:    '2026-12-22',

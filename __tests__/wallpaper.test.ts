@@ -41,6 +41,12 @@ describe('Material You', () => {
       expect([t.Colors.greenPrimary, t.Colors.background, t.widget]).toEqual(['#53e076', '#131315', '#53e076'])
     }
   })
+  it('a washed-out palette gets its colour back; a grey one stays grey', () => {
+    const t = load(phone({ ...TONES, accent1_200: '#bec8d4', accent1_600: '#566070' }), chosen)
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(t.Colors.greenPrimary.slice(i, i + 2), 16))
+    expect(b).toBeGreaterThan(240); expect(b - r).toBeGreaterThan(80); expect(g).toBeGreaterThan(r)
+    expect(load(phone({ ...TONES, accent1_200: '#c8c6c7' }), chosen).Colors.greenPrimary).toBe('#c8c6c7')
+  })
   it('notices a new wallpaper', () => {
     const tones = { ...TONES }
     const t = load(phone(tones), chosen)

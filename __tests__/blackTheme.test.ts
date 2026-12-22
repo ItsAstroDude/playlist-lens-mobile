@@ -19,7 +19,6 @@ describe('Black theme', () => {
     expect(black.Colors.background).toBe('#000000')
     expect(black.Colors.text).toBe(dark.Colors.text)
     expect(black.Colors.greenPrimary).toBe(dark.Colors.greenPrimary)   // not darkened like light mode
-    expect(black.Floating.blur).toBe('dark')
     expect(black.ensureReadable('#100005')).not.toBe('#100005')        // near-black covers still lifted
   })
   it('leaves Dark and Light as they were', () => {

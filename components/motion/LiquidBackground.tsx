@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { Colors, activeThemeMode, isBlackTheme } from '@/constants/theme'
 import { useTint, type Tint } from '@/utils/liquidTint'
+import { useNowPlayingSelect } from '@/hooks/useNowPlaying'
 import { useMotionReduced } from './reduced'
 import { useLiveWindow } from '@/utils/liveWindow'
 
@@ -22,6 +23,13 @@ const ORBITS = [
   { ax: 0.36, ay: 0.18, sx: 0.00013, sy: 0.00020, px: 5.2, py: 4.4, r: 0.46 },
 ]
 const CENTERS = [[0.25, 0.18], [0.8, 0.35], [0.3, 0.72], [0.78, 0.86]]
+// True black (2.0.64): only while a song plays, one glow off the top edge and one off the
+// bottom, so the middle of the screen stays #000000.
+const BLACK_ORBITS = [
+  { ax: 0.22, ay: 0.05, sx: 0.00021, sy: 0.00017, px: 0.0, py: 1.1, r: 0.6 },
+  { ax: 0.22, ay: 0.05, sx: 0.00016, sy: 0.00023, px: 2.1, py: 0.3, r: 0.6 },
+]
+const BLACK_CENTERS = [[0.25, 0], [0.75, 1]]
 
 /**
  * Liquid (2.0) — the app's background: an aurora in the playing song's colours behind
@@ -29,10 +37,25 @@ const CENTERS = [[0.25, 0.18], [0.8, 0.35], [0.3, 0.72], [0.78, 0.86]]
  * focused; holds still under Reduce motion.
  */
 export function LiquidBackground() {
-  // True black: nothing to draw or animate, just switched-off pixels.
-  return isBlackTheme
-    ? <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} pointerEvents="none" />
-    : <LiquidAurora />
+  return isBlackTheme ? <BlackBackground /> : <LiquidAurora />
+}
+
+/** Switched-off pixels, with nothing drawn or animated, until a song plays. */
+function BlackBackground() {
+  const playing = useNowPlayingSelect(np => !!np?.is_playing && !!np.item)
+  // A screen opened mid-song starts with its glow; play and pause fade it.
+  const [glow, setGlow] = useState(playing)
+  const o = useSharedValue(playing ? 1 : 0)
+  useEffect(() => {
+    if (playing) setGlow(true)
+    o.value = withTiming(playing ? 1 : 0, { duration: 1000 }, done => { if (done && !playing) runOnJS(setGlow)(false) })
+  }, [playing])
+  const fade = useAnimatedStyle(() => ({ opacity: o.value }))
+  return (
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} pointerEvents="none">
+      {glow && <Animated.View style={[StyleSheet.absoluteFill, fade]}><LiquidAurora /></Animated.View>}
+    </View>
+  )
 }
 
 function LiquidAurora() {
@@ -56,8 +79,8 @@ function LiquidAurora() {
 
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} pointerEvents="none">
-      {ORBITS.map((o, i) => <Blob key={i} i={i} o={o} t={t} tint={tint} W={W} H={H} light={light} focused={focused} />)}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(246,245,248,0.35)' : 'rgba(10,8,16,0.42)' }]} />
+      {(isBlackTheme ? BLACK_ORBITS : ORBITS).map((o, i) => <Blob key={i} i={i} o={o} t={t} tint={tint} W={W} H={H} light={light} focused={focused} />)}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: light ? 'rgba(246,245,248,0.35)' : isBlackTheme ? 'rgba(0,0,0,0.3)' : 'rgba(10,8,16,0.42)' }]} />
     </View>
   )
 }
@@ -66,7 +89,8 @@ function Blob({ i, o, t, tint, W, H, light, focused }: {
   i: number; o: typeof ORBITS[number]; t: { value: number }; tint: Tint; W: number; H: number; light: boolean; focused: boolean
 }) {
   const size = Math.max(W, H) * o.r
-  const cx = CENTERS[i][0] * W - size / 2, cy = CENTERS[i][1] * H - size / 2
+  const [x, y] = (isBlackTheme ? BLACK_CENTERS : CENTERS)[i]
+  const cx = x * W - size / 2, cy = y * H - size / 2
   // Colour change (1 s): the old colour's drawing stays, the new one fades in over it —
   // an opacity change only, no Skia redraw per frame (2.0.17: redrawing four big blurs
   // every frame on every open screen was the lag when the song changed). Screens you
