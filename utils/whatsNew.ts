@@ -19,6 +19,25 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.65',
+    name:    'No stray green',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'True black: the bar at the bottom is fully black too when nothing is playing, with your accent on the open tab.',
+        ],
+      },
+      {
+        label: 'Fixed',
+        items: [
+          'Black-and-white covers turned the bar and the glow green. They now stay grey, here and everywhere else the app uses a cover’s colours.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.64',
     name:    'Glow',
     date:    '2026-12-22',

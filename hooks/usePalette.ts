@@ -2,15 +2,12 @@ import { useState, useCallback, useRef } from 'react'
 import { getColors } from 'react-native-image-colors'
 import { getCache, setCache, CacheKeys } from '@/utils/cache'
 import { Colors } from '@/constants/theme'
+import { NO_SWATCH, fillGaps } from '@/utils/coverPalette'
 import type { PlaylistPalette } from '@/types'
 
 // ─── Fallback palette when extraction fails ───────────────────────────────────
-const FALLBACK: PlaylistPalette = {
-  primary:    Colors.green,
-  secondary:  '#0a4023',
-  background: Colors.background,
-  detail:     Colors.green,
-}
+const tidy = (p: PlaylistPalette) => fillGaps(p, Colors.greenPrimary)
+const FALLBACK = tidy({ primary: NO_SWATCH, secondary: NO_SWATCH, background: Colors.background, detail: NO_SWATCH })
 
 export function usePalette() {
   const [palettes, setPalettes] = useState<Record<string, PlaylistPalette>>({})
@@ -26,8 +23,9 @@ export function usePalette() {
     if (resolvedRef.current[playlistId]) return resolvedRef.current[playlistId]
 
     // Try MMKV cache
-    const cached = getCache<PlaylistPalette>(CacheKeys.playlistPalette(playlistId))
-    if (cached) {
+    const saved = getCache<PlaylistPalette>(CacheKeys.playlistPalette(playlistId))
+    if (saved) {
+      const cached = tidy(saved)
       resolvedRef.current[playlistId] = cached
       setPalettes(prev => ({ ...prev, [playlistId]: cached }))
       return cached
@@ -41,7 +39,7 @@ export function usePalette() {
 
     try {
       const result = await getColors(imageUrl, {
-        fallback: Colors.green,
+        fallback: NO_SWATCH,
         cache: true,
         key: playlistId,
       })
@@ -49,19 +47,19 @@ export function usePalette() {
       let palette: PlaylistPalette
 
       if (result.platform === 'android') {
-        palette = {
-          primary:    result.dominant     || Colors.green,
-          secondary:  result.average      || '#0a4023',
-          background: result.darkVibrant  || Colors.background,
-          detail:     result.lightVibrant || Colors.green,
-        }
+        palette = tidy({
+          primary:    result.dominant     || NO_SWATCH,
+          secondary:  result.average      || NO_SWATCH,
+          background: result.darkVibrant  || NO_SWATCH,
+          detail:     result.lightVibrant || NO_SWATCH,
+        })
       } else if (result.platform === 'ios') {
-        palette = {
-          primary:    result.primary    || Colors.green,
-          secondary:  result.secondary  || '#0a4023',
-          background: result.background || Colors.background,
-          detail:     result.detail     || Colors.green,
-        }
+        palette = tidy({
+          primary:    result.primary    || NO_SWATCH,
+          secondary:  result.secondary  || NO_SWATCH,
+          background: result.background || NO_SWATCH,
+          detail:     result.detail     || NO_SWATCH,
+        })
       } else {
         palette = FALLBACK
       }
