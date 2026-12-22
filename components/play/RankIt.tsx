@@ -83,7 +83,7 @@ export function RankIt({ onStart }: { onStart?: () => void }) {
   if (phase === 'loading') return <View style={g.center}><ActivityIndicator color={Colors.greenPrimary} /></View>
   if (phase === 'empty') {
     return <EmptyState icon="podium-outline" title="Not enough artists yet"
-      body="Rank it needs five artists you've played different amounts. Turn on tracking in Settings, or import your history in Labs › Wrapped." />
+      body="Rank it needs five artists you've played different amounts. Turn on tracking in Settings, or import your history in Rewind." />
   }
 
   if (phase === 'start') {

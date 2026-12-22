@@ -9,6 +9,7 @@ import { Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/co
 import { Spring, haptic } from '@/constants/animation'
 import { useWrapped } from '@/hooks/useWrapped'
 import { fmtHours, fmtMinutesShort, type WrappedStats, type StreamRow } from '@/utils/wrapped'
+import { hourLabel } from '@/utils/periods'
 import { periodTitle, bucketLabels, type SummaryKind, type PeriodComparison } from '@/utils/listening'
 import { countSince, windowStartT } from '@/utils/playDb'
 import { periodComparison, periodComparisonAsync, currentBucket, allTimeAsync, yearsWithPlays, localOffsetSec, periodRange as statsPeriodRange } from '@/utils/stats'
@@ -104,10 +105,9 @@ const Clock = React.memo(function Clock({ clock }: { clock: number[] }) {
         ))}
       </View>
       <View style={styles.clockLabels}>
-        <Text style={styles.clockLabel}>12a</Text><Text style={styles.clockLabel}>6a</Text>
-        <Text style={styles.clockLabel}>12p</Text><Text style={styles.clockLabel}>6p</Text><Text style={styles.clockLabel}>11p</Text>
+        {[0, 6, 12, 18, 23].map(h => <Text key={h} style={styles.clockLabel}>{hourLabel(h)}</Text>)}
       </View>
-      <Text style={styles.clockPeak}>Peak hour: {peak}:00–{peak + 1}:00</Text>
+      <Text style={styles.clockPeak}>Peak hour: {hourLabel(peak)}–{hourLabel(peak + 1)}</Text>
     </View>
   )
 })

@@ -3,6 +3,7 @@ require('react-native-gesture-handler/jestSetup')
  * Smoke tests: the half-folded tabletop view renders, and only when it should.
  */
 import React from 'react'
+import { StyleSheet } from 'react-native'
 import { render, act, fireEvent } from '@testing-library/react-native'
 
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'))
@@ -54,7 +55,8 @@ import { setSimulateHalfFold, setTabletopEnabled } from '@/utils/settings'
 import { requestTabletop } from '@/utils/coverMode'
 import { _resetDropped, isDropped } from '@/utils/upNext'
 
-beforeEach(() => { jest.useFakeTimers(); mockNp = null; mockWaking = null; mockCover = false; mockPath = '/' })
+// The song's clock runs from receivedAt, so it starts with each test, not with the file.
+beforeEach(() => { jest.useFakeTimers(); track.receivedAt = Date.now(); mockNp = null; mockWaking = null; mockCover = false; mockPath = '/' })
 afterEach(() => { jest.useRealTimers() })
 
 describe('TabletopNowPlaying', () => {
@@ -137,6 +139,17 @@ describe('TabletopNowPlaying', () => {
     expect(r.queryByLabelText('Close tabletop view')).toBeNull()
     act(() => { requestTabletop() })
     expect(r.getByLabelText('Close tabletop view')).toBeTruthy()
+    act(() => { requestTabletop(false) })
+    r.unmount()
+  })
+  it('the flat half is held to the bottom edge, so tall stats never push the controls off', async () => {
+    mockNp = track
+    const r = render(React.createElement(TabletopNowPlaying))
+    act(() => { requestTabletop() })
+    await act(async () => { jest.advanceTimersByTime(800); await Promise.resolve(); await Promise.resolve() })
+    let n: any = r.getByLabelText('Pause')
+    while (n && !(StyleSheet.flatten(n.props.style)?.justifyContent === 'flex-end' && StyleSheet.flatten(n.props.style)?.height > 0)) n = n.parent
+    expect(n).toBeTruthy()
     act(() => { requestTabletop(false) })
     r.unmount()
   })

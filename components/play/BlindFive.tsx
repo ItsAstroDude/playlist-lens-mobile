@@ -122,7 +122,7 @@ export function BlindFive({ onStart }: { onStart?: () => void }) {
   if (phase === 'loading') return <View style={g.center}><ActivityIndicator color={Colors.greenPrimary} /></View>
   if (phase === 'empty') {
     return <EmptyState icon="musical-notes-outline" title="Not enough songs yet"
-      body="Blind five plays your own top songs. Turn on tracking in Settings, or import your Spotify history in Labs › Wrapped." />
+      body="Blind five plays your own top songs. Turn on tracking in Settings, or import your Spotify history in Rewind." />
   }
   if (phase === 'start' || phase === 'error') {
     return (

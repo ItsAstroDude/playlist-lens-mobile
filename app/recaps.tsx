@@ -86,7 +86,7 @@ export default function RecapsScreen() {
         <EmptyState
           icon="time-outline"
           title="No recaps yet"
-          body="Turn on listening tracking in Settings, or import your Spotify history in Wrapped — recaps build themselves from your plays."
+          body="Turn on listening tracking in Settings, or import your Spotify history in Rewind — recaps build themselves from your plays."
           actionLabel="Open Settings"
           onAction={() => router.push('/settings')}
         />

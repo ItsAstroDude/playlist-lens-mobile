@@ -10,6 +10,9 @@ import Animated, {
 import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
 import { Screen, ScreenHeader, EmptyState } from '@/components/ui'
 import { useAnalysis } from '@/hooks/useAnalysis'
+import { readCache, CacheKeys } from '@/utils/cache'
+import { isPlaylistAnalysis } from '@/utils/analyze'
+import { showToast } from '@/utils/dialog'
 import { usePlaylists } from '@/hooks/useSpotify'
 import { usePalette } from '@/hooks/usePalette'
 import { ensureReadable, vibeColor } from '@/utils/color'
@@ -172,6 +175,10 @@ export default function CompareScreen() {
   const [dataB,    setDataB]    = useState<PlaylistAnalysis | null>(null)
   const [loadingA, setLoadingA] = useState(false)
   const [loadingB, setLoadingB] = useState(false)
+  // Why a side has no result: it couldn't load (try again), or it's gone from Spotify.
+  const [errA,     setErrA]     = useState<'failed' | 'gone' | null>(null)
+  const [errB,     setErrB]     = useState<'failed' | 'gone' | null>(null)
+  const latest = useRef({ a: 0, b: 0 })   // only a side's newest pick may fill it
   const [picker,   setPicker]   = useState<'a' | 'b' | null>(null)
 
   const playlists = plState.data ?? []
@@ -182,22 +189,36 @@ export default function CompareScreen() {
   const colorB = ensureReadable((plB ? palettes[plB.id]?.primary : null) ?? Colors.compareB)
 
   const openPicker = useCallback(async (slot: 'a' | 'b') => {
-    if (!playlists.length) await fetchPlaylists()
+    if (!playlists.length) {
+      const got = await fetchPlaylists()
+      if (!got?.length) {
+        showToast(got ? 'No playlists to compare yet' : 'Couldn’t load your playlists. Try again in a moment.', 'alert-circle-outline')
+        return
+      }
+    }
     setPicker(slot)
   }, [playlists, fetchPlaylists])
 
   const onSelect = useCallback(async (slot: 'a' | 'b', pl: SpotifyPlaylist) => {
-    if (slot === 'a') { setPlA(pl); setDataA(null); setLoadingA(true) }
-    else              { setPlB(pl); setDataB(null); setLoadingB(true) }
+    const mine = ++latest.current[slot]
+    const [setPl, setData, setLoading, setErr] = slot === 'a'
+      ? [setPlA, setDataA, setLoadingA, setErrA] as const
+      : [setPlB, setDataB, setLoadingB, setErrB] as const
+    // A saved analysis shows at once, however old; a failed refresh behind it keeps it.
+    const old = readCache<PlaylistAnalysis>(CacheKeys.playlistAnalysis(pl.id))?.data
+    const saved = old && isPlaylistAnalysis(old) ? old : null
+    setPl(pl); setData(saved); setLoading(!saved); setErr(null)
 
     // Kick off palette extraction alongside analysis
     const url = pl.images?.[0]?.url ?? ''
     if (url && !palettes[pl.id]) extract(pl.id, url)
 
-    const result = await analyze(pl.id, pl.name, url, null)
-
-    if (slot === 'a') { setDataA(result ?? null); setLoadingA(false) }
-    else              { setDataB(result ?? null); setLoadingB(false) }
+    let gone = false
+    const result = await analyze(pl.id, pl.name, url, null, { onGone: () => { gone = true } })
+    if (latest.current[slot] !== mine) return
+    setLoading(false)
+    if (result) setData(result)
+    else if (!saved) setErr(gone ? 'gone' : 'failed')
   }, [analyze, palettes, extract])
 
   // Pre-seed slot A from the playlist we were opened on ("Compare with…").
@@ -216,6 +237,11 @@ export default function CompareScreen() {
   }, [dataA, dataB])
 
   const hasResult = dataA && dataB
+  const problem = errA && plA ? { err: errA, name: plA.name } : errB && plB ? { err: errB, name: plB.name } : null
+  const retry = () => {
+    if (errA === 'failed' && plA) onSelect('a', plA)
+    if (errB === 'failed' && plB) onSelect('b', plB)
+  }
 
   return (
     <Screen
@@ -317,7 +343,7 @@ export default function CompareScreen() {
                 <View style={{ flex: 1 }}>
                   {dataB.topArtists.slice(0, 5).map((b, i) => (
                     <Text key={b.id} style={[styles.artistName, { color: i === 0 ? colorB : Colors.textMuted, textAlign: 'right' }]} numberOfLines={1}>
-                      {b.name} .{i + 1}
+                      {b.name} {i + 1}.
                     </Text>
                   ))}
                 </View>
@@ -328,7 +354,13 @@ export default function CompareScreen() {
         )}
 
         {/* Empty state */}
-        {!hasResult && !loadingA && !loadingB && (
+        {!hasResult && !loadingA && !loadingB && problem && (problem.err === 'gone' ? (
+          <EmptyState icon="alert-circle-outline" title="That playlist is gone" body={`“${problem.name}” no longer exists on Spotify. Pick another one above.`} />
+        ) : (
+          <EmptyState icon="alert-circle-outline" title="Couldn’t analyse it" body={`“${problem.name}” didn’t load. The server may be waking up.`}
+            actionLabel="Try again" onAction={retry} />
+        ))}
+        {!hasResult && !loadingA && !loadingB && !problem && (
           <EmptyState icon="git-compare-outline" title="Pick two playlists" body="Choose one for each side above to see how they stack up." />
         )}
     </Screen>

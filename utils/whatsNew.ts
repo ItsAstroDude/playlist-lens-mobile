@@ -19,6 +19,23 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.56',
+    name:    'The small stuff',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Fixed',
+        items: [
+          'Now playing full screen: after you’ve been through the queue, the song’s stats no longer push the play buttons off the bottom of the screen.',
+          'Compare says so when a playlist couldn’t load, with a Try again button, and shows a saved analysis straight away.',
+          'History tells you when your plays couldn’t be loaded instead of saying “No plays yet”, and can try again.',
+          'Rewind’s peak hour is written like the clock above it: 8am–9am.',
+          'Leftover mentions of Wrapped now say Rewind, the full-width bar is described properly in Settings, and Compare’s right-hand artists are numbered properly.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.55',
     name:    'Easier to read, harder to lose',
     date:    '2026-12-22',

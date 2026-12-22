@@ -1,5 +1,5 @@
 import {
-  weekKey, monthKey, seasonOf, seasonYear, seasonKey, seasonLabel, yearKey, periodKeys,
+  weekKey, monthKey, seasonOf, seasonYear, seasonKey, seasonLabel, yearKey, periodKeys, hourLabel,
 } from '@/utils/periods'
 
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d))
@@ -58,4 +58,8 @@ describe('period keys', () => {
       year: '2026',
     })
   })
+})
+
+it('hourLabel writes hours like the clock axis, wrapping at midnight', () => {
+  expect([0, 8, 12, 23, 24].map(hourLabel)).toEqual(['12am', '8am', '12pm', '11pm', '12am'])
 })

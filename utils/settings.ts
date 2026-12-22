@@ -110,7 +110,7 @@ export function setLensLayout(layout: LensLayout): void {
 // ── Navbar style — read once per launch by the tab layout (restart to apply) ──
 export type NavbarStyle = 'legacy' | 'minimal' | 'gestures'
 export const NAVBAR_STYLES: { id: NavbarStyle; label: string; hint: string }[] = [
-  { id: 'legacy',   label: 'Legacy',        hint: 'The floating bar with labels' },
+  { id: 'legacy',   label: 'Legacy',        hint: 'The full-width floating bar' },
   { id: 'minimal',  label: 'Minimal',       hint: 'Compact pill, icons only' },
   { id: 'gestures', label: 'Gestures only', hint: 'No bar — swipe anywhere to switch' },
 ]

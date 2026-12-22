@@ -24,6 +24,7 @@ import { ensureReadable } from '@/utils/color'
 import { toHex } from '@/utils/liquidTint'
 import { memorialFor, MEMORIAL_MARK } from '@/utils/tribute'
 import { fmtHours, fmtMinutesShort } from '@/utils/wrapped'
+import { hourLabel } from '@/utils/periods'
 import { localOffsetSec } from '@/utils/stats'
 import { itemStatsAsync, peekItemStats, artistHref, songHref, type ItemRef, type ItemStats } from '@/utils/itemStats'
 
@@ -68,11 +69,6 @@ function ago(t: number, now = Date.now()): string {
   if (days === 1) return 'yesterday'
   if (days < 30) return `${days} days ago`
   return `in ${new Date(t * 1000).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
-}
-function hourLabel(h: number): string {
-  const ap = h < 12 ? 'am' : 'pm'
-  const n = h % 12 === 0 ? 12 : h % 12
-  return `${n}${ap}`
 }
 
 /**

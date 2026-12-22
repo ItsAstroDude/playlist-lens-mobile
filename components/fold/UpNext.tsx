@@ -556,7 +556,9 @@ const styles = StyleSheet.create({
   title:      { fontFamily: FontFamily.syneBold, fontSize: 24, letterSpacing: -0.5, lineHeight: 28, color: Colors.text, marginTop: 4 },
   artist:     { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: Colors.textSecondary, marginTop: 4 },
 
-  flat:       { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.md },
+  // Held to the bottom edge: when the stats need more than this half has, they reach up
+  // (into the room the top half makes), and never push the controls off the screen.
+  flat:       { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.md, justifyContent: 'flex-end' },
   headRow:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
   hint:       { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   deck:       { flex: 1 },

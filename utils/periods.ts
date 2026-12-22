@@ -90,3 +90,9 @@ export function yearKey(d: Date): string {
 export function periodKeys(d: Date): Record<PeriodKind, string> {
   return { week: weekKey(d), month: monthKey(d), season: seasonKey(d), year: yearKey(d) }
 }
+
+/** An hour of the day as the app writes it: 0 → "12am", 13 → "1pm" (24 wraps to 12am). */
+export function hourLabel(h: number): string {
+  const x = ((h % 24) + 24) % 24
+  return `${x % 12 === 0 ? 12 : x % 12}${x < 12 ? 'am' : 'pm'}`
+}

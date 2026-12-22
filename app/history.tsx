@@ -72,6 +72,9 @@ export default function HistoryScreen() {
   const [done, setDone] = useState(false)
   const [totals, setTotals] = useState<HistoryTotals>({ plays: 0, ms: 0, first: null, last: null })
   const [busy, setBusy] = useState(true)           // a (re)start is in flight
+  const [failed, setFailed] = useState(false)      // the last (re)start couldn't be read
+  const [moreFailed, setMoreFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)        // "Try again" bumps it
   const loading = useRef(false)
   // Every query runs off the UI thread (a search scans every play). `gen` drops answers
   // that arrive after a newer filter — typing fast never shows stale results.
@@ -80,17 +83,22 @@ export default function HistoryScreen() {
   // (Re)start from the top whenever the filter changes. The old list stays up until then.
   useEffect(() => {
     const g = ++gen.current
-    setBusy(true)
+    setBusy(true); setFailed(false); setMoreFailed(false)
     historyStartAsync(filter, off, PAGE).then(r => {
       if (g !== gen.current) return
       setPlays(r.page); setDays(r.days); setTotals(r.totals)
       setDone(r.page.length < PAGE); setBusy(false)
-    }, () => { if (g === gen.current) setBusy(false) })
-  }, [filter, off])
+    }, e => {
+      if (g !== gen.current) return
+      console.warn('[History] could not read plays:', e?.message ?? e)
+      setFailed(true); setBusy(false)
+    })
+  }, [filter, off, attempt])
 
   const loadMore = useCallback(() => {
     if (done || busy || loading.current || !plays.length) return
     loading.current = true
+    setMoreFailed(false)
     const g = gen.current
     const last = plays[plays.length - 1]
     historyMoreAsync(filter, { t: last.t, uri: last.uri }, off, PAGE).then(r => {
@@ -100,6 +108,10 @@ export default function HistoryScreen() {
         setPlays(prev => [...prev, ...r.page])
       }
       setDone(r.page.length < PAGE)
+    }).catch(e => {
+      if (g !== gen.current) return
+      console.warn('[History] could not read more plays:', e?.message ?? e)
+      setMoreFailed(true)
     }).finally(() => { loading.current = false })
   }, [done, busy, plays, filter, off])
 
@@ -125,7 +137,7 @@ export default function HistoryScreen() {
 
   const pinned = pin.track ? `${pin.track}` : pin.album ? pin.album : pin.artist ?? null
   const searching = !!debounced.trim() || !!pinned || day !== null
-  const subtitle = busy && !totals.plays ? (searching ? 'Searching…' : 'Every play, newest first')
+  const subtitle = failed ? 'Every play, newest first' : busy && !totals.plays ? (searching ? 'Searching…' : 'Every play, newest first')
     : totals.plays
       ? `${totals.plays.toLocaleString()} plays · ${fmtHours(totals.ms)}${totals.first ? ` · since ${new Date(totals.first * 1000).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}` : ''}`
       : searching ? 'No plays match' : 'Every play, newest first'
@@ -234,7 +246,12 @@ export default function HistoryScreen() {
         )}
       </View>
 
-      {items.length === 0 && busy ? (
+      {failed ? (
+        <View style={styles.empty}>
+          <EmptyState icon="alert-circle-outline" title="Couldn’t load your plays" body="They’re still saved on this phone."
+            actionLabel="Try again" onAction={() => setAttempt(n => n + 1)} />
+        </View>
+      ) : items.length === 0 && busy ? (
         <View style={styles.empty}><ActivityIndicator color={Colors.greenPrimary} /></View>
       ) : items.length === 0 ? (
         <View style={styles.empty}>
@@ -262,7 +279,9 @@ export default function HistoryScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: listBottom }}
-          ListFooterComponent={!done ? <Text style={styles.more}>Loading more…</Text> : plays.length > PAGE ? <Text style={styles.more}>That’s everything</Text> : null}
+          ListFooterComponent={moreFailed
+            ? <Text style={styles.more} onPress={loadMore} accessibilityRole="button">Couldn’t load more. Tap to try again</Text>
+            : !done ? <Text style={styles.more}>Loading more…</Text> : plays.length > PAGE ? <Text style={styles.more}>That’s everything</Text> : null}
         />
       )}
     </Screen>

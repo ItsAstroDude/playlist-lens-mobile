@@ -100,7 +100,7 @@ export function MoreOrLess({ onStart }: { onStart?: () => void }) {
 
       {phase === 'empty' && (
         <EmptyState icon="game-controller-outline" title="Not enough listening yet"
-          body="More or less needs a few songs you've played more than once. Turn on tracking in Settings, or import your Spotify history in Labs › Wrapped." />
+          body="More or less needs a few songs you've played more than once. Turn on tracking in Settings, or import your Spotify history in Rewind." />
       )}
 
       {phase === 'start' && (
