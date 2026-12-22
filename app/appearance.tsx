@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 
 import { Image } from 'expo-image'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
-  ACCENTS, Colors, FONTS, FontFamily, FontSize, Radius, Spacing,
+  WALLPAPER_ACCENT_ID, accentChoices, wallpaperMoved, Colors, FONTS, FontFamily, FontSize, Radius, Spacing,
   activeAccentId, activeFontId, activeThemeMode,
 } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
@@ -31,7 +31,7 @@ import { reloadApp } from '@/utils/updates'
 function AccentPicker({ value, onPick }: { value: string; onPick: (id: string) => void }) {
   return (
     <View style={styles.swatchRow}>
-      {ACCENTS.map(a => {
+      {accentChoices().map(a => {
         const active = a.id === value
         return (
           <TouchableOpacity
@@ -41,7 +41,7 @@ function AccentPicker({ value, onPick }: { value: string; onPick: (id: string) =
             style={[styles.swatch, { backgroundColor: a.hex }, active && styles.swatchActive]}
             accessibilityRole="radio" accessibilityLabel={a.label} accessibilityState={{ selected: active }}
           >
-            {active && <Icon name="checkmark" size={16} color="#000" />}
+            {active ? <Icon name="checkmark" size={16} color="#000" /> : a.id === WALLPAPER_ACCENT_ID ? <Icon name="image" size={15} color="#000" /> : null}
           </TouchableOpacity>
         )
       })}
@@ -148,7 +148,8 @@ export default function AppearanceScreen() {
     pendingMode   !== activeThemeMode() ||
     pendingAccent !== activeAccentId() ||
     pendingFont   !== activeFontId()   ||
-    pendingNavbar !== launchNavbarStyle()
+    pendingNavbar !== launchNavbarStyle() ||
+    (pendingAccent === WALLPAPER_ACCENT_ID && wallpaperMoved())
 
   // Now-playing placement applies LIVE (the bar/strip subscribe) — no restart row.
   const [npPos, setNpPos] = useState<NowPlayingPos>(getNowPlayingPos)
@@ -222,15 +223,18 @@ export default function AppearanceScreen() {
             <View style={styles.appearanceBlock}>
               <View style={styles.pickerHead}>
                 <Text style={styles.pickerLabel}>Accent</Text>
-                <Text style={styles.pickerValue}>{ACCENTS.find(a => a.id === pendingAccent)?.label}</Text>
+                <Text style={styles.pickerValue}>{(accentChoices().find(a => a.id === pendingAccent) ?? accentChoices().find(a => a.id === 'green'))?.label}</Text>
               </View>
               <AccentPicker value={pendingAccent} onPick={onPickAccent} />
+              {pendingAccent === WALLPAPER_ACCENT_ID && (
+                <Text style={styles.quoteHint}>The colours your phone takes from its wallpaper. A new wallpaper shows the next time the app starts.</Text>
+              )}
             </View>
             {appIconsSupported() && (
               <View style={styles.appearanceBlock}>
                 <View style={styles.pickerHead}>
                   <Text style={styles.pickerLabel}>App icon</Text>
-                  {iconForAccent(pendingAccent).name !== appIcon ? (
+                  {pendingAccent !== WALLPAPER_ACCENT_ID && iconForAccent(pendingAccent).name !== appIcon ? (
                     <TouchableOpacity onPress={() => onPickIcon(iconForAccent(pendingAccent).name)} hitSlop={8} accessibilityRole="button">
                       <Text style={[styles.pickerValue, { color: Colors.greenPrimary }]}>Match accent</Text>
                     </TouchableOpacity>

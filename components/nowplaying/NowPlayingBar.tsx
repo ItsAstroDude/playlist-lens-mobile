@@ -10,7 +10,7 @@ import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useSharedValue,
   withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated'
-import { ACCENTS, Colors, FontFamily, Floating, activeAccentId, activeThemeMode, alpha, CHROME_FONT_MAX, FontSize } from '@/constants/theme'
+import { AccentOnDark, Colors, FontFamily, Floating, activeThemeMode, alpha, CHROME_FONT_MAX, FontSize } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { tabBarHidden } from '@/utils/tabBar'
 import { ProgressFill } from './ProgressFill'
@@ -38,7 +38,7 @@ import { skipNext } from '@/utils/playback'
 const BAR_H = 48
 
 const IS_LIGHT   = activeThemeMode() === 'light'
-const RAW_ACCENT = (ACCENTS.find(a => a.id === activeAccentId()) ?? ACCENTS[0]).hex
+const RAW_ACCENT = AccentOnDark
 // Surface-aware tokens for the pill.
 const ACCENT    = IS_LIGHT ? Colors.greenPrimary : RAW_ACCENT
 const TXT       = Floating.text

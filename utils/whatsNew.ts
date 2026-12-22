@@ -19,6 +19,19 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.59',
+    name:    'Material You',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'Your wallpaper’s colours: in Settings › Appearance › Accent, pick the first circle and the app takes its accent, and a faint tint on the background, from your phone’s colour palette. The home-screen widget follows too. Black stays true black.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.58',
     name:    'New faces',
     date:    '2026-12-22',

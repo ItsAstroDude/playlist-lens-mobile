@@ -131,8 +131,8 @@ export const LEARN: LearnChapter[] = [
     intro: 'The look, the feel, and a little star.',
     items: [
       { id: 'look', icon: 'color-palette-outline', title: 'Theme, accent, font and icon', where: 'Settings › Appearance', action: route('/appearance'),
-        body: 'Dark, true black or light, with a live preview: six accent colours, the body font, how you move between tabs (the floating bar, a minimal one, or none: swipe anywhere), and the app icon in your accent.',
-        keywords: 'theme dark black oled light preview accent colour font navigation icon appearance' },
+        body: 'Dark, true black or light, with a live preview: your wallpaper’s colours or six accents, the body font, how you move between tabs (the floating bar, a minimal one, or none: swipe anywhere), and the app icon in your accent.',
+        keywords: 'theme material you wallpaper dynamic dark black oled light preview accent colour font navigation icon appearance' },
       { id: 'spark', icon: 'star-outline', title: 'Spark', where: 'The dot in the playlist.lens wordmark',
         body: 'A little star who lives in the wordmark. Tap him and he says something about your week. Too chatty? Settings › Experience › Spark: On, Quiet or Off.',
         keywords: 'spark star mascot dot' },

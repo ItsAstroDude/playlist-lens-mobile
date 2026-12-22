@@ -10,8 +10,8 @@ import Animated, {
   withRepeat, withTiming, FadeIn, Easing,
 } from 'react-native-reanimated'
 import {
-  ACCENTS, Colors, FontSize, Spacing, Radius, Type, OnDark,
-  activeAccentId, alpha,
+  AccentOnDark, Colors, FontSize, Spacing, Radius, Type, OnDark,
+  alpha,
 } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { resetTabBar } from '@/utils/tabBar'
@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/Button'
 // The tour scrim is always dark (it dims the live app), so — like the now-playing
 // bar on its dark surface — it uses the RAW accent hue + OnDark text rather than
 // the light-mode-darkened Colors.greenPrimary, which would wash out on the dim.
-const RAW_ACCENT  = (ACCENTS.find(a => a.id === activeAccentId()) ?? ACCENTS[0]).hex
+const RAW_ACCENT  = AccentOnDark
 const SCRIM_RGBA  = 'rgba(7,7,9,0.93)'
 const BODY_TXT    = 'rgba(231,228,236,0.74)'
 const HOLE_RADIUS = 16

@@ -17,6 +17,7 @@ import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.util.Locale
 
 /**
  * Which display the app's activity is on. On the Galaxy Z Flip, display 0 is the main
@@ -48,6 +49,10 @@ class DisplayInfoModule : Module() {
     // The last posture Android reported (no fold until the first listener is added).
     Function("getPosture") { posture }
 
+    // Material You (APK versionCode 6+): the system's wallpaper colours, by tone
+    // ("accent1_200" to "#rrggbb"). Empty below Android 12. JS: utils/wallpaper.ts.
+    Function("getDynamicColors") { dynamicColors() }
+
     // Fires when a display turns on/off or changes (folding, unfolding).
     OnStartObserving {
       val l = object : DisplayManager.DisplayListener {
@@ -72,6 +77,22 @@ class DisplayInfoModule : Module() {
     // The listener is tied to an activity: re-attach if it was (re)created meanwhile.
     OnActivityEntersForeground { if (observing) startPosture() }
     OnActivityDestroys { stopPosture() }
+  }
+
+  // ── Material You ──
+  private fun dynamicColors(): Map<String, String> {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return emptyMap()
+    val context: Context = appContext.currentActivity ?: appContext.reactContext ?: return emptyMap()
+    val out = mutableMapOf<String, String>()
+    for (palette in PALETTES) for (tone in TONES) {
+      try {
+        val id = context.resources.getIdentifier("system_${palette}_$tone", "color", "android")
+        if (id != 0) out["${palette}_$tone"] = String.format(Locale.US, "#%06x", context.getColor(id) and 0xFFFFFF)
+      } catch (e: Throwable) {
+        // A tone this phone doesn't have: leave it out.
+      }
+    }
+    return out
   }
 
   // ── Fold posture ──
@@ -122,6 +143,8 @@ class DisplayInfoModule : Module() {
 
   private companion object {
     val NO_FOLD: Map<String, Any> = mapOf("state" to "none")
+    val PALETTES = listOf("accent1", "accent2", "accent3", "neutral1", "neutral2")
+    val TONES = listOf(0, 10, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000)
   }
 
   @Suppress("DEPRECATION")

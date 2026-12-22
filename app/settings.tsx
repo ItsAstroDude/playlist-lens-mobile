@@ -8,7 +8,7 @@ import { Image } from 'expo-image'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, withDelay } from 'react-native-reanimated'
 import {
   Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha,
-  activeAccentId, activeFontId, activeThemeMode,
+  activeAccentId, activeFontId, activeThemeMode, wallpaperMoved,
 } from '@/constants/theme'
 import { BackButton } from '@/components/ui/BackButton'
 import { useIsCover } from '@/hooks/useScreen'
@@ -51,7 +51,7 @@ function readLook() {
   const mode = getThemeMode()
   return {
     label: mode === 'black' ? 'Black' : mode === 'light' ? 'Light' : 'Dark',
-    dirty: mode !== activeThemeMode() || getAccentId() !== activeAccentId() || getFontId() !== activeFontId() || getNavbarStyle() !== launchNavbarStyle(),
+    dirty: mode !== activeThemeMode() || getAccentId() !== activeAccentId() || getFontId() !== activeFontId() || getNavbarStyle() !== launchNavbarStyle() || wallpaperMoved(),
   }
 }
 

@@ -3,7 +3,8 @@
  * both inside the app and in the widget's background task (no React tree there).
  */
 import { storage } from '@/utils/cache'
-import { ACCENTS } from '@/constants/theme'
+import { ACCENTS, WALLPAPER_ACCENT_ID } from '@/constants/theme'
+import { readWallpaper } from '@/utils/wallpaper'
 import { playsSince } from '@/utils/playDb'
 import { comparePeriods, periodRange } from '@/utils/listening'
 import { fmtDuration } from '@/utils/analyze'
@@ -20,6 +21,8 @@ export interface WidgetData {
 
 function accentHex(): string {
   const id = storage.getString('settings.accentId')
+  // Read afresh: the widget redraws on its own, often long after the app started.
+  if (id === WALLPAPER_ACCENT_ID) return readWallpaper()?.accentDark ?? ACCENTS[0].hex
   return (ACCENTS.find(a => a.id === id) ?? ACCENTS[0]).hex
 }
 

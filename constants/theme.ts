@@ -11,6 +11,7 @@
 //  so a fresh install looks identical to before.
 // ═══════════════════════════════════════════════════════════════════════════════
 import { storage } from '@/utils/cache'
+import { readWallpaper, type WallpaperPalette } from '@/utils/wallpaper'
 
 export interface AccentOption { id: string; label: string; hex: string }
 export const ACCENTS: AccentOption[] = [
@@ -22,6 +23,8 @@ export const ACCENTS: AccentOption[] = [
   { id: 'coral',    label: 'Coral',      hex: '#FF7A5C' },
 ]
 export const DEFAULT_ACCENT_ID = 'green'
+/** Material You: the accent (and a faint tint on the background) from the phone's wallpaper. */
+export const WALLPAPER_ACCENT_ID = 'wallpaper'
 
 export interface FontFamilySet {
   mono: string; monoMedium: string; syne: string; syneBold: string; display: string
@@ -72,13 +75,31 @@ const _fontId   = storage.getString('settings.fontId')   ?? DEFAULT_FONT_ID
 const _mode     = (storage.getString('settings.themeMode') as ThemeMode) ?? DEFAULT_THEME_MODE
 const _isLight  = _mode === 'light'
 const _isBlack  = _mode === 'black'
-const _accentHex = (ACCENTS.find(a => a.id === _accentId) ?? ACCENTS[0]).hex
+// Read at every launch, so a new wallpaper shows the next time the app starts.
+const _wall: WallpaperPalette | null = readWallpaper()
+/** The accent on dark and on light. Wallpaper without colours to read → the default. */
+function accentPair(id: string): { dark: string; light: string } {
+  if (id === WALLPAPER_ACCENT_ID && _wall) return { dark: _wall.accentDark, light: _wall.accentLight }
+  const hex = (ACCENTS.find(a => a.id === id) ?? ACCENTS[0]).hex
+  return { dark: hex, light: darken(hex, 0.62) }
+}
+const _accentHex = accentPair(_accentId).dark
+/** The choices to offer: the wallpaper's first, when this phone and APK can read it. */
+export function accentChoices(): AccentOption[] {
+  return _wall ? [{ id: WALLPAPER_ACCENT_ID, label: 'Your wallpaper', hex: _wall.accentDark }, ...ACCENTS] : ACCENTS
+}
+/** The wallpaper's colours changed since launch, and the app is wearing them. */
+export function wallpaperMoved(): boolean {
+  if (_accentId !== WALLPAPER_ACCENT_ID) return false
+  const now = readWallpaper()
+  return !!now && now.accentDark !== _wall?.accentDark
+}
 const _fontOpt  = FONTS.find(f => f.id === _fontId) ?? FONTS[0]
 
 // On a light background the raw neon accent is too pale for foreground text/active
 // states, so the UI accent is darkened in light mode (swatches still show the true
 // hue). On dark it's the accent as-is.
-const _accent = _isLight ? darken(_accentHex, 0.62) : _accentHex
+const _accent = _isLight ? accentPair(_accentId).light : _accentHex
 
 /** The accent for text on always-dark surfaces (photo heroes): never darkened for light mode. */
 export const AccentOnDark: string = _accentHex
@@ -95,8 +116,10 @@ export const isBlackTheme: boolean = _isBlack
 // tokens come from `_accent` (already darkened for light mode above). Vibe/brand
 // colours (violet, compare, Spotify greens) are mode-independent.
 // The light palette is a first pass — tune contrasts/glows from on-device screenshots.
-function neutralsFor(mode: ThemeMode) { return mode === 'light' ? {
-  background:     '#F6F5F8',                 // soft near-white, faint cool tint
+function neutralsFor(mode: ThemeMode, accentId: string) {
+  const wall = accentId === WALLPAPER_ACCENT_ID ? _wall : null
+  return mode === 'light' ? {
+  background:     wall?.bgLight ?? '#F6F5F8',                 // soft near-white, faint cool tint
   sheet:          '#FFFFFF',                 // bottom sheets lift to pure white
   glass:          'rgba(22,20,32,0.04)',
   glassBorder:    'rgba(22,20,32,0.12)',
@@ -119,7 +142,7 @@ function neutralsFor(mode: ThemeMode) { return mode === 'light' ? {
   violetGlow:     'rgba(78,3,208,0.05)',     // ambient blobs much softer on white
   pinkGlow:       'rgba(255,112,165,0.045)',
 } : {
-  background:     '#131315',
+  background:     wall?.bgDark ?? '#131315',
   sheet:          '#17171b',                 // slightly lifted off the bg
   glass:          'rgba(255,255,255,0.075)',  // 2.0 Liquid: frosted glass over the aurora
   glassBorder:    'rgba(255,255,255,0.15)',
@@ -154,13 +177,13 @@ function neutralsFor(mode: ThemeMode) { return mode === 'light' ? {
     pinkGlow:     'rgba(0,0,0,0)',
   } : {}),
 } }
-const NEUTRALS = neutralsFor(_mode)
+const NEUTRALS = neutralsFor(_mode, _accentId)
 
 /** What a look would be like, without restarting (Settings › Appearance's live preview). */
 export function previewLook(mode: ThemeMode, accentId: string, fontId: string) {
-  const hex = (ACCENTS.find(a => a.id === accentId) ?? ACCENTS[0]).hex
+  const pair = accentPair(accentId)
   const font = FONTS.find(f => f.id === fontId) ?? FONTS[0]
-  return { ...neutralsFor(mode), accent: mode === 'light' ? darken(hex, 0.62) : hex, mono: font.mono, monoMedium: font.monoMedium }
+  return { ...neutralsFor(mode, accentId), accent: mode === 'light' ? pair.light : pair.dark, mono: font.mono, monoMedium: font.monoMedium }
 }
 
 export const Colors = {
