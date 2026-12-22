@@ -11,15 +11,9 @@ export EXPO_TOKEN=dummy-token-proxy-injects                  # the proxy injects
 npx eas-cli@latest update --branch preview --platform android --message "..." --non-interactive
 ```
 
-**Installed APK (from 2026-11-23): versionCode 5, runtime
-`b0b14760bcffaa123ab3b80282ceb5669f662b6b`.** Publish OTAs for this runtime only; older
-APKs (versionCode 4 and below) no longer get updates.
-
-**Next APK (started 2026-12-22): versionCode 6, runtime
-`c1dfa221734edc73cc8aac3ffeed4b3ac38321ff`** (Material You: `getDynamicColors` in
-`modules/display-info`). The code from 2.0.59 on resolves to this runtime, so its OTAs reach
-versionCode 6 only; versionCode 5 stays on 2.0.58. Once Andrei has installed it, make this
-the "Installed APK" above.
+**Installed APK (from 2026-12-22): versionCode 6, runtime
+`c1dfa221734edc73cc8aac3ffeed4b3ac38321ff`** (Material You). Publish OTAs for this runtime
+only; older APKs (versionCode 5 and below, last update 2.0.58) no longer get updates.
 
 **Build on the live branch, not `master`.** `master` has fallen behind the app on the
 phone before (2026-11-25: master was 2.0.16 while 2.0.42 lived on an unmerged branch).

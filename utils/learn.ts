@@ -49,7 +49,7 @@ export const LEARN: LearnChapter[] = [
       { id: 'taste', icon: 'sparkles-outline', title: 'Your taste', where: 'Home › Your taste', action: route('/taste'),
         body: 'All your playlists together: your top artists and genres across every playlist. Share a code so a friend can see it next to theirs.',
         keywords: 'taste profile aggregate share code friend' },
-      { id: 'strip', icon: 'chatbubble-ellipses-outline', title: 'The strip', where: 'Home › the line under the big card',
+      { id: 'strip', icon: 'chatbubble-ellipses-outline', title: 'The strip', where: 'Home › the bottom of the big card',
         body: 'Lines about you: your artist of the week, a song on repeat, your all-time numbers. Tap one to go there, hold it to skip. Add a line of your own in Settings › Appearance › Home banner.',
         keywords: 'strip banner tips line' },
     ],

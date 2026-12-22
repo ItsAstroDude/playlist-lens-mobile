@@ -19,6 +19,19 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.62',
+    name:    'Tucked in',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'The line about you is now the bottom row of Home’s big card, instead of a pill floating under it. Tap to open it, hold for the next one.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.61',
     name:    'Home',
     date:    '2026-12-22',

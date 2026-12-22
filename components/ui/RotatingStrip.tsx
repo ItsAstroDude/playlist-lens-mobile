@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet, Pressable, View, Text, InteractionManager } from 'react-native'
-import { LinearGradient } from 'expo-linear-gradient'
 import { router, useFocusEffect } from 'expo-router'
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, withSpring,
@@ -140,63 +139,34 @@ export function RotatingStrip({ override, hide }: {
   const glyph = override ? '◌' : line?.glyph ?? '✦'
 
   return (
-    <Animated.View style={[styles.outer, pressStyle]}>
+    <Animated.View style={pressStyle}>
       <Pressable onPress={onPress} onLongPress={override ? undefined : skip} delayLongPress={350} disabled={!!override}
         accessibilityRole={href ? 'link' : 'button'} accessibilityLabel={text}
         accessibilityHint={href ? 'Opens it. Hold for the next line.' : 'Shows the next line'}>
-        <LinearGradient
-          colors={['rgba(255,255,255,0.06)', 'rgba(255,255,255,0.02)']}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={[styles.pill, { borderColor: `${accent}33` }]}
-        >
-          <View style={styles.specular} />
+        <View style={styles.bar}>
           <Animated.View style={[styles.row, textStyle]}>
             {line?.art
               ? <ArtThumb kind={line.art.kind} name={line.art.name} artist={line.art.artist} size={22} />
               : <Text style={styles.glyph}><GlyphOrIcon glyph={glyph} size={13} color={accent} inline /></Text>}
             <Text style={styles.body} numberOfLines={1} maxFontSizeMultiplier={CHROME_FONT_MAX}>{text}</Text>
-            {href ? <Icon name="chevron-forward" size={13} color={accent} /> : null}
+            {href ? <Icon name="chevron-forward" size={13} color={Colors.textMuted} /> : null}
           </Animated.View>
-        </LinearGradient>
+        </View>
       </Pressable>
     </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
-  outer: {
-    alignSelf: 'center',
-    marginHorizontal: Spacing.lg,
-    marginBottom: Spacing.md,
-    maxWidth: '92%',
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 40,
-    paddingVertical: Spacing.xs + 2,
-    paddingHorizontal: Spacing.md + 2,
-    borderRadius: Radius.full,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  specular: {
-    position: 'absolute', top: 0, left: Spacing.lg, right: Spacing.lg, height: 1,
-    backgroundColor: Colors.glassHighlight,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    minWidth: 0,
-  },
+  // The bottom row of Home's big card (2.0.62): full width, so it never changes size.
+  bar: { justifyContent: 'center', minHeight: 46, paddingHorizontal: Spacing.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minWidth: 0 },
   glyph: {
     fontFamily: FontFamily.monoMedium,
     fontSize: FontSize.sm,
   },
   body: {
-    flexShrink: 1,
+    flex: 1,
     fontFamily: FontFamily.monoMedium,
     fontSize: FontSize.sm,
     color: Colors.textSecondary,

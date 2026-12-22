@@ -38,10 +38,12 @@ export const HomeTop = React.memo(function HomeTop() {
 
   return (
     <View style={styles.wrap}>
+      <View style={styles.card}>
       <HeroCard kicker={m.kicker} value={m.value} words={m.words} line={m.line} artist={m.photo} top={m.top}
         button={m.button} icon={m.icon} onPress={m.href ? () => { haptic.medium(); router.push(m.href as never) } : undefined}
         height={248} style={styles.hero} />
       <RotatingStrip hide={m.covers} />
+      </View>
       <Shortcuts />
     </View>
   )
@@ -76,7 +78,9 @@ function Shortcut({ icon, tint, label, path, face }: { icon: IconName; tint: Tin
 
 const styles = StyleSheet.create({
   wrap:     { marginBottom: Spacing.lg },
-  hero:     { marginHorizontal: Spacing.lg, marginBottom: Spacing.md },
+  // One card: the big part, and the line about you as its bottom row.
+  card:     { marginHorizontal: Spacing.lg, marginBottom: Spacing.md, borderRadius: Radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass },
+  hero:     { marginBottom: 0, borderWidth: 0, borderRadius: 0 },
   row:      { flexDirection: 'row', gap: Spacing.sm, marginHorizontal: Spacing.lg },
   shortcut: {
     flex: 1, minWidth: 0, alignItems: 'center', gap: 6, paddingVertical: Spacing.md, paddingHorizontal: 4,
