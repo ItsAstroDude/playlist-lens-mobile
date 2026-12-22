@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { Text, Pressable, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { BlurView } from 'expo-blur'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated'
+import { ChromeWash } from '@/components/ui/ChromeWash'
 import { Colors, FontFamily, FontSize, Spacing, Radius, alpha, Floating, CHROME_FONT_MAX } from '@/constants/theme'
 import { router, usePathname } from 'expo-router'
 import { Spring, haptic } from '@/constants/animation'
@@ -58,7 +58,7 @@ export function QueueCartTray() {
         accessibilityRole="button"
         accessibilityLabel={`Open your queue of ${count} tracks`}
       >
-        <BlurView intensity={30} tint={Floating.blur} style={StyleSheet.absoluteFill} />
+        <ChromeWash />
         <Icon name="list" style={styles.spark} />
         <Text style={styles.count} maxFontSizeMultiplier={CHROME_FONT_MAX}>
           {count} <Text style={styles.countLabel}>queued</Text>

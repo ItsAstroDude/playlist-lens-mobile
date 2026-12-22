@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Canvas, Group, Paint, Blur, ColorMatrix, RoundedRect } from '@shopify/react-native-skia'
 import Animated, {
@@ -10,6 +9,7 @@ import { Colors, Floating } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { tabBarHidden, hideTabBar } from '@/utils/tabBar'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { ChromeWash, useChromeTint } from '@/components/ui/ChromeWash'
 import { useMotionReduced } from './reduced'
 
 // Same footprint as the 1.x bar (60 tall, 50 minimal; 18 / 80 side gutters), which the
@@ -72,7 +72,7 @@ export function LiquidTabBar({ state, descriptors, navigation, minimal }: TabBar
   }))
 
   const trailX = useDerivedValue(() => trail.value + pillW * 0.14)
-  const pillColor = Colors.text
+  const pillColor = useChromeTint().highlight   // the playing song's colour (2.0.63)
 
   return (
     <Animated.View
@@ -80,7 +80,7 @@ export function LiquidTabBar({ state, descriptors, navigation, minimal }: TabBar
       style={[styles.wrap, minimal && styles.wrapMinimal, { bottom: Math.max(insets.bottom, 8) + 10 }, barStyle]}
     >
       <View style={[styles.bar, { height: h, borderRadius: h / 2 }]} onLayout={e => setW(e.nativeEvent.layout.width)}>
-        <BlurView intensity={30} tint={Floating.blur} style={StyleSheet.absoluteFill} />
+        <ChromeWash />
         {w > 0 && (
           <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
             <Group layer={<Paint><Blur blur={7} /><ColorMatrix matrix={GOO} /></Paint>}>

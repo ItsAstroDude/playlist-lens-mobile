@@ -14,6 +14,7 @@ import { Icon } from '@/components/ui/Icon'
 import { useIsCover } from '@/hooks/useScreen'
 import { FLIP7_SYSTEM_BUTTON, SYSTEM_BUTTON_GAP, panelScale } from '@/components/cover/outline'
 import { LiquidBackground } from '@/components/motion/LiquidBackground'
+import { ChromeWash, useChromeTint } from '@/components/ui/ChromeWash'
 import { useLiveWindow } from '@/utils/liveWindow'
 
 // Minimal structural type for the navigator props we actually use (avoids a
@@ -64,6 +65,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
   // the left), stretching right up to Samsung's "open on main screen" button.
   const { width: W } = useLiveWindow()
   const width = FLIP7_SYSTEM_BUTTON.left * panelScale(W) - SYSTEM_BUTTON_GAP - STRIP_LEFT
+  const { highlight } = useChromeTint(true)
   navRef.current = { index: state.index, routes: state.routes, navigate: navigation.navigate }
   useEffect(() => { onTab(state.routes[state.index]?.name ?? '') }, [state.index])
   // Same hide signal as the main tab bar (scrolling Lenses, an open lens sheet).
@@ -74,6 +76,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
   }))
   return (
     <Animated.View style={[styles.coverStrip, { left: STRIP_LEFT, bottom: STRIP_BOTTOM, width }, hide]}>
+      <ChromeWash alwaysDark />
       {state.routes.map((route, i) => {
         const on = i === state.index
         const [filled, outline] = TAB_ICONS[route.name] ?? ['ellipse', 'ellipse-outline']
@@ -84,7 +87,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
               const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
               if (!on && !e.defaultPrevented) { haptic.light(); navigation.navigate(route.name) }
             }}
-            style={[styles.coverItem, on && styles.coverItemOn]}>
+            style={[styles.coverItem, on && { backgroundColor: highlight }]}>
             <Icon name={on ? filled : outline} size={18} color={on ? '#000' : OnDark.text} />
           </Pressable>
         )
@@ -169,8 +172,7 @@ const styles = StyleSheet.create({
   dotsRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
   dot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: alpha(Colors.text, 0.28) },
   dotActive:   { width: 18, backgroundColor: Colors.greenPrimary },
-  coverStrip:  { position: 'absolute', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24,
+  coverStrip:  { position: 'absolute', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, overflow: 'hidden',
                  backgroundColor: 'rgba(12,12,16,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   coverItem:   { flex: 1, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  coverItemOn: { backgroundColor: '#fff' },
 })

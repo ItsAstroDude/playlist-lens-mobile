@@ -2,7 +2,6 @@ import { useIsCover } from '@/hooks/useScreen'
 import { useFlexSplit } from '@/hooks/useFlex'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { BlurView } from 'expo-blur'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -20,6 +19,7 @@ import {
 import { useNowPlaying } from '@/hooks/useNowPlaying'
 import { useAuth } from '@/hooks/useAuth'
 import { onOpenNowPlaying } from '@/utils/overlayEvents'
+import { ChromeWash } from '@/components/ui/ChromeWash'
 import { NowPlayingSheet } from './NowPlayingSheet'
 import { forgetDropped, isDropped } from '@/utils/upNext'
 import { skipNext } from '@/utils/playback'
@@ -44,7 +44,6 @@ const ACCENT    = IS_LIGHT ? Colors.greenPrimary : RAW_ACCENT
 const TXT       = Floating.text
 const TXT_MUTED = Floating.textMuted
 const PILL_BG   = Floating.bg
-const BLUR_TINT = Floating.blur
 const TRACK_BG  = Floating.track
 
 // ── Animated 3-bar equalizer — the "this is live" signal ──
@@ -177,7 +176,7 @@ export function NowPlayingBar({ navStyle }: { navStyle: NavbarStyle }) {
         style={[styles.wrap, { bottom }, wrapStyle]}
       >
         <View style={styles.pill}>
-          <BlurView intensity={30} tint={BLUR_TINT} style={StyleSheet.absoluteFill} />
+          <ChromeWash />
 
           {showReconnect ? (
             <Pressable style={styles.inner} onPress={onReconnect} disabled={isLoading}>

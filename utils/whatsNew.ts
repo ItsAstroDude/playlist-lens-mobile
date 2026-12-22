@@ -19,6 +19,20 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.63',
+    name:    'Colour bar',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'The bar at the bottom takes the colours of the song you’re playing, highlight included, and keeps the last song’s when the music stops. The player bar and the queue button match it.',
+          'Playlists no longer show through the bar.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.62',
     name:    'Tucked in',
     date:    '2026-12-22',

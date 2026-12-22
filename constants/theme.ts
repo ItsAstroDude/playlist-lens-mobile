@@ -223,18 +223,16 @@ export const OnDark = { text: '#E5E1E4', textMuted: '#94929C', textDim: '#4A4852
 // so they always match: a dark glass pill on dark, a frosted white pill on light.
 export const Floating = _isLight ? {
   bg:            'rgba(255,255,255,0.93)',
-  blur:          'light' as const,
   text:          NEUTRALS.text,
-  textMuted:     NEUTRALS.textMuted,
-  inactive:      NEUTRALS.textMuted,
+  textMuted:     NEUTRALS.textSecondary,
+  inactive:      NEUTRALS.textSecondary,
   track:         'rgba(22,20,32,0.10)',
   shadowOpacity: 0.16,
 } : {
   bg:            _isBlack ? 'rgba(10,10,12,0.9)' : 'rgba(18,18,22,0.82)',
-  blur:          'dark' as const,
   text:          OnDark.text,
-  textMuted:     OnDark.textMuted,
-  inactive:      'rgba(255,255,255,0.65)',
+  textMuted:     'rgba(255,255,255,0.75)',   // the bars are coloured (2.0.63): grey text would sink in
+  inactive:      'rgba(255,255,255,0.75)',
   track:         'rgba(255,255,255,0.12)',
   shadowOpacity: 0.45,
 }
