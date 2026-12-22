@@ -82,7 +82,7 @@ export function setAccentId(id: string): void {
 }
 
 export function getFontId(): string {
-  return storage.getString(KEYS.fontId) ?? 'dmmono'
+  return storage.getString(KEYS.fontId) ?? 'manrope'   // = DEFAULT_FONT_ID in theme.ts
 }
 export function setFontId(id: string): void {
   storage.set(KEYS.fontId, id)

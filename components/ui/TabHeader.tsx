@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { router } from 'expo-router'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withDelay, withTiming, withSequence } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Spacing, Type } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Type, CHROME_FONT_MAX } from '@/constants/theme'
 import { Spring } from '@/constants/animation'
 import { reduceMotionEnabled } from '@/utils/settings'
 import { IconButton } from '@/components/ui/Controls'
@@ -13,8 +13,9 @@ import { SparkTiny, SparkLine, useSparkMode, greetingLine, tapLine, LINE_MS } fr
 /**
  * Design system — the header every TAB screen shares (Lenses, Queue, Wrapped, Swipe):
  *
- *   playlist.lens                       [actions] [⚙]
- *   title                                [titleRight]
+ *   playlist.lens          [titleRight] [actions] [⚙]
+ *   greeting (or Spark, over greeting + title: nothing below moves)
+ *   title                  (the whole width, so it's never cut short)
  *   subtitle
  *   [children — chips, a search box…]
  *
@@ -26,7 +27,7 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
   subtitle?:   string
   /** Extra items left of the settings button on the wordmark row (badges, buttons). */
   actions?:    React.ReactNode
-  /** Controls aligned with the title (IconButtons, a Done button). */
+  /** The screen's own controls (IconButtons, a Done button), left of settings. */
   titleRight?: React.ReactNode
   /** Anything under the subtitle — period chips, a search box. */
   children?:   React.ReactNode
@@ -68,6 +69,8 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
     setSaid({ line: r.line, n: Date.now() })
   }
 
+  const talking = said !== null && mode !== 'off'
+
   // Flip cover screen (≈474×524 dp): one row, title + buttons; no wordmark, greeting
   // or subtitle. Filters (children) stay.
   if (cover) {
@@ -90,19 +93,20 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
     <Animated.View style={[styles.wrap, enter]}>
       <View style={styles.brandRow}>
         {mode === 'off' ? (
-          <Text style={styles.logo} accessibilityRole="header" accessibilityLabel="playlist.lens">
+          <Text maxFontSizeMultiplier={CHROME_FONT_MAX} style={styles.logo} accessibilityRole="header" accessibilityLabel="playlist.lens">
             playlist<Text style={styles.dot}>.</Text>lens
           </Text>
         ) : (
           <View style={styles.logoRow} accessibilityRole="header" accessibilityLabel="playlist.lens">
-            <Text style={styles.logo}>playlist</Text>
+            <Text maxFontSizeMultiplier={CHROME_FONT_MAX} style={styles.logo}>playlist</Text>
             <Pressable onPress={onSpark} hitSlop={14} accessibilityRole="button" accessibilityLabel="Spark" accessibilityHint="Say hi to Spark">
               <Animated.View style={[styles.sparkDot, hopStyle]}><SparkTiny size={13} rock={rock} /></Animated.View>
             </Pressable>
-            <Text style={styles.logo}>lens</Text>
+            <Text maxFontSizeMultiplier={CHROME_FONT_MAX} style={styles.logo}>lens</Text>
           </View>
         )}
         <View style={styles.actions}>
+          {titleRight}
           {actions}
           {settings && (
             <IconButton icon="settings-outline" label="Settings" onPress={() => router.push('/settings')} />
@@ -110,12 +114,12 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
         </View>
       </View>
       {/* 2.0 Liquid: a greeting over a big sentence-case title */}
-      {said && mode !== 'off'
-        ? <View style={styles.sayRow}><SparkLine key={said.n} line={said.line} mood={rock ? 'unloaded' : 'talking'} onDone={() => setSaid(null)} /></View>
-        : <Text style={styles.greet}>{greeting()}</Text>}
-      <View style={styles.titleRow}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{title.charAt(0).toUpperCase() + title.slice(1)}</Text>
-        {titleRight ? <View style={styles.actions}>{titleRight}</View> : null}
+      <View>
+        <View style={[styles.heads, talking && styles.hidden]}>
+          <Text style={styles.greet}>{greeting()}</Text>
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{title.charAt(0).toUpperCase() + title.slice(1)}</Text>
+        </View>
+        {talking && <View style={styles.sayRow}><SparkLine key={said.n} line={said.line} mood={rock ? 'unloaded' : 'talking'} onDone={() => setSaid(null)} /></View>}
       </View>
       {subtitle ? <Text style={styles.sub}>{subtitle}</Text> : null}
       {children}
@@ -136,11 +140,14 @@ const styles = StyleSheet.create({
   dot:      { color: Colors.greenPrimary },
   logoRow:  { flexDirection: 'row', alignItems: 'center' },
   sparkDot: { marginHorizontal: 1.5, marginTop: 4 },
-  sayRow:   { marginTop: Spacing.sm - 4, minHeight: 18 },
+  heads:    { gap: 4 },
+  hidden:   { opacity: 0 },
+  // Spark takes the greeting and title's place while he talks, so the page never jumps.
+  sayRow:   { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   actions:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
   title:    { ...Type.title, fontSize: 30, lineHeight: 36, letterSpacing: -1.2, flexShrink: 1 },
-  sub:      { ...Type.caption, fontSize: 11 },
+  sub:      { ...Type.caption, fontSize: FontSize.xs },
   wrapCover:  { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.sm, gap: 6 },
   titleCover: { ...Type.title, fontSize: 24, lineHeight: 30, letterSpacing: -1, flexShrink: 1 },
 })

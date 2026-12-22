@@ -10,7 +10,7 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated'
-import { Colors, Spacing, Type, alpha } from '@/constants/theme'
+import { Colors, Spacing, Type, alpha, FontSize } from '@/constants/theme'
 import { Spring, STAGGER_DELAY_MS, haptic } from '@/constants/animation'
 import { getCache, CacheKeys } from '@/utils/cache'
 import { vibeColor } from '@/utils/color'
@@ -195,15 +195,15 @@ const styles = StyleSheet.create({
   coverGrid:     { width: '100%', aspectRatio: 1, borderRadius: COVER_RADIUS, overflow: 'hidden' },
   coverFallback: { backgroundColor: Colors.card },
   coverTile:     { borderRadius: COVER_RADIUS, overflow: 'hidden' },
-  nameTile:      { ...Type.caption, fontSize: 11, color: Colors.text, marginTop: 6, paddingHorizontal: 2 },
+  nameTile:      { ...Type.caption, fontSize: FontSize.xs, color: Colors.text, marginTop: 6, paddingHorizontal: 2 },
 
   metaRow:  { flex: 1, minWidth: 0, gap: 3, paddingRight: Spacing.sm },
   metaGrid: { gap: 2, paddingHorizontal: 4, paddingBottom: 4 },
   name:     { ...Type.heading, fontSize: 17, lineHeight: 21 },
   nameGrid: { ...Type.heading, fontSize: 15, lineHeight: 19, letterSpacing: -0.3 },
-  sub:      { ...Type.caption, fontSize: 11 },
+  sub:      { ...Type.caption, fontSize: FontSize.xs },
 
   vibe:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, maxWidth: '100%' },
   vibeDot:  { width: 6, height: 6, borderRadius: 3 },
-  vibeText: { ...Type.caption, fontSize: 10, letterSpacing: 0.3 },
+  vibeText: { ...Type.caption, fontSize: FontSize.xs, letterSpacing: 0.3 },
 })

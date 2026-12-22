@@ -93,7 +93,7 @@ function LiquidTintFeeder() {
     extract(`np-${id}`, art).then(p => {
       if (!alive) return
       const fb = fallbackTint()
-      const pick = (c: string | undefined, i: number) => ensureReadable(toHex(c) ?? fb[i], 2.2)
+      const pick = (c: string | undefined, i: number) => ensureReadable(toHex(c) ?? fb[i], 2.2, '#131315')   // a glow, not text: same in both modes
       const t: Tint = [pick(p.primary, 0), pick(p.detail, 1), pick(p.secondary, 2), pick(p.background, 3)]
       setTint(t)
     }).catch(() => {})

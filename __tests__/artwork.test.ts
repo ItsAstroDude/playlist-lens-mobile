@@ -115,12 +115,12 @@ describe('artwork cache (useArtwork)', () => {
   it('Clear cache keeps found and hand-picked covers', () => {
     const { clearCaches } = require('@/utils/cache')
     storage.set('art:track:x:y', 'http://x'); storage.set('artov:track:x:y', 'http://pick'); storage.set('artmiss:art:track:z:', 1)
-    storage.set('something_else', 'v')
+    storage.set('analysis:p1', 'v')
     clearCaches()
     expect(storage.getString('art:track:x:y')).toBe('http://x')
     expect(storage.getString('artov:track:x:y')).toBe('http://pick')
     expect(storage.getAllKeys()).not.toContain('artmiss:art:track:z:')
-    expect(storage.getAllKeys()).not.toContain('something_else')
+    expect(storage.getAllKeys()).not.toContain('analysis:p1')
   })
 
   it('a song iTunes doesn’t have gets its Spotify cover, found by the song’s URI in the play database', async () => {

@@ -141,7 +141,7 @@ export default function QueueTab() {
 }
 
 const styles = StyleSheet.create({
-  hint:         { ...Type.caption, fontSize: 11, lineHeight: 17, marginTop: Spacing.sm },
+  hint:         { ...Type.caption, fontSize: FontSize.xs, lineHeight: 17, marginTop: Spacing.sm },
   start:        { marginTop: Spacing.md },
   shelfSub:     { marginTop: 2 },
   shelfActions: { flexDirection: 'row', gap: Spacing.sm, marginVertical: Spacing.md },

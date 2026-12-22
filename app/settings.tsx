@@ -68,7 +68,7 @@ function ProfileCard({ me, onReconnect, reconnectMsg }: {
         <Text style={styles.profileName} numberOfLines={1}>{me?.display_name || (me ? 'Spotify user' : 'Loading…')}</Text>
         <View style={styles.profileMeta}>
           <Icon name="checkmark-circle" size={12} color={Colors.greenPrimary} />
-          <Text style={styles.profileMetaText}>Spotify connected</Text>
+          <Text style={styles.profileMetaText}>Connected</Text>
           {plan && <View style={[styles.planChip, plan === 'Premium' && styles.planChipPremium]}>
             <Text style={[styles.planText, plan === 'Premium' && styles.planTextPremium]}>{plan}</Text>
           </View>}
@@ -404,8 +404,8 @@ export default function SettingsScreen() {
   const onClearWrapped = () => {
     confirmDialog({
       glyph: 'trash-outline', destructive: true, confirmLabel: 'Clear',
-      title: 'Clear Rewind history?',
-      message: 'Removes your imported listening history and all its stats. Your playlists are untouched — re-import the Spotify export anytime.',
+      title: 'Clear imported history?',
+      message: 'Removes the plays you imported from Spotify and their stats. Plays tracked by playlist.lens stay, and you can import again anytime.',
       onConfirm: () => {
         clearWrappedStats()
         setWrappedCleared(true)
@@ -447,7 +447,7 @@ export default function SettingsScreen() {
     confirmDialog({
       glyph: 'trash-outline', destructive: true, confirmLabel: 'Clear',
       title: 'Clear cache?',
-      message: 'Removes cached playlist analyses and your taste profile. You stay logged in — everything rebuilds as you browse.',
+      message: 'Removes saved playlist analyses and your taste profile, which rebuild as you browse. Your queue, unsent playlist changes, game bests and settings stay.',
       onConfirm: () => {
         clearCaches()
         setCacheCleared(true)
@@ -646,8 +646,8 @@ export default function SettingsScreen() {
             <SettingRow icon="layers-outline" tint="sky" label="Clear cache"
               hint="Playlist analyses + taste profile — they rebuild as you browse"
               value={cacheCleared ? 'Cleared' : undefined} valueTone="ok" onPress={onClearCache} />
-            <SettingRow icon="disc-outline" tint="violet" label="Clear Rewind history"
-              hint="Your imported listening history and its stats"
+            <SettingRow icon="disc-outline" tint="violet" label="Clear imported history"
+              hint="Only the Spotify import. Tracked plays stay"
               value={wrappedCleared ? 'Cleared' : undefined} valueTone="ok" onPress={onClearWrapped} />
             <SettingRow icon="flag-outline" tint="pink" label="Flagged covers"
               value={flaggedCount > 0 ? String(flaggedCount) : undefined}
@@ -759,7 +759,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder,
   },
   planChipPremium: { backgroundColor: alpha(Colors.greenPrimary, 0.15), borderColor: alpha(Colors.greenPrimary, 0.4) },
-  planText: { fontFamily: FontFamily.monoMedium, fontSize: 9, color: Colors.textMuted, letterSpacing: 0.5, textTransform: 'uppercase' },
+  planText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 0.5, textTransform: 'uppercase' },
   planTextPremium: { color: Colors.greenPrimary },
   reconnectBtn: {
     flexDirection: 'row', alignItems: 'center', gap: 5,

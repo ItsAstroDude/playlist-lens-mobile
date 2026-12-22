@@ -86,7 +86,7 @@ function SlotButton({
         ? <Image source={{ uri: thumb }} style={styles.slotThumb} />
         : <View style={[styles.slotThumb, { backgroundColor: Colors.glass }]} />
       }
-      <Text style={[styles.slotName, playlist && { color: '#e0e0e0' }]} numberOfLines={2}>
+      <Text style={[styles.slotName, playlist && { color: Colors.text }]} numberOfLines={2}>
         {loading ? 'Analysing…' : playlist ? playlist.name : 'Tap to choose'}
       </Text>
       {playlist && (
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   slotAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, opacity: 0.7 },
   slotThumb:  { width: 56, height: 56, borderRadius: Radius.sm },
   slotName:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center' },
-  slotCount:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, opacity: 0.5 },
+  slotCount:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   vs: { fontFamily: FontFamily.display, fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMuted, letterSpacing: -1 },
 
   // Results
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
   statVal:   { flex: 1, fontFamily: FontFamily.display, fontSize: 18, letterSpacing: -0.5 },
   statMid:   { alignItems: 'center', gap: 2, minWidth: 80 },
   statLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1.5 },
-  tieChip:   { fontFamily: FontFamily.mono, fontSize: 8, color: Colors.textMuted, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.full, paddingHorizontal: 4, paddingVertical: 1 },
+  tieChip:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.full, paddingHorizontal: 4, paddingVertical: 1 },
 
   // Audio bars
   audioRow:     { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

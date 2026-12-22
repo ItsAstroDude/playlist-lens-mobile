@@ -305,8 +305,8 @@ export default function WrappedTab() {
   const onClear  = useCallback(() => {
     confirmDialog({
       glyph: 'trash-outline', destructive: true, confirmLabel: 'Clear',
-      title: 'Clear history?',
-      message: 'Removes your imported listening stats. You can re-import anytime.',
+      title: 'Clear imported history?',
+      message: 'Removes the plays you imported from Spotify and their stats. Plays tracked by playlist.lens stay, and you can import again anytime.',
       onConfirm: clearHistory,
     })
   }, [clearHistory])
@@ -584,7 +584,7 @@ function EmptyState({ onImport }: { onImport: () => void }) {
 const styles = StyleSheet.create({
   bubbles:     { height: 226, position: 'relative' },
   bubbleNum:   { fontFamily: FontFamily.syneBold, fontSize: 24, color: Colors.text, letterSpacing: -0.8 },
-  bubbleLabel: { ...Type.caption, fontSize: 11, color: Colors.textSecondary, textAlign: 'center' },
+  bubbleLabel: { ...Type.caption, fontSize: FontSize.xs, color: Colors.textSecondary, textAlign: 'center' },
   container: { flex: 1, backgroundColor: 'transparent' },
   safe: { flex: 1, zIndex: 1 },
 
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
   clockCol: { flex: 1, height: '100%', justifyContent: 'flex-end' },
   clockBar: { width: '100%', borderRadius: 2, minHeight: 2 },
   clockLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  clockLabel: { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textMuted },
+  clockLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   clockPeak: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: Spacing.xs },
 
   foot: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginVertical: Spacing.xs },

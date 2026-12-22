@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native'
-import { Colors, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { Colors, Spacing, Radius, Type, alpha, FontSize } from '@/constants/theme'
 import { Icon, type IconName } from '@/components/ui/Icon'
 
 /**
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   text:    { flex: 1, minWidth: 0, gap: 2 },
   label:   Type.label,
   hint:    Type.caption,
-  value:   { ...Type.caption, fontSize: 11, color: Colors.textSecondary, maxWidth: 140 },
+  value:   { ...Type.caption, fontSize: FontSize.xs, color: Colors.textSecondary, maxWidth: 140 },
   okChip: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     paddingHorizontal: 8, paddingVertical: 3, borderRadius: Radius.full,

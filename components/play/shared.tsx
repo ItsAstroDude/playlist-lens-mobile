@@ -42,7 +42,7 @@ export const g = StyleSheet.create({
   linkChips:  { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   scoreLine:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 2 },
   overline:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
-  scoreRight: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: '#FFB347' },
+  scoreRight: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.warning },
   title:      { fontFamily: FontFamily.syneBold, fontSize: FontSize['2xl'], color: Colors.text, letterSpacing: -1 },
   question:   { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg + 2, lineHeight: 26, color: Colors.text, letterSpacing: -0.5 },
   rules:      { fontFamily: FontFamily.mono, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.5, color: Colors.textMuted, marginVertical: Spacing.sm },

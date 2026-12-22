@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlatList, StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { TabHeader, Card, ListRow, Chip, Stat, Button, EmptyState } from '@/components/ui'
@@ -10,8 +10,9 @@ import { useNowPlayingGutter } from '@/hooks/useNowPlayingGutter'
 import { haptic } from '@/constants/animation'
 import { enqueue } from '@/utils/outbox'
 import { api, ApiError } from '@/utils/api'
-import { deleteCache, CacheKeys } from '@/utils/cache'
+import { readCache, CacheKeys } from '@/utils/cache'
 import { hideTabBar } from '@/utils/tabBar'
+import { showToast } from '@/utils/dialog'
 import { getScopeStatus, setScopeStatus, onScopeStatus } from '@/utils/scopeStatus'
 import { usePlaylists, usePlaylistTracks } from '@/hooks/useSpotify'
 import { useAuth } from '@/hooks/useAuth'
@@ -43,7 +44,11 @@ export default function SwipeTab() {
   const [exitConfirm, setExitConfirm] = useState(false)
 
   const { data: playlists, status: plStatus, fetch: fetchPlaylists } = usePlaylists()
-  const { data: tracks, status: trStatus, fetch: fetchTracks } = usePlaylistTracks()
+  const { fetch: fetchTracks } = usePlaylistTracks()
+  // The songs of THIS session, fixed when it starts: a refresh finishing (or failing)
+  // behind it must never swap the card under your thumb or end the session.
+  const [deck, setDeck] = useState<SpotifyTrack[] | null>(null)
+  const session = useRef(0)   // bumped on every start and exit, so a late answer is ignored
   const { login, getMe, isLoading: authLoading } = useAuth()
   const [meId, setMeId] = useState<string | null>(null)
 
@@ -72,8 +77,8 @@ export default function SwipeTab() {
   )
 
   const swipeable = useMemo(
-    () => (tracks ?? []).filter(t => t && t.id && t.uri),
-    [tracks],
+    () => (deck ?? []).filter(t => t && t.id && t.uri),
+    [deck],
   )
 
   // ── Session flow ──
@@ -85,8 +90,21 @@ export default function SwipeTab() {
     setWriteError(null)
     setDone(null)
     setPhase('swipe')
+    const mine = ++session.current
+    const playable = (list: SpotifyTrack[] | null) => !!list?.some(t => t && t.id && t.uri)
+    const saved = readCache<SpotifyTrack[]>(CacheKeys.playlistTracks(p.id))
+    if (saved && playable(saved.data)) {
+      setDeck(saved.data)
+      if (saved.stale) fetchTracks(p.id)   // for next time; this session keeps its songs
+      return
+    }
+    setDeck(null)
     const got = await fetchTracks(p.id)
-    if (!got?.length) setPhase('pick')   // fetch failed or empty — stay safe
+    if (session.current !== mine) return   // left, or started another one meanwhile
+    if (playable(got)) { setDeck(got); return }
+    setPhase('pick')
+    setPlaylist(null)
+    showToast(got ? 'No songs to swipe in this playlist' : 'Couldn’t load the songs. Try again in a moment.', 'alert-circle-outline')
   }, [fetchTracks])
 
   const onDecide = useCallback((keep: boolean) => {
@@ -103,7 +121,9 @@ export default function SwipeTab() {
   }, [])
 
   const exitSession = useCallback(() => {
+    session.current++
     setPhase('pick')
+    setDeck(null)
     setPlaylist(null)
     setDecisions([])
     setIndex(0)
@@ -217,7 +237,7 @@ export default function SwipeTab() {
         {/* ════ SWIPE ════ */}
         {phase === 'swipe' && (
           <View style={styles.sessionWrap}>
-            {trStatus === 'loading' || !swipeable.length ? (
+            {!swipeable.length ? (
               <View style={styles.center}>
                 <ActivityIndicator color={Colors.greenPrimary} />
                 <Text style={styles.loadingText}>loading tracks…</Text>

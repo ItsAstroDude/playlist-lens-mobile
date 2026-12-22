@@ -9,7 +9,7 @@ jest.mock('@/utils/api', () => ({ api: { get: jest.fn(), post: jest.fn(), delete
 import { api } from '@/utils/api'
 import { storage } from '@/utils/cache'
 import { loadBuffer, appendToBuffer } from '@/utils/recents'
-import { estimateListenMs, toStreamRows, syncTrackedPlays, type TrackedPlay } from '@/utils/tracking'
+import { estimateListenMs, toStreamRows, syncTrackedPlays, resyncTrackedPlays, type TrackedPlay } from '@/utils/tracking'
 
 const get = api.get as jest.Mock
 const p = (at: string, name: string, dur = 200_000): TrackedPlay => ({
@@ -74,5 +74,33 @@ describe('syncTrackedPlays', () => {
       .mockResolvedValueOnce({ items: [p('2026-11-17T10:04:00.000Z', 'b')], more: false })
     expect(await syncTrackedPlays()).toBe(2)
     expect(get).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('resyncTrackedPlays (after clearing an import)', () => {
+  it('starts over from the first play, and does nothing when not tracking', async () => {
+    storage.set('tracking_cursor', '2026-11-17T10:00:00.000Z')
+    await resyncTrackedPlays()
+    expect(get).not.toHaveBeenCalled()
+    expect(storage.getString('tracking_cursor')).toBe('2026-11-17T10:00:00.000Z')
+
+    storage.set('tracking_enrolled', true)
+    get.mockResolvedValueOnce({ items: [p('2026-10-01T10:00:00.000Z', 'back')], more: false })
+    await resyncTrackedPlays()
+    expect(get).toHaveBeenCalledWith('/api/tracking/plays')   // no ?after=
+    expect(loadBuffer().map(r => r.master_metadata_track_name)).toContain('back')
+  })
+
+  it('a failed try leaves the cursor at the start, and an older sync can’t move it', async () => {
+    storage.set('tracking_enrolled', true)
+    storage.set('tracking_cursor', '2026-11-17T10:00:00.000Z')
+    let answer!: (v: unknown) => void
+    get.mockReturnValueOnce(new Promise(r => { answer = r }))
+    const older = syncTrackedPlays()
+    get.mockRejectedValueOnce(new Error('asleep'))
+    await resyncTrackedPlays()
+    answer({ items: [p('2026-11-18T10:00:00.000Z', 'late')], more: false })
+    await older
+    expect(storage.getString('tracking_cursor')).toBeUndefined()
   })
 })

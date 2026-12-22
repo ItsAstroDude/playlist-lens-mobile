@@ -19,6 +19,34 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.55',
+    name:    'Easier to read, harder to lose',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'Small text is bigger everywhere: nothing on a normal screen is below 12 now (stories keep their own sizes).',
+          'Page titles get the whole width, so “Your lenses” and “Your week” are never cut short. The buttons moved up beside settings.',
+          'Grey text is a neutral grey instead of green-tinted, so it suits every accent.',
+          'The now-playing bar’s progress sits on its bottom edge, clear of the artist name.',
+          'Spark talks in the title’s place for a moment instead of pushing the page down.',
+          'Rewind is one quiet row on Play, and stays out of the way during a game.',
+        ],
+      },
+      {
+        label: 'Fixed',
+        items: [
+          'Swipe no longer throws you back to the list halfway through when the server doesn’t answer: a session keeps its songs from start to end.',
+          'Clear cache only clears what rebuilds itself. Your queue, playlist changes still on their way to Spotify, game bests, playlist order and flagged covers stay.',
+          'Clearing your imported history keeps the plays playlist.lens tracked itself.',
+          '“Restart to apply your new look” no longer shows when nothing changed.',
+          'Light mode: playlist names in Compare, genre chips and lavender, pink and amber text are readable.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.54',
     name:    'Smooth after Rewind',
     date:    '2026-11-28',

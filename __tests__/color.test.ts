@@ -60,3 +60,17 @@ describe('vibeColor', () => {
     expect(vibeColor(null)).toBe(Colors.greenPrimary)
   })
 })
+
+describe('light mode', () => {
+  it('darkens instead of lightening, and the accents read on white', () => {
+    jest.isolateModules(() => {
+      const { storage } = require('../utils/cache')
+      storage.set('settings.themeMode', 'light')
+      const c = require('../utils/color'), t = require('../constants/theme')
+      const ratio = (hex: string) => (lum(t.Colors.background) + 0.05) / (lum(hex) + 0.05)
+      expect(ratio(c.ensureReadable('#CCBDFF'))).toBeGreaterThanOrEqual(3.5)
+      expect(c.ensureReadable('#3a0a0a')).toBe('#3a0a0a')
+      for (const k of ['pink', 'lavender', 'warning']) expect(ratio(t.Colors[k])).toBeGreaterThanOrEqual(4.5)
+    })
+  })
+})

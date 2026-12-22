@@ -10,7 +10,7 @@ import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useSharedValue,
   withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated'
-import { ACCENTS, Colors, FontFamily, Floating, activeAccentId, activeThemeMode, alpha, CHROME_FONT_MAX } from '@/constants/theme'
+import { ACCENTS, Colors, FontFamily, Floating, activeAccentId, activeThemeMode, alpha, CHROME_FONT_MAX, FontSize } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { tabBarHidden } from '@/utils/tabBar'
 import { ProgressFill } from './ProgressFill'
@@ -284,21 +284,21 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.monoMedium, fontSize: 12, color: TXT,
   },
   subtitle: {
-    fontFamily: FontFamily.mono, fontSize: 10, color: TXT_MUTED,
+    fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: TXT_MUTED,
   },
   dismiss: {
     width: 26, height: 26, borderRadius: 13,
     alignItems: 'center', justifyContent: 'center',
   },
-  // Inset to clear the stadium pill's rounded caps; sits as a baseline underline.
+  // On the pill's bottom edge, clear of the artist name; inset past the rounded caps.
   progressTrack: {
-    position: 'absolute', left: 16, right: 16, bottom: 6,
-    height: 3, borderRadius: 1.5,
+    position: 'absolute', left: BAR_H / 2, right: BAR_H / 2, bottom: 0,
+    height: 2, borderRadius: 1,
     backgroundColor: TRACK_BG,
     overflow: 'hidden',
   },
   progressFill: {
-    height: 3, borderRadius: 1.5, backgroundColor: ACCENT,
+    height: 2, borderRadius: 1, backgroundColor: ACCENT,
   },
 })
 

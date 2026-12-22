@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   art:         { width: 150, height: 150, borderRadius: Radius.lg, marginBottom: Spacing.sm },
   artEmpty:    { backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   pausedBadge: { position: 'absolute', left: 8, top: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
-  kicker:      { fontFamily: FontFamily.monoMedium, fontSize: 10, letterSpacing: 1.5, color: OnDark.textMuted },
+  kicker:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1.5, color: OnDark.textMuted },
   title:       { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: OnDark.text, letterSpacing: -0.5, maxWidth: 360 },
   big:         { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: OnDark.text, letterSpacing: -0.5 },
   muted:       { fontFamily: FontFamily.mono, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.45, color: OnDark.textMuted, maxWidth: 340 },

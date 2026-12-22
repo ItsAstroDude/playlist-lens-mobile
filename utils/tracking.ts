@@ -117,18 +117,34 @@ function loadTail(): TrackedPlay | null {
 }
 
 /**
+ * Pull every tracked play again from the start. An import replaces the tracked plays it
+ * covers, so after clearing one they have to come back from the server. If this try
+ * fails, the next ordinary sync picks it up (the cursor is already back at the start).
+ */
+let syncRun = 0
+export async function resyncTrackedPlays(): Promise<void> {
+  if (!trackingEnrolled()) return
+  syncRun++
+  storage.remove(CURSOR_KEY)
+  storage.remove(TAIL_KEY)
+  try { await syncTrackedPlays() } catch { /* next sync */ }
+}
+
+/**
  * Pull every play the server saved since our cursor into the local buffer.
  * A play's listen-time estimate needs its successor, so the newest synced play
  * (the "tail", counted as a full listen for now) is re-estimated together with
  * the next batch and overwritten in the buffer.
  */
 export async function syncTrackedPlays(): Promise<number> {
+  const run = syncRun
   let cursor = storage.getString(CURSOR_KEY) ?? ''
   let tail = loadTail()
   let total = 0
   for (let page = 0; page < 20; page++) {          // 20 × 5000 plays — far beyond a real backlog
     const q = cursor ? `?after=${encodeURIComponent(cursor)}` : ''
     const res = await api.get<{ items: TrackedPlay[]; more: boolean }>(`/api/tracking/plays${q}`)
+    if (run !== syncRun) return total              // started over meanwhile: don't move its cursor
     const items = res.items ?? []
     if (!items.length) break
     const batch = tail ? [tail, ...items] : items

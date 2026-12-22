@@ -206,12 +206,12 @@ const styles = StyleSheet.create({
 
   card:      { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md, borderRadius: Radius.lg,
                borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass },
-  kind:      { fontFamily: FontFamily.monoMedium, fontSize: 10, letterSpacing: 1.5, color: Colors.textMuted },
+  kind:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1.5, color: Colors.textMuted },
   name:      { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
   sub:       { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   playsBox:  { alignItems: 'flex-end', minWidth: 56 },
   plays:     { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: Colors.text },
-  playsLabel:{ fontFamily: FontFamily.mono, fontSize: 10, color: Colors.textMuted },
+  playsLabel:{ fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
 
   question:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.text, textAlign: 'center' },
   buttons:   { flexDirection: 'row', gap: Spacing.md },

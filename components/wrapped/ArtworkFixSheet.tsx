@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingBottom: Spacing.md },
   cellImg: { borderRadius: Radius.md, backgroundColor: Colors.glass },
-  cellTitle: { fontFamily: FontFamily.monoMedium, fontSize: 10, color: Colors.textSecondary, marginTop: 4 },
-  cellSub: { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textDim },
+  cellTitle: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textSecondary, marginTop: 4 },
+  cellSub: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textDim },
 
   actions: { paddingTop: Spacing.sm, paddingBottom: Spacing.lg, alignItems: 'center', gap: Spacing.sm },
   uploadBtn: { borderWidth: 1, borderRadius: Radius.full, paddingVertical: Spacing.sm + 2, paddingHorizontal: Spacing['3xl'], backgroundColor: Colors.glass },

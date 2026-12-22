@@ -151,5 +151,5 @@ const styles = StyleSheet.create({
   big:       { fontFamily: FontFamily.syneBold, fontSize: 30, letterSpacing: -1, lineHeight: 32, color: Colors.text },
   tileSub:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
   tileName:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text, marginTop: 2 },
-  streak:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: alpha('#FFB347', 1), marginTop: 4 },
+  streak:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.warning, marginTop: 4 },
 })

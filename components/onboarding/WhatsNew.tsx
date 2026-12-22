@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   patchBlock: { marginTop: Spacing.lg, paddingTop: Spacing.xl, borderTopWidth: 1, borderTopColor: Colors.glassBorder },
   section: { marginBottom: Spacing.lg, gap: Spacing.sm },
   tag: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 2 },
-  tagText: { fontFamily: FontFamily.monoMedium, fontSize: 10, letterSpacing: 1, textTransform: 'uppercase' },
+  tagText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1, textTransform: 'uppercase' },
   item: { flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.sm },
   dot: { width: 5, height: 5, borderRadius: 2.5, marginTop: 6 },
   itemText: { flex: 1, fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, lineHeight: FontSize.sm * 1.5 },

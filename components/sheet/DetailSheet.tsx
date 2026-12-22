@@ -17,7 +17,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { ArtThumb } from '@/components/ui/ArtThumb'
 import { emitOpenStartQueue } from '@/utils/overlayEvents'
@@ -253,13 +253,13 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
         <Tile>
           <View accessible accessibilityLabel={`Fame ${fame} out of 100, ${fameWord}`}>
             <Text style={styles.tileLabel}>FAME</Text>
-            <Text style={[styles.tileBig, { color: '#FFB347' }]}>{fame}</Text>
+            <Text style={[styles.tileBig, { color: Colors.warning }]}>{fame}</Text>
             <Text style={styles.tileSub}>{fameWord}</Text>
           </View>
           <View style={styles.miniBars} accessible accessibilityLabel={`Songs by popularity: ${data.popBuckets.map(b => `${b.label}: ${b.count}`).join(', ')}`}>
             {data.popBuckets.map((b, i) => (
               <View key={b.label} style={styles.miniCol}>
-                <View style={[styles.miniBar, { height: 3 + 31 * (b.count / popMax), backgroundColor: i === popTop ? '#FFB347' : 'rgba(255,179,71,0.35)' }]} />
+                <View style={[styles.miniBar, { height: 3 + 31 * (b.count / popMax), backgroundColor: i === popTop ? Colors.warning : alpha(Colors.warning, 0.35) }]} />
               </View>
             ))}
           </View>
@@ -311,7 +311,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
                   backgroundColor: `${c}14`,
                   borderColor: `${c}${Math.round(40 + pct * 60).toString(16).padStart(2, '0')}`,
                 }]}>
-                  <Text style={[styles.genrePillText, { color: `${c}${Math.round(160 + pct * 95).toString(16).padStart(2, '0')}` }]}>{g.genre}</Text>
+                  <Text style={[styles.genrePillText, { color: `${c}${Math.round(205 + pct * 50).toString(16).padStart(2, '0')}` }]}>{g.genre}</Text>
                 </View>
               )
             })}
@@ -377,21 +377,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl, borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass,
   },
   tileWide: { minHeight: 0 },
-  tileLabel: { fontFamily: FontFamily.monoMedium, fontSize: 10, letterSpacing: 2, color: Colors.textMuted },
+  tileLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
   tileName: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   tileSub:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary, marginTop: 2 },
   tileBig:  { fontFamily: FontFamily.syneBold, fontSize: 34, letterSpacing: -1 },
   soundRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   soundHead: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg + 2, color: Colors.text, letterSpacing: -0.5, marginTop: 6, marginBottom: 4, textTransform: 'capitalize' },
-  decBars:  { flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 82 },
+  decBars:  { flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 102 },
   decCol:   { flex: 1, alignItems: 'center', gap: 4, justifyContent: 'flex-end' },
   decBar:   { width: '100%', borderRadius: 4 },
-  decLabel: { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textMuted },
-  decCount: { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textSecondary },
+  decLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
+  decCount: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary },
   tileHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: Spacing.sm },
   tileCount: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary },
   artistRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingVertical: 3 },
-  artistRank: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 14, textAlign: 'right' },
+  artistRank: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 18, textAlign: 'right' },
   artistText: { flex: 1, minWidth: 0, gap: 5 },
   artistTrack: { height: 3, borderRadius: 2, backgroundColor: Colors.glass, overflow: 'hidden' },
   artistFill: { height: 3, borderRadius: 2, opacity: 0.85 },
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   miniCol:  { flex: 1, justifyContent: 'flex-end' },
   miniBar:  { width: '100%', borderRadius: 3 },
   miniAxis: { flexDirection: 'row', justifyContent: 'space-between' },
-  playedTrack: { height: 6, borderRadius: 3, backgroundColor: 'rgba(204,189,255,0.15)', overflow: 'hidden', marginTop: Spacing.sm },
+  playedTrack: { height: 6, borderRadius: 3, backgroundColor: alpha(Colors.lavender, 0.15), overflow: 'hidden', marginTop: Spacing.sm },
   playedFill:  { height: 6, borderRadius: 3, backgroundColor: Colors.lavender },
 
   // Micro-genres cloud

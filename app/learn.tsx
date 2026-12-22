@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   titleRow:    { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   title:       { ...Type.label, color: Colors.text },
   premium: {
-    fontFamily: FontFamily.monoMedium, fontSize: 10, letterSpacing: 0.5, color: Colors.pink,
+    fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 0.5, color: Colors.pink,
     borderWidth: 1, borderColor: alpha(Colors.pink, 0.4), borderRadius: Radius.full, paddingHorizontal: 6, paddingVertical: 1,
   },
   body:        { fontFamily: FontFamily.mono, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.45, color: Colors.textSecondary },

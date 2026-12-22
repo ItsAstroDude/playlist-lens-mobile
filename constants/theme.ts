@@ -86,10 +86,8 @@ export function activeThemeMode(): ThemeMode { return _mode }
 // ─── Color Palette ────────────────────────────────────────────────────────────
 // Neutral tokens (surfaces, text, scrims) swap with the theme mode. Accent-derived
 // tokens come from `_accent` (already darkened for light mode above). Vibe/brand
-// colours (violet/pink/lavender/compare, Spotify greens) are mode-independent.
-// NOTE: vibe badges sit on a dark scrim regardless of mode, so vibe colours stay
-// bright; only the accent green darkens for light. The light palette is a first
-// pass — tune contrasts/glows from on-device screenshots.
+// colours (violet, compare, Spotify greens) are mode-independent.
+// The light palette is a first pass — tune contrasts/glows from on-device screenshots.
 const NEUTRALS = _isLight ? {
   background:     '#F6F5F8',                 // soft near-white, faint cool tint
   sheet:          '#FFFFFF',                 // bottom sheets lift to pure white
@@ -107,6 +105,10 @@ const NEUTRALS = _isLight ? {
   overlay:        'rgba(22,20,32,0.45)',     // scrim stays dark to dim modals
   overlayLight:   'rgba(22,20,32,0.25)',
   error:          '#B3261E',
+  // The accents are pastel for dark; on white they need the same hue, darker.
+  pink:           '#C02660',
+  lavender:       '#6A4FCF',
+  warning:        '#9A5B00',
   violetGlow:     'rgba(78,3,208,0.05)',     // ambient blobs much softer on white
   pinkGlow:       'rgba(255,112,165,0.045)',
 } : {
@@ -119,13 +121,16 @@ const NEUTRALS = _isLight ? {
   cardHover:      'rgba(255,255,255,0.08)',
   border:         'rgba(255,255,255,0.10)',
   text:           '#E5E1E4',
-  textSecondary:  '#BCCBB9',
-  textMuted:      '#869585',
-  textDim:        '#3D4A3D',
+  textSecondary:  '#C6C4CC',                 // neutral: any accent sits on it
+  textMuted:      '#94929C',
+  textDim:        '#4A4852',
   auroraBot:      'rgba(19,19,21,0.00)',
   overlay:        'rgba(19,19,21,0.75)',
   overlayLight:   'rgba(19,19,21,0.4)',
   error:          '#ffb4ab',
+  pink:           '#FF70A5',
+  lavender:       '#CCBDFF',
+  warning:        '#FFB347',
   violetGlow:     'rgba(78,3,208,0.14)',
   pinkGlow:       'rgba(255,112,165,0.09)',
 }
@@ -146,10 +151,8 @@ export const Colors = {
   // ── Aurora ──
   auroraTop:    alpha(_accent, 0.06),
 
-  // ── Violet / pink / lavender accents (glows are mode-specific, in NEUTRALS) ──
+  // ── Violet / pink / lavender accents (pink, lavender, warning + glows: per mode, in NEUTRALS) ──
   violet:      '#4E03D0',
-  pink:        '#FF70A5',
-  lavender:    '#CCBDFF',
 
   // ── Compare palette ──
   compareA:    '#4FC3F7',
@@ -157,14 +160,13 @@ export const Colors = {
 
   // ── Semantic ──
   errorSubtle: 'rgba(255,80,80,0.08)',
-  warning:     '#FFB347',
 } as const
 
 // Text colours for surfaces that are ALWAYS dark regardless of theme mode —
 // playlist-card cover gradients and the detail-sheet hero. Using the themed text
 // there would flip to dark in light mode and vanish on the dark artwork. These are
 // fixed to the dark-theme values, so dark mode is unchanged.
-export const OnDark = { text: '#E5E1E4', textMuted: '#869585', textDim: '#3D4A3D' } as const
+export const OnDark = { text: '#E5E1E4', textMuted: '#94929C', textDim: '#4A4852' } as const
 
 // Floating chrome — the tab bar, now-playing bar and queue pill share one surface
 // so they always match: a dark glass pill on dark, a frosted white pill on light.
@@ -188,8 +190,8 @@ export const Floating = _isLight ? {
 
 // ─── Typography ───────────────────────────────────────────────────────────────
 export const FontSize = {
-  xs:    10,
-  sm:    11,
+  xs:    12,   // the smallest text in the app
+  sm:    12,
   base:  13,
   md:    15,
   lg:    18,
@@ -226,7 +228,7 @@ export const Type = {
   body:     { fontFamily: FontFamily.mono,       fontSize: FontSize.base,   lineHeight: FontSize.base * 1.5, color: Colors.text },
   label:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base,   color: Colors.text },
   caption:  { fontFamily: FontFamily.mono,       fontSize: FontSize.xs,     lineHeight: FontSize.xs * 1.45, color: Colors.textMuted },
-  overline: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs,     letterSpacing: 2, textTransform: 'uppercase' as const, color: Colors.textMuted },
+  overline: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs,     letterSpacing: 1.5, textTransform: 'uppercase' as const, color: Colors.textMuted },
 } as const
 
 export const LineHeight = {

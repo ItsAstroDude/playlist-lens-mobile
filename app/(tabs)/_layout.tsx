@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { runOnJS, useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import { tabBarHidden, hideTabBar } from '@/utils/tabBar'
-import { Colors } from '@/constants/theme'
+import { Colors, OnDark, alpha } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { getNavbarStyle } from '@/utils/settings'
 import { NowPlayingBar } from '@/components/nowplaying/NowPlayingBar'
@@ -85,7 +85,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
               if (!on && !e.defaultPrevented) { haptic.light(); navigation.navigate(route.name) }
             }}
             style={[styles.coverItem, on && styles.coverItemOn]}>
-            <Icon name={on ? filled : outline} size={18} color={on ? '#000' : Colors.text} />
+            <Icon name={on ? filled : outline} size={18} color={on ? '#000' : OnDark.text} />
           </Pressable>
         )
       })}
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gestureZone: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 14, alignItems: 'center' },
   dotsRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  dot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.28)' },
+  dot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: alpha(Colors.text, 0.28) },
   dotActive:   { width: 18, backgroundColor: Colors.greenPrimary },
   coverStrip:  { position: 'absolute', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24,
                  backgroundColor: 'rgba(12,12,16,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },

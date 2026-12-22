@@ -5,7 +5,7 @@ import type { WidgetData } from './data'
 type Hex = `#${string}`
 const BG: Hex    = '#131315'
 const TEXT: Hex  = '#E5E1E4'
-const MUTED: Hex = '#869585'
+const MUTED: Hex = '#94929C'
 const OPEN = { clickAction: 'OPEN_URI', clickActionData: { uri: 'playlistlens://wrapped' } } as const
 
 /**

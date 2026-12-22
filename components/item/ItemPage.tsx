@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   barCol:    { flex: 1, height: '100%', justifyContent: 'flex-end' },
   bar:       { width: '100%', borderRadius: 2 },
   barLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  axis:      { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textMuted },
+  axis:      { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   peak:      { ...Type.caption, marginTop: Spacing.sm },
   weekRow:   { flexDirection: 'row', justifyContent: 'space-between', marginTop: Spacing.md },
   weekCell:  { alignItems: 'center', gap: 4 },

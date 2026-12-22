@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native'
-import { Colors, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { Colors, Spacing, Radius, Type, alpha, FontSize } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Spark } from '@/components/spark/Spark'
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full, borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass,
   },
   chipSelected: { backgroundColor: Colors.greenPrimary, borderColor: Colors.greenPrimary },
-  chipText:     { ...Type.caption, fontFamily: Type.label.fontFamily, fontSize: 11 },
+  chipText:     { ...Type.caption, fontFamily: Type.label.fontFamily, fontSize: FontSize.xs },
 
   stat:      { gap: 2, minWidth: 0 },
   statValue: Type.stat,
@@ -135,11 +135,11 @@ const styles = StyleSheet.create({
 
   empty:      { alignItems: 'center', paddingVertical: Spacing['4xl'], paddingHorizontal: Spacing['2xl'], gap: Spacing.sm },
   emptyTitle: { ...Type.heading, textAlign: 'center', marginTop: Spacing.sm },
-  emptyBody:  { ...Type.caption, fontSize: 11, textAlign: 'center', lineHeight: 17 },
+  emptyBody:  { ...Type.caption, fontSize: FontSize.xs, textAlign: 'center', lineHeight: 17 },
   emptyBtn: {
     marginTop: Spacing.md, paddingVertical: Spacing.sm + 2, paddingHorizontal: Spacing.xl,
     borderRadius: Radius.full, borderWidth: 1,
     borderColor: alpha(Colors.greenPrimary, 0.4), backgroundColor: alpha(Colors.greenPrimary, 0.1),
   },
-  emptyBtnText: { ...Type.label, fontSize: 11, color: Colors.greenPrimary },
+  emptyBtnText: { ...Type.label, fontSize: FontSize.xs, color: Colors.greenPrimary },
 })

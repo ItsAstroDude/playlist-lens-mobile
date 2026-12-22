@@ -11,7 +11,7 @@
  */
 import { storage } from '@/utils/cache'
 import { timed } from '@/utils/perf'
-import { windowPlays, insertPlays, newestTs, clearAllPlays } from '@/utils/playDb'
+import { windowPlays, insertPlays, newestTs } from '@/utils/playDb'
 import { api } from '@/utils/api'
 import { periodKeys } from '@/utils/periods'
 import {
@@ -48,8 +48,6 @@ interface RpItem {
 export function loadBuffer(): StreamRow[] {
   return timed('read_buffer', () => windowPlays())
 }
-/** Wipe every stored play (import, tracked, recent). */
-export function clearBuffer(): void { clearAllPlays() }
 
 /** Newest play timestamp we hold (buffer's max ts), or null. */
 export function bufferWatermark(buffer: StreamRow[]): string | null {

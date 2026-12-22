@@ -3,12 +3,10 @@
  *
  * The app extracts a dominant colour from each playlist's cover art and uses it
  * as an accent. Dark covers produce dark accents that are illegible on the
- * #131315 background, so `ensureReadable` lifts any colour toward white until it
- * clears a minimum WCAG contrast ratio — keeping the hue, fixing the legibility.
+ * background, so `ensureReadable` blends any colour toward white (toward black in light
+ * mode) until it clears a minimum WCAG contrast ratio — keeping the hue, fixing the legibility.
  */
 import { Colors } from '@/constants/theme'
-
-const BG: RGB = [0x13, 0x13, 0x15] // app background #131315
 
 type RGB = [number, number, number]
 
@@ -43,31 +41,34 @@ function contrast(a: RGB, b: RGB): number {
 
 /**
  * Returns `hex` unchanged if it already meets `min` contrast against the app
- * background; otherwise blends it toward white in 10% steps until it does.
+ * background; otherwise blends it away from the background (toward white on dark, toward
+ * black on light) in 10% steps until it does.
  */
-export function ensureReadable(hex: string | null | undefined, min = 3.5): string {
+export function ensureReadable(hex: string | null | undefined, min = 3.5, background: string = Colors.background): string {
+  const BG = hexToRgb(background)
   if (!hex) return Colors.greenPrimary
   let rgb: RGB
   try { rgb = hexToRgb(hex) } catch { return Colors.greenPrimary }
 
   if (contrast(rgb, BG) >= min) return rgbToHex(rgb)
 
-  const white: RGB = [255, 255, 255]
+  const onLight = luminance(BG) > 0.5
+  const end: RGB = onLight ? [0, 0, 0] : [255, 255, 255]
   for (let t = 0.1; t < 1; t += 0.1) {
     const mixed: RGB = [
-      rgb[0] + (white[0] - rgb[0]) * t,
-      rgb[1] + (white[1] - rgb[1]) * t,
-      rgb[2] + (white[2] - rgb[2]) * t,
+      rgb[0] + (end[0] - rgb[0]) * t,
+      rgb[1] + (end[1] - rgb[1]) * t,
+      rgb[2] + (end[2] - rgb[2]) * t,
     ]
     if (contrast(mixed, BG) >= min) return rgbToHex(mixed)
   }
-  return '#ffffff'
+  return onLight ? '#000000' : '#ffffff'
 }
 
 /**
  * A single source of truth for vibe→accent colour, used by every screen that
- * renders a vibe label (cards, compare, taste, friends). All returned colours
- * are bright enough to read on the dark background.
+ * renders a vibe label (cards, compare, taste, friends). The colours
+ * come from the theme, so they read on both the dark and the light background.
  */
 export function vibeColor(vibe?: string | null): string {
   if (!vibe) return Colors.greenPrimary

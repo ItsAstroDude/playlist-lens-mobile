@@ -3,9 +3,9 @@ import { View, Text, StyleSheet, Pressable } from 'react-native'
 import { ScrollView } from 'react-native-gesture-handler'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
-import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
-import { TabHeader, IconButton } from '@/components/ui'
+import { TabHeader, IconButton, Card, ListRow } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import { useNowPlayingGutter } from '@/hooks/useNowPlayingGutter'
 import { MoreOrLess } from '@/components/play/MoreOrLess'
@@ -51,21 +51,13 @@ export default function PlayTab() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 130 + gutter, gap: Spacing.md }}
           showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
-          {/* The construction wall: Wrapped is being rebuilt, still reachable in Labs. */}
-          <Pressable onPress={() => { haptic.light(); router.push('/wrapped') }} accessibilityRole="button"
-            accessibilityLabel="Rewind is being rebuilt. Open the work-in-progress version">
-            <View style={styles.wall}>
-              <View style={styles.tape} />
-              <View style={styles.wallRow}>
-                <Icon name="construct-outline" size={18} color={Colors.warning} />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.wallTitle}>Rewind is being rebuilt</Text>
-                  <Text style={styles.wallBody}>We're making it smooth. The work-in-progress version is in Labs, or tap here.</Text>
-                </View>
-                <Icon name="chevron-forward" size={16} color={Colors.textMuted} />
-              </View>
-            </View>
-          </Pressable>
+          {/* Rewind is still being rebuilt: one quiet row, out of the way during a game. */}
+          {!active && (
+            <Card>
+              <ListRow icon="time-outline" label="Rewind" hint="Your week in music · being rebuilt"
+                onPress={() => { haptic.light(); router.push('/wrapped') }} last />
+            </Card>
+          )}
 
           {active && (
             <Pressable onPress={back} hitSlop={8} style={styles.back} accessibilityRole="button" accessibilityLabel="All games">
@@ -93,9 +85,4 @@ const styles = StyleSheet.create({
   back:      { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 32 },
   backText:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textSecondary },
 
-  wall:      { borderRadius: Radius.lg, borderWidth: 1, borderColor: alpha(Colors.warning, 0.45), backgroundColor: alpha(Colors.warning, 0.08), overflow: 'hidden' },
-  tape:      { height: 6, backgroundColor: alpha(Colors.warning, 0.55) },
-  wallRow:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md },
-  wallTitle: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
-  wallBody:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
 })

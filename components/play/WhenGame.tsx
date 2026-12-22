@@ -154,7 +154,7 @@ function Reveal({ r, pts }: { r: WhenRound; pts: number }) {
       accessibilityLabel={`${MONTHS[r.peak.m]} ${r.peak.y}, ${n} plays that month. ${pts} points.`}>
       <View style={styles.revealHead}>
         <Text style={styles.revealWhen}>{MONTHS[r.peak.m]} {r.peak.y}</Text>
-        <Text style={[styles.revealPts, { color: pts >= 160 ? Colors.greenPrimary : pts > 0 ? '#FFB347' : Colors.error }]}>+{pts}</Text>
+        <Text style={[styles.revealPts, { color: pts >= 160 ? Colors.greenPrimary : pts > 0 ? Colors.warning : Colors.error }]}>+{pts}</Text>
       </View>
       <View style={styles.bars}>
         {inYear.map((v, m) => (
@@ -183,8 +183,8 @@ const styles = StyleSheet.create({
   revealHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   revealWhen: { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: Colors.text },
   revealPts:  { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl },
-  bars:       { flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 64 },
+  bars:       { flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: 68 },
   barCol:     { flex: 1, alignItems: 'center', gap: 4 },
   bar:        { width: '100%', borderRadius: 3 },
-  barLabel:   { fontFamily: FontFamily.mono, fontSize: 9, color: Colors.textMuted },
+  barLabel:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
 })

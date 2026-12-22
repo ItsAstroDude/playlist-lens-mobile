@@ -67,16 +67,17 @@ export const SecureKeys = {
   oauthState:   'oauth_state',
 }
 
-// ─── clearCaches() — drop cached data, keep user settings & tokens ───────────
+// ─── clearCaches() — drop only what rebuilds itself ──────────────────────────
+// A list of what GOES, not of what stays: this storage also holds things that exist
+// nowhere else (the outbox, your hand-picked queue, game bests, playlist order, Recaps
+// choices, flagged covers), and a new key must be safe by default. Covers (art:, artov:)
+// stay so you don't wait for every picture again; "no picture" answers (artmiss*:) go:
+// that's how you make the app look again.
+const REBUILDS = ['playlists', 'taste_profile', 'taste.preview.v1']
+const REBUILDS_PREFIX = ['analysis:', 'tracks:', 'palette:', 'artmiss', 'stat_cache.']
 export function clearCaches(): void {
   for (const k of storage.getAllKeys()) {
-    if (k.startsWith('settings.')) continue // preserve app settings
-    // Covers found (art:) and covers you picked (artov:) don't go stale — keep them, so
-    // clearing the cache doesn't mean waiting for every picture again. Saved "no picture"
-    // answers (artmiss*:) do get cleared: that's how you make the app look again.
-    if (k.startsWith('art:') || k.startsWith('artov:')) continue
-    if (k === 'wrapped_stats') continue     // preserve imported listening history (costly to re-import)
-    storage.remove(k)
+    if (REBUILDS.includes(k) || REBUILDS_PREFIX.some(p => k.startsWith(p))) storage.remove(k)
   }
 }
 

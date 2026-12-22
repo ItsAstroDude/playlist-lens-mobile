@@ -10,8 +10,8 @@ import {
   createAccumulator, addRows, finalize, buildTrackIndex, buildRecaps,
   type StreamRow, type WrappedStats, type TrackStat, type RecapBundle,
 } from '@/utils/wrapped'
-import { clearBuffer } from '@/utils/recents'
-import { beginImport, addImportChunk, finishImport, abortImport } from '@/utils/playDb'
+import { resyncTrackedPlays } from '@/utils/tracking'
+import { beginImport, addImportChunk, finishImport, abortImport, clearImport } from '@/utils/playDb'
 import { refreshWidget } from '@/utils/widget'
 
 const WRAPPED_KEY     = 'wrapped_stats'
@@ -83,12 +83,15 @@ export function loadRecaps(): RecapBundle | null {
   try { return JSON.parse(raw) as RecapBundle } catch { return null }
 }
 
-/** Wipe just the imported listening history (leaves playlist caches intact). */
+/** Wipe just the imported listening history. Plays tracked on their own stay, and the
+ *  ones the import had replaced are pulled from the server again. */
 export function clearWrappedStats(): void {
   storage.remove(WRAPPED_KEY)
   storage.remove(TRACK_INDEX_KEY)
   storage.remove(RECAPS_KEY)
-  clearBuffer()
+  clearImport()
+  clearStatCache()
+  resyncTrackedPlays()
 }
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
@@ -185,11 +188,7 @@ export function useWrapped() {
   }, [])
 
   const clearHistory = useCallback(() => {
-    storage.remove(WRAPPED_KEY)
-    storage.remove(TRACK_INDEX_KEY)
-    storage.remove(RECAPS_KEY)
-    clearBuffer()
-    clearStatCache()
+    clearWrappedStats()
     setStats(null)
     setStatus('idle')
     setErrorMsg(null)
