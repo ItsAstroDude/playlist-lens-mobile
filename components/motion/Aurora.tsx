@@ -4,6 +4,7 @@ import { Canvas, Circle, Blur } from '@shopify/react-native-skia'
 import Animated, {
   useSharedValue, useAnimatedStyle, withTiming, Easing, runOnJS, type SharedValue,
 } from 'react-native-reanimated'
+import { isBlackTheme } from '@/constants/theme'
 import { useMotionReduced } from './reduced'
 import { useMotionClock } from './clock'
 
@@ -61,7 +62,7 @@ export function Aurora({ colors, base = '#0d0b14', dim = 0.38, style }: {
       {box.w > 0 && [0, 1, 2, 3].map(i => (
         <Blob key={i} i={i} t={t} box={box} side={side} under={layers.under[i]} over={layers.over[i]} fade={fade} />
       ))}
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: `rgba(8,6,14,${dim})` }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: isBlackTheme ? `rgba(0,0,0,${dim})` : `rgba(8,6,14,${dim})` }]} />
     </View>
   )
 }

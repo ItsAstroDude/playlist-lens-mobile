@@ -534,7 +534,7 @@ export default function SettingsScreen() {
             <View style={styles.appearanceBlock}>
               <Text style={styles.pickerLabel}>Theme</Text>
               <View style={styles.segment}>
-                {(['dark', 'light'] as ThemeMode[]).map(m => {
+                {(['dark', 'black', 'light'] as ThemeMode[]).map(m => {
                   const active = pendingMode === m
                   return (
                     <TouchableOpacity
@@ -544,8 +544,8 @@ export default function SettingsScreen() {
                       style={[styles.segItem, active && styles.segItemActive]}
                       accessibilityRole="radio" accessibilityState={{ selected: active }}
                     >
-                      <Icon name={m === 'dark' ? 'moon' : 'sunny'} size={14} color={active ? Colors.background : Colors.textMuted} />
-                      <Text style={[styles.segText, active && styles.segTextActive]}>{m === 'dark' ? 'Dark' : 'Light'}</Text>
+                      <Icon name={m === 'dark' ? 'moon' : m === 'black' ? 'contrast' : 'sunny'} size={14} color={active ? Colors.background : Colors.textMuted} />
+                      <Text style={[styles.segText, active && styles.segTextActive]}>{m === 'dark' ? 'Dark' : m === 'black' ? 'Black' : 'Light'}</Text>
                     </TouchableOpacity>
                   )
                 })}

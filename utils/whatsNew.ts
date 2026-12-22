@@ -19,6 +19,19 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.57',
+    name:    'Lights out',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'A Black theme, in Settings › Appearance: true black behind every screen, with no drifting glow, so those pixels switch off on your phone’s screen. Album colours stay in the full-screen player and stories.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.56',
     name:    'The small stuff',
     date:    '2026-12-22',

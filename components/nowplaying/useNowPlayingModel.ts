@@ -116,7 +116,7 @@ export function useNowPlayingModel(np: NowPlaying | null, active: boolean) {
   useEffect(() => { if (palKey && art) extract(palKey, art) }, [palKey, art])
   const pal = palKey ? palettes[palKey] : undefined
   // The aurora in the cover's colours (dark theme only).
-  const auroraColors: [string, string, string, string] | null = pal && activeThemeMode() === 'dark'
+  const auroraColors: [string, string, string, string] | null = pal && activeThemeMode() !== 'light'
     ? [pal.primary, pal.secondary, pal.detail, pal.background] : null
   const initial = (item?.name ?? '?').trim().charAt(0).toUpperCase()
 

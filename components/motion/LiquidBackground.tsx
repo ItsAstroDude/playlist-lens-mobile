@@ -6,7 +6,7 @@ import { Canvas, Circle, Blur } from '@shopify/react-native-skia'
 import Animated, {
   useSharedValue, useAnimatedStyle, useFrameCallback, withTiming, Easing, runOnJS,
 } from 'react-native-reanimated'
-import { Colors, activeThemeMode } from '@/constants/theme'
+import { Colors, activeThemeMode, isBlackTheme } from '@/constants/theme'
 import { useTint, type Tint } from '@/utils/liquidTint'
 import { useMotionReduced } from './reduced'
 import { useLiveWindow } from '@/utils/liveWindow'
@@ -29,6 +29,13 @@ const CENTERS = [[0.25, 0.18], [0.8, 0.35], [0.3, 0.72], [0.78, 0.86]]
  * focused; holds still under Reduce motion.
  */
 export function LiquidBackground() {
+  // True black: nothing to draw or animate, just switched-off pixels.
+  return isBlackTheme
+    ? <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.background }]} pointerEvents="none" />
+    : <LiquidAurora />
+}
+
+function LiquidAurora() {
   const tint = useTint()
   const reduced = useMotionReduced()
   const [focused, setFocused] = useState(true)

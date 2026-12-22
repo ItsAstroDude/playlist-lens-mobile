@@ -62,7 +62,8 @@ function darken(hex: string, f: number): string {
   return `#${c(r)}${c(g)}${c(b)}`
 }
 
-export type ThemeMode = 'dark' | 'light'
+/** 'black' (2.0.57) is dark with a true-black (#000000) background: no glow, so OLED pixels switch off. */
+export type ThemeMode = 'dark' | 'black' | 'light'
 export const DEFAULT_THEME_MODE: ThemeMode = 'dark'
 
 // ── Read the persisted selection ONCE at startup (sync MMKV read) ──
@@ -70,6 +71,7 @@ const _accentId = storage.getString('settings.accentId') ?? DEFAULT_ACCENT_ID
 const _fontId   = storage.getString('settings.fontId')   ?? DEFAULT_FONT_ID
 const _mode     = (storage.getString('settings.themeMode') as ThemeMode) ?? DEFAULT_THEME_MODE
 const _isLight  = _mode === 'light'
+const _isBlack  = _mode === 'black'
 const _accentHex = (ACCENTS.find(a => a.id === _accentId) ?? ACCENTS[0]).hex
 const _fontOpt  = FONTS.find(f => f.id === _fontId) ?? FONTS[0]
 
@@ -82,6 +84,8 @@ const _accent = _isLight ? darken(_accentHex, 0.62) : _accentHex
 export function activeAccentId(): string { return _accentId }
 export function activeFontId():   string { return _fontId }
 export function activeThemeMode(): ThemeMode { return _mode }
+/** True black in effect: backgrounds are flat #000000 (see LiquidBackground, Aurora). */
+export const isBlackTheme: boolean = _isBlack
 
 // ─── Color Palette ────────────────────────────────────────────────────────────
 // Neutral tokens (surfaces, text, scrims) swap with the theme mode. Accent-derived
@@ -133,6 +137,19 @@ const NEUTRALS = _isLight ? {
   warning:        '#FFB347',
   violetGlow:     'rgba(78,3,208,0.14)',
   pinkGlow:       'rgba(255,112,165,0.09)',
+  // True black: the same dark palette on #000000. Glass sits a touch brighter (there's
+  // no glow behind it to lift it) and sheets are the one lifted surface.
+  ...(_isBlack ? {
+    background:   '#000000',
+    sheet:        '#0E0E10',
+    glass:        'rgba(255,255,255,0.085)',
+    glassBorder:  'rgba(255,255,255,0.16)',
+    auroraBot:    'rgba(0,0,0,0.00)',
+    overlay:      'rgba(0,0,0,0.78)',
+    overlayLight: 'rgba(0,0,0,0.45)',
+    violetGlow:   'rgba(0,0,0,0)',
+    pinkGlow:     'rgba(0,0,0,0)',
+  } : {}),
 }
 
 export const Colors = {
@@ -179,7 +196,7 @@ export const Floating = _isLight ? {
   track:         'rgba(22,20,32,0.10)',
   shadowOpacity: 0.16,
 } : {
-  bg:            'rgba(18,18,22,0.82)',
+  bg:            _isBlack ? 'rgba(10,10,12,0.9)' : 'rgba(18,18,22,0.82)',
   blur:          'dark' as const,
   text:          OnDark.text,
   textMuted:     OnDark.textMuted,

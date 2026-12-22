@@ -89,7 +89,7 @@ export function setFontId(id: string): void {
 }
 
 // Theme mode (read at startup by constants/theme.ts; applies on next reload).
-export type ThemeMode = 'dark' | 'light'
+export type ThemeMode = 'dark' | 'black' | 'light'
 export function getThemeMode(): ThemeMode {
   return (storage.getString(KEYS.themeMode) as ThemeMode) ?? 'dark'
 }
