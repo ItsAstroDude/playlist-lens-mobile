@@ -20,12 +20,11 @@ import { Spring, haptic } from '@/constants/animation'
 import { deleteCache, CacheKeys } from '@/utils/cache'
 import { usePlaylists } from '@/hooks/useSpotify'
 import { usePalette } from '@/hooks/usePalette'
-import { PlaylistCard, GRID_W, GRID_GAP, COVER_RADIUS } from '@/components/playlist/PlaylistCard'
+import { PlaylistCard, GRID_W, GRID_GAP, COVER_RADIUS, ROW_COVER, ROW_RADIUS } from '@/components/playlist/PlaylistCard'
 import { PlaylistCardSkeleton } from '@/components/ui/Skeleton'
 import { ColdStartOverlay, RetryBanner } from '@/components/ui/ServerState'
 import { useServerWaking } from '@/hooks/useServerWaking'
-import { RotatingStrip } from '@/components/ui/RotatingStrip'
-import { TasteCard } from '@/components/playlist/TasteCard'
+import { HomeTop } from '@/components/home/HomeTop'
 import { NowPlayingButton, DropCardHost, useHeaderPlacement } from '@/components/nowplaying/DropCard'
 import { CoverBento } from '@/components/cover/CoverBento'
 import { useIsCover } from '@/hooks/useScreen'
@@ -103,7 +102,7 @@ export default function PlaylistsTab() {
     setSelected(null)
     removePlaylist(id)
     haptic.warning()
-    showToast('That playlist is gone from Spotify — removed from your lenses', 'trash-outline', 3600)
+    showToast('That playlist is gone from Spotify, so it’s gone from here too', 'trash-outline', 3600)
   }, [removePlaylist])
 
   // ── Auto-hide the floating navbar on scroll-down, reveal on scroll-up / at top ──
@@ -209,7 +208,7 @@ export default function PlaylistsTab() {
   const handleCardPress = useCallback((playlist: SpotifyPlaylist, rect?: { x: number; y: number; w: number; h: number }) => {
     if (rect) {
       setCoverHidden(true)   // the sheet's own cover waits until the flying one lands
-      setFlight({ key: ++flightKey.current, uri: playlist.images?.[0]?.url, from: rect, to: detailCoverRect(), fromRadius: COVER_RADIUS, toRadius: Radius.lg })
+      setFlight({ key: ++flightKey.current, uri: playlist.images?.[0]?.url, from: rect, to: detailCoverRect(), fromRadius: rect.w <= ROW_COVER ? ROW_RADIUS : COVER_RADIUS, toRadius: Radius.lg })
     }
     setSelected(playlist)
   }, [])
@@ -254,34 +253,38 @@ export default function PlaylistsTab() {
   ) : (
     <View style={styles.skeletonList}>
       {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-        <PlaylistCardSkeleton key={i} height={110} />
+        <PlaylistCardSkeleton key={i} height={82} />
       ))}
     </View>
   )
 
-  const openTaste = useCallback(() => { haptic.light(); router.push('/taste') }, [])
-
   // Memoized as an ELEMENT (not an inline component) so FlashList doesn't see a
-  // new header type every render — that was remounting RotatingStrip and making
-  // the quotes jump/skip on refresh. Only re-derives during a server wake-up.
+  // new header type every render — that was remounting the strip and making
+  // its lines jump/skip on refresh. Only re-derives during a server wake-up.
   const listHeader = useMemo(() => (
     <>
       {/* waking the server: only worth saying when there's nothing saved to show meanwhile */}
-      {wakeSecs !== null && !data?.length ? <ColdStartOverlay elapsed={wakeSecs} /> : cover ? null : <RotatingStrip />}
-      {cover ? <CoverBento /> : (
-      <>
-      <TasteCard onPress={openTaste} />
-      </>
+      {wakeSecs !== null && !data?.length ? <ColdStartOverlay elapsed={wakeSecs} /> : null}
+      {/* While searching, the results come first. */}
+      {searchOpen ? null : cover ? <CoverBento /> : <HomeTop />}
+      {!cover && !!data?.length && (
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">Your playlists</Text>
+          <Text style={styles.sectionCount}>{data.length.toLocaleString()}</Text>
+          <View style={{ flex: 1 }} />
+          {/* shows the layout you'd switch TO */}
+          <IconButton icon={layout === 'full' ? 'grid-outline' : 'list-outline'} label={layout === 'full' ? 'Switch to grid view' : 'Switch to list view'} onPress={toggleLayout} />
+        </View>
       )}
     </>
-  ), [wakeSecs, openTaste, cover, !!data?.length])
+  ), [wakeSecs, cover, data?.length, searchOpen, layout, toggleLayout])
 
   const ListEmpty = () => {
     if (searching && orderedData.length > 0) {
       return (
         <View style={styles.emptyWrap}>
           <Icon name="search-outline" style={styles.emptyGlyph} />
-          <Text style={styles.emptyText}>No lenses match “{query.trim()}”</Text>
+          <Text style={styles.emptyText}>No playlists match “{query.trim()}”</Text>
           <Text style={styles.emptySubtext}>Try a shorter word, or search by who made it.</Text>
           <TouchableOpacity style={styles.emptyBtn} onPress={() => setQuery('')} activeOpacity={0.8} accessibilityRole="button">
             <Text style={styles.emptyBtnText}>Clear search</Text>
@@ -321,14 +324,10 @@ export default function PlaylistsTab() {
       <SafeAreaView style={styles.safe} edges={['top']}>
 
         <TabHeader
-          title={reorderMode ? 'reorder' : 'your lenses'}
+          title={reorderMode ? 'reorder' : 'your music'}
           actions={headerNowPlaying ? <NowPlayingButton /> : undefined}
           subtitle={
-            searchOpen && !reorderMode ? undefined
-            : reorderMode ? 'Long-press a lens and drag to arrange.'
-            : data && data.length > 0
-              ? `${data.length.toLocaleString()} ${data.length === 1 ? 'playlist' : 'playlists'} · sonic profiles from your library.`
-              : 'Sonic profiles from your library.'
+            reorderMode ? 'Hold a playlist and drag it where you want it.' : undefined
           }
           titleRight={reorderMode ? (
             <TouchableOpacity
@@ -341,9 +340,7 @@ export default function PlaylistsTab() {
             </TouchableOpacity>
           ) : (
             <>
-              <IconButton icon={searchOpen ? 'close' : 'search'} label={searchOpen ? 'Close search' : 'Search your lenses'} active={searchOpen} onPress={toggleSearch} />
-              {/* shows the layout you'd switch TO */}
-              <IconButton icon={layout === 'full' ? 'grid-outline' : 'list-outline'} label={layout === 'full' ? 'Switch to grid view' : 'Switch to list view'} onPress={toggleLayout} />
+              <IconButton icon={searchOpen ? 'close' : 'search'} label={searchOpen ? 'Close search' : 'Search your playlists'} active={searchOpen} onPress={toggleSearch} />
             </>
           )}
         >
@@ -354,14 +351,14 @@ export default function PlaylistsTab() {
                 style={styles.searchInput}
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Search lenses or owners…"
+                placeholder="Search by name or owner…"
                 placeholderTextColor={Colors.textMuted}
                 autoFocus
                 autoCorrect={false}
                 autoCapitalize="none"
                 returnKeyType="search"
                 clearButtonMode="never"
-                accessibilityLabel="Search your lenses"
+                accessibilityLabel="Search your playlists"
               />
               {searching && (
                 <Text style={styles.searchCount} accessibilityLiveRegion="polite">
@@ -382,7 +379,7 @@ export default function PlaylistsTab() {
         {/* the aperture sits in the gap the pulled-down list opens */}
         {showAperture && (
           <Animated.View style={[styles.aperture, apertureStyle]} pointerEvents="none">
-            <Aperture size={50} close={pullClose} loading={refreshing} cut={Colors.background} label={refreshing ? 'Refreshing your lenses' : 'Pull to refresh'} />
+            <Aperture size={50} close={pullClose} loading={refreshing} cut={Colors.background} label={refreshing ? 'Refreshing your playlists' : 'Pull to refresh'} />
           </Animated.View>
         )}
         <GestureDetector gesture={pullGesture}>
@@ -495,6 +492,10 @@ const styles = StyleSheet.create({
     fontSize:   FontSize.sm,
     color:      Colors.background,
   },
+
+  sectionRow:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginHorizontal: Spacing.lg, marginBottom: Spacing.md },
+  sectionTitle: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
+  sectionCount: { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: Colors.textMuted },
 
   // List content padding — clears the floating pill navbar
   listWrap: { flex: 1 },

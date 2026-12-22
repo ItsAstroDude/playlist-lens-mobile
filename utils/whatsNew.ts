@@ -19,6 +19,33 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.61',
+    name:    'Home',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'A new home page. One big card shows what’s worth opening right now: your 2026 in review, your week, or the era you’re in. Under it, shortcuts to Rewind, Smart playlists, Your taste and Compare.',
+        ],
+      },
+      {
+        label: 'Improved',
+        items: [
+          'Playlists take less room, so you see more of them at once. The list and grid switch now sits right above them.',
+          'The generic quotes are gone. The line on Home is always about you, or a tip while there’s little to say yet.',
+          'Clearer words all over: playlists are called playlists, not lenses.',
+        ],
+      },
+      {
+        label: 'Fixed',
+        items: [
+          'A long time like “12h 42m” no longer runs off Rewind’s big card.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.60',
     name:    'Eras',
     date:    '2026-12-22',

@@ -22,7 +22,7 @@ import { ArtThumb } from '@/components/ui/ArtThumb'
 
 /**
  * The Lenses top strip (2.0.49) — lines about you, each one a way in.
- *  • Your week and your lifetime lead (utils/stripLines); quotes and tips only fill in
+ *  • Your week and your lifetime lead (utils/stripLines); tips only fill in
  *    when there's little to say about you yet.
  *  • Tap opens the line (an artist's page, a song's, your week as a story…); a line with
  *    nowhere to go skips ahead. Hold to skip any line.
@@ -38,40 +38,48 @@ function hasYear(y: number): boolean {
 }
 
 /** The rotation from what's known right now — instant (saved answers only). */
-function readStrip(): StripLine[] {
+function readStrip(hide?: string[]): StripLine[] {
   const life = peekCached<WrappedStats | null>('allTime') ?? loadCachedWrapped()
   const review = reviewYear()
   // A saved "now" can be weeks old: only an era that reaches the last fortnight counts.
   const era = peekCached<Era[]>('eras')?.find(e => e.now && e.end * 1000 > Date.now() - 14 * 86_400_000) ?? null
-  return buildStrip({
+  const lines = buildStrip({
     season: seasonLines({ review: review && hasYear(review.year) ? review : null, era }),
     custom: getCustomQuote(),
     week: weekStripLines(weekFacts()),
     life: lifetimeStripLines(life),
     backedUp: backupStatus().lastAt !== null,
   })
+  return hide?.length ? lines.filter(l => !hide.includes(l.id)) : lines
 }
 
-export function RotatingStrip({ override }: { override?: string }) {
+export function RotatingStrip({ override, hide }: {
+  override?: string
+  /** Lines something else on the page already says (ids). */
+  hide?: string[]
+}) {
   const reduce = reduceMotionEnabled()
-  const [pool, setPool] = useState(readStrip)
-  // Open on the first line (your banner or your own numbers lead); with nothing about
-  // you yet, somewhere random among the quotes.
-  const [i, setI] = useState(() => (pool[0]?.personal ? 0 : Math.floor(Math.random() * Math.max(1, pool.length))))
+  const [pool, setPool] = useState(() => readStrip(hide))
+  // Your banner or your own numbers lead.
+  const [i, setI] = useState(0)
   const op    = useSharedValue(1)
   const press = useSharedValue(1)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
 
   // Rebuild, keeping the line on screen in place when it's still there.
+  const hideRef = useRef(hide); hideRef.current = hide
   const poolRef = useRef(pool); poolRef.current = pool
   const iRef = useRef(i); iRef.current = i
   const rebuild = useCallback(() => {
-    const next = readStrip()
+    const next = readStrip(hideRef.current)
     const current = poolRef.current[iRef.current]?.id
     const at = current ? next.findIndex(l => l.id === current) : -1
     setPool(next)
     setI(at >= 0 ? at : 0)
   }, [])
+
+  const hidden = hide?.join()
+  useEffect(() => { rebuild() }, [hidden, rebuild])
 
   // Fresh numbers whenever Lenses comes back to the front (a sync, a new song, Settings).
   const first = useRef(true)

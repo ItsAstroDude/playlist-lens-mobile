@@ -27,9 +27,11 @@ export const GRID_GAP = Spacing.md
 export const gridWidth = (windowW: number) => (windowW - SIDE_PAD * 2 - GRID_GAP) / 2
 export const GRID_W   = gridWidth(SCREEN_W)
 const TILE_PAD  = 8
-const ROW_COVER = 92
 /** Corner radius of the inset cover (the open transition starts from it). */
 export const COVER_RADIUS = 20
+/** The list's compact rows (2.0.61). */
+export const ROW_COVER = 64
+export const ROW_RADIUS = 16
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -52,7 +54,7 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
   // different width (and much shorter, so rows get a smaller cover there).
   const { width: W, height: H } = useLiveWindow()
   const compact = isCoverWindow(W, H)
-  const rowCover = compact ? 68 : ROW_COVER
+  const rowCover = ROW_COVER
 
   const cachedVibe = useMemo(() => {
     const cached = getCache<PlaylistAnalysis>(CacheKeys.playlistAnalysis(playlist.id))
@@ -108,8 +110,8 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
           delayLongPress={300}
           style={pressStyle}
           accessibilityRole="button"
-          accessibilityLabel={`${playlist.name}, ${playlist.tracks.total} tracks`}
-          accessibilityHint={onLongPress ? 'Opens the lens. Long-press for more actions.' : 'Opens the lens.'}
+          accessibilityLabel={`${playlist.name}, ${playlist.tracks.total} songs`}
+          accessibilityHint={onLongPress ? 'Opens the playlist. Long-press for more actions.' : 'Opens the playlist.'}
         >
           <View style={[styles.coverTile, { width: '100%', aspectRatio: 1 }]}>
             {coverUrl
@@ -144,9 +146,9 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
   )
   const meta = (
     <View style={grid ? styles.metaGrid : styles.metaRow}>
-      <Text style={grid ? styles.nameGrid : styles.name} numberOfLines={grid ? 1 : 2}>{playlist.name}</Text>
+      <Text style={grid ? styles.nameGrid : styles.name} numberOfLines={grid || cachedVibe ? 1 : 2}>{playlist.name}</Text>
       <Text style={styles.sub} numberOfLines={1}>
-        {playlist.tracks.total} tracks{grid ? '' : ` · ${playlist.owner.display_name}`}
+        {playlist.tracks.total} {playlist.tracks.total === 1 ? 'song' : 'songs'}{grid ? '' : ` · ${playlist.owner.display_name}`}
       </Text>
       {cachedVibe && (
         <View style={[styles.vibe, { borderColor: alpha(vibeColor(cachedVibe), 0.45), backgroundColor: alpha(vibeColor(cachedVibe), 0.12) }]}>
@@ -167,8 +169,8 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
         delayLongPress={300}
         style={[pressStyle, styles.tile, grid ? styles.tileGrid : styles.tileRow, { borderColor: edge }]}
         accessibilityRole="button"
-        accessibilityLabel={`${playlist.name}, ${playlist.tracks.total} tracks${cachedVibe ? `, ${cachedVibe}` : ''}`}
-        accessibilityHint={onLongPress ? 'Opens the lens. Long-press for more actions.' : 'Opens the lens.'}
+        accessibilityLabel={`${playlist.name}, ${playlist.tracks.total} songs${cachedVibe ? `, ${cachedVibe}` : ''}`}
+        accessibilityHint={onLongPress ? 'Opens the playlist. Long-press for more actions.' : 'Opens the playlist.'}
       >
         {cover}
         {meta}
@@ -188,10 +190,10 @@ const styles = StyleSheet.create({
     borderRadius:    COVER_RADIUS + TILE_PAD,
     padding:         TILE_PAD,
   },
-  tileRow:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
+  tileRow:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, borderRadius: 24 },
   tileGrid: { gap: Spacing.sm },
 
-  coverRow:      { width: ROW_COVER, height: ROW_COVER, borderRadius: COVER_RADIUS, overflow: 'hidden' },
+  coverRow:      { width: ROW_COVER, height: ROW_COVER, borderRadius: ROW_RADIUS, overflow: 'hidden' },
   coverGrid:     { width: '100%', aspectRatio: 1, borderRadius: COVER_RADIUS, overflow: 'hidden' },
   coverFallback: { backgroundColor: Colors.card },
   coverTile:     { borderRadius: COVER_RADIUS, overflow: 'hidden' },
@@ -199,11 +201,11 @@ const styles = StyleSheet.create({
 
   metaRow:  { flex: 1, minWidth: 0, gap: 3, paddingRight: Spacing.sm },
   metaGrid: { gap: 2, paddingHorizontal: 4, paddingBottom: 4 },
-  name:     { ...Type.heading, fontSize: 17, lineHeight: 21 },
+  name:     { ...Type.heading, fontSize: 16, lineHeight: 20 },
   nameGrid: { ...Type.heading, fontSize: 15, lineHeight: 19, letterSpacing: -0.3 },
   sub:      { ...Type.caption, fontSize: FontSize.xs },
 
-  vibe:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, maxWidth: '100%' },
+  vibe:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, maxWidth: '100%' },
   vibeDot:  { width: 6, height: 6, borderRadius: 3 },
   vibeText: { ...Type.caption, fontSize: FontSize.xs, letterSpacing: 0.3 },
 })

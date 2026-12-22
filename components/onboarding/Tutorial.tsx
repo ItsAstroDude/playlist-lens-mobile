@@ -63,18 +63,18 @@ function buildSteps(): Step[] {
     },
     {
       route: 'index', spotlight: true, glyph: 'aperture', tint: RAW_ACCENT,
-      title: 'Lenses',
-      body:  'Every playlist in your library, analysed. Tap a lens for its sound, genres and era — long-press one to pin, share, re-analyze or compare it.',
+      title: 'Home',
+      body:  'Your week up top, shortcuts to Rewind and more, then your playlists. Tap one to look inside: its artists, genres and decades. Hold one to pin, share or compare it.',
     },
     {
       route: 'queue', spotlight: true, glyph: 'list', tint: Colors.pink,
       title: 'Queue',
-      body:  'Build a queue from anywhere and play it on your Spotify — hand-pick tracks, or let the rediscovery shelves bring back old favorites.',
+      body:  'Build a queue from anywhere and play it on your Spotify — hand-pick tracks, or let the rediscovery shelves bring back old favourites.',
     },
     {
       route: 'play', spotlight: true, glyph: 'game-controller', tint: Colors.lavender,
       title: 'Play',
-      body:  'More or less: did you play this song more or less than that one? A game on your own listening. Rewind is being rebuilt meanwhile; find it in Settings › About › Labs.',
+      body:  'More or less: did you play this song more or less than that one? A game on your own listening.',
     },
     {
       route: 'swipe', spotlight: true, glyph: 'layers', tint: RAW_ACCENT,

@@ -70,7 +70,7 @@ function TasteHero({ profile, onSelectArtist }: { profile: TasteProfile; onSelec
   const height = c * rows + GAP * (rows - 1)
   const big = c * 2 + GAP
   const artists = profile.artistCount ?? profile.topArtists.length
-  const facts = `${profile.playlistCount} ${profile.playlistCount === 1 ? 'lens' : 'lenses'} · ${profile.trackCount.toLocaleString()} songs · ${artists.toLocaleString()} artists`
+  const facts = `${profile.playlistCount} ${profile.playlistCount === 1 ? 'playlist' : 'playlists'} · ${profile.trackCount.toLocaleString()} songs · ${artists.toLocaleString()} artists`
   // "🎹 Instrumental": the emoji goes with the small line, so the big one is one line.
   const cut = profile.vibe?.indexOf(' ') ?? -1
   const emoji = profile.vibe && cut > 0 && !/[a-z]/i.test(profile.vibe.slice(0, cut)) ? profile.vibe.slice(0, cut) : null
@@ -182,7 +182,7 @@ function FriendCard({ theirs, mine }: { theirs: TasteProfile; mine: TasteProfile
       <View style={f_styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={f_styles.name}>{theirs.name || 'Anonymous listener'}</Text>
-          <Text style={f_styles.meta}>{theirs.playlistCount} lenses · {theirs.trackCount.toLocaleString()} tracks</Text>
+          <Text style={f_styles.meta}>{theirs.playlistCount} playlists · {theirs.trackCount.toLocaleString()} songs</Text>
         </View>
         {theirs.vibe && (
           <View style={f_styles.vibePill}><Text style={f_styles.vibeText} numberOfLines={1}>{theirs.vibe}</Text></View>
@@ -261,7 +261,7 @@ function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; on
           <View style={styles.cardSpecular} />
           <View style={styles.labelRow}>
             <Text style={styles.sectionLabel}>TOP ARTISTS</Text>
-            <Text style={Type.caption}>by songs in your lenses</Text>
+            <Text style={Type.caption}>by songs in your playlists</Text>
           </View>
           {profile.topArtists.slice(0, 10).map((a, i) => (
             <ArtistBar key={a.id} rank={i + 1} name={withMemorialMark(a.name)} photo={a.name} count={a.count} maxCount={maxArtistCount}
@@ -367,7 +367,7 @@ export default function TasteScreen() {
         <DSEmptyState
           icon="aperture-outline"
           title="No taste profile yet"
-          body="It's built from your analysed playlists. Scan them all at once, or open a few in Lenses."
+          body="It's built from your analysed playlists. Scan them all at once, or open a few on Home."
           actionLabel={playlists?.length ? 'Scan my playlists' : undefined}
           onAction={playlists?.length ? handleScanAll : undefined}
         />

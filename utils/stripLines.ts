@@ -1,7 +1,7 @@
 /**
  * The Lenses strip (2.0.49): lines about you, each one a way in. Your week and your
  * lifetime first, every line with somewhere to go (an artist's page, a song's, your week
- * as a story); quotes and tips only fill in when there's little to say about you yet.
+ * as a story); tips only fill in when there's little to say about you yet.
  * Pure — the strip (components/ui/RotatingStrip) draws and runs them.
  */
 import type { WeekFacts } from '@/utils/liveLines'
@@ -23,11 +23,11 @@ export interface StripLine {
   /** A cover or photo shown instead of the glyph. */
   art?: { kind: ArtKind; name: string; artist?: string }
   action?: StripAction
-  /** About you (week / lifetime / your banner), not a quote or tip. */
+  /** About you (week / lifetime / your banner), not a tip. */
   personal: boolean
 }
 
-/** Fewer personal lines than this and the quotes and tips fill in. */
+/** Fewer personal lines than this and the tips fill in. */
 export const MIN_PERSONAL = 3
 
 const n = (v: number) => v.toLocaleString()
@@ -83,40 +83,20 @@ export function seasonLines(o: { review: { year: number; back: number } | null; 
   return out
 }
 
-/** Quotes: no destination, a breath between your lines. */
-export const QUOTES = [
-  '♪  Shuffle is just trust with extra steps.',
-  '☾  Headphones on, world off.',
-  '⤳  One more song. Famous last words.',
-  '♥  Some songs are a place you go back to.',
-  '☾  3 a.m. playlists hit different.',
-  '✦  Every playlist tells a story.',
-  '♪  Where words fail, music speaks.',
-  '☾  Your late-night playlist knows things.',
-  '⤳  Skips are just unspoken opinions.',
-]
-
 export function tipLines(o: { backedUp: boolean }): StripLine[] {
   const tips: StripLine[] = [
-    { id: 't.learn', glyph: '✦', personal: false, text: 'New here? Learn the app in a minute', action: { kind: 'route', path: '/learn' } },
-    { id: 't.pin', glyph: '◍', personal: false, text: 'Hold a lens to pin, share or compare it' },
+    { id: 't.learn', glyph: '✦', personal: false, text: 'New here? See what’s in the app', action: { kind: 'route', path: '/learn' } },
+    { id: 't.pin', glyph: '◍', personal: false, text: 'Hold a playlist to pin, share or compare it' },
     { id: 't.play', glyph: '★', personal: false, text: 'Four games about your own listening', action: { kind: 'route', path: '/play' } },
-    { id: 't.taste', glyph: '◎', personal: false, text: 'Your taste across every lens', action: { kind: 'route', path: '/taste' } },
+    { id: 't.taste', glyph: '◎', personal: false, text: 'Your taste across every playlist', action: { kind: 'route', path: '/taste' } },
   ]
   if (!o.backedUp) tips.unshift({ id: 't.backup', glyph: '⤓', personal: false, text: 'Your history lives only on this phone. Back it up', action: { kind: 'route', path: '/backup' } })
   return tips
 }
 
-function quoteLines(): StripLine[] {
-  return QUOTES.map((q, i) => {
-    const m = q.match(/^(\S+)\s{2,}(.*)$/)
-    return { id: `q.${i}`, glyph: m ? m[1] : '✦', text: m ? m[2] : q, personal: false }
-  })
-}
-
 /**
  * The rotation. Your banner first, then your week and your lifetime, alternating so both
- * show early. With fewer than MIN_PERSONAL lines about you, tips and quotes fill in;
+ * show early. With fewer than MIN_PERSONAL lines about you, tips fill in;
  * an unbacked-up history always gets its reminder.
  */
 export function buildStrip(o: { custom?: string | null; season?: StripLine[]; week: StripLine[]; life: StripLine[]; backedUp: boolean }): StripLine[] {
@@ -136,9 +116,7 @@ export function buildStrip(o: { custom?: string | null; season?: StripLine[]; we
     if (backup) out.splice(Math.min(3, out.length), 0, backup)
     return out
   }
-  const fill = [...tips, ...quoteLines()]
-  for (let i = 0; i < fill.length; i++) out.push(fill[i])
-  return out
+  return [...out, ...tips]
 }
 
 /** The route for a line's action (null: the line has nowhere to go; a tap skips it). */

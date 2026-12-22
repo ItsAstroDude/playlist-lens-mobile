@@ -29,7 +29,8 @@ import { useNowPlayingGutter } from '@/hooks/useNowPlayingGutter'
 import type { QueueItem } from '@/utils/queueCart'
 import { confirmDialog } from '@/utils/dialog'
 import type { ArtKind } from '@/hooks/useArtwork'
-import { Icon, type IconName } from '@/components/ui/Icon'
+import { type IconName } from '@/components/ui/Icon'
+import { HeroCard } from '@/components/stats/HeroCard'
 import { reviewYear } from '@/utils/yearReview'
 import { useLoadTime, useRenderStart } from '@/utils/perf'
 import { RollingNumber, RackFocus, LiquidFill } from '@/components/motion'
@@ -145,7 +146,7 @@ function buildBlocks(stats: WrappedStats, imported: boolean, years: number[], ex
   if (extra.streaks?.longest) blocks.push({ t: 'streaks', s: extra.streaks })
   if (extra.miles && (extra.miles.reached.length || extra.miles.next.length)) blocks.push({ t: 'miles', m: extra.miles })
   if (artistRows.length) blocks.push({ t: 'list', key: 'artists', title: 'TOP ARTISTS · BY TIME', kind: 'artist', color: Colors.greenPrimary, rows: artistRows })
-  if (trackRows.length)  blocks.push({ t: 'list', key: 'tracks',  title: 'TOP TRACKS · BY PLAYS', kind: 'track', color: Colors.pink, rows: trackRows })
+  if (trackRows.length)  blocks.push({ t: 'list', key: 'tracks',  title: 'TOP SONGS · BY PLAYS', kind: 'track', color: Colors.pink, rows: trackRows })
   if (albumRows.length)  blocks.push({ t: 'list', key: 'albums',  title: 'TOP ALBUMS · BY TIME', kind: 'album', color: Colors.lavender, rows: albumRows })
   blocks.push({ t: 'clock', clock: stats.clock })
   // WrappedStats keeps weekdays Sunday-first; the chart reads Monday-first.
@@ -191,7 +192,7 @@ function buildPeriodBlocks(c: PeriodComparison, tracked: boolean, now: Date, ext
   if (s.topArtists.length) blocks.push({ t: 'list', key: 'p-artists', title: 'TOP ARTISTS', kind: 'artist', color: Colors.greenPrimary,
     rows: s.topArtists.map((a, i) => ({ name: a.name, value: fmtPeriod(kind, a.ms), frac: a.ms / maxA,
       sel: { kind: 'artist', name: a.name, rank: i + 1, ms: a.ms, plays: a.plays, accent: Colors.greenPrimary } })) })
-  if (s.topTracks.length) blocks.push({ t: 'list', key: 'p-tracks', title: 'TOP TRACKS', kind: 'track', color: Colors.pink,
+  if (s.topTracks.length) blocks.push({ t: 'list', key: 'p-tracks', title: 'TOP SONGS', kind: 'track', color: Colors.pink,
     rows: s.topTracks.map((t, i) => ({ name: t.name, sub: t.sub, value: `${t.plays}×`, frac: t.plays / maxT,
       sel: { kind: 'track', name: t.name, artist: t.sub ?? '', rank: i + 1, ms: t.ms, plays: t.plays, accent: Colors.pink },
       add: t.uri ? { uri: t.uri, name: t.name, artist: t.sub ?? '' } : undefined })) })
@@ -232,45 +233,6 @@ const Bars = React.memo(function Bars({ buckets, labels, current, kind }: { buck
 
 /** Opens the period's story. */
 const openStory = (kind: Mode) => { haptic.medium(); router.push(`/story?kind=${kind}`) }
-
-/**
- * The one big card (2.0.58): your time, over your top artist's photo, with the story to
- * play. The rest of the page sits quieter under it. Words over a photo: fixed colours,
- * dark in every theme.
- */
-function Hero({ kicker, value, line, artist, story, onStory }: {
-  kicker: string; value: string; line: string; artist?: string; story: string; onStory?: () => void
-}) {
-  const cover = useIsCover()
-  return (
-    <View style={[styles.hero, { height: cover ? 210 : 280 }, !artist && styles.heroPlain]}>
-      {artist ? (
-        <>
-          <ArtTile kind="artist" name={artist} size={280} letter={false} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={['rgba(8,6,14,0.45)', 'rgba(8,6,14,0.1)', 'rgba(8,6,14,0.9)']} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
-        </>
-      ) : null}
-      <View style={styles.heroTop}>
-        <Text style={styles.heroKicker}>{kicker}</Text>
-        {artist ? (
-          <Pressable onPress={() => { haptic.light(); router.push(artistHref(artist)) }} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Your top artist: ${artist}`}>
-            <Text style={styles.heroArtist} numberOfLines={1}>#1 {artist}</Text>
-          </Pressable>
-        ) : null}
-      </View>
-      <View>
-        <RollingNumber value={value} style={styles.heroValue} />
-        <Text style={styles.heroLine}>{line}</Text>
-        {onStory && (
-          <Pressable onPress={onStory} style={({ pressed }) => [styles.storyBtn, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityHint="As a story, with a card to share">
-            <Icon name="play" size={15} color="#0d0b14" />
-            <Text style={styles.storyText}>{story}</Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
-  )
-}
 
 const TOP_SHOWN = 5
 /** A top list: five rows, the rest behind "Show all". */
@@ -392,15 +354,15 @@ export default function WrappedTab() {
     switch (item.t) {
       case 'hero':
         return (
-          <Hero kicker={`Since ${item.since}`} value={fmtHours(item.ms)} line="of listening, all in all" artist={item.artist}
-            story="Play your story" onStory={() => openStory('all')} />
+          <HeroCard kicker={`Since ${item.since}`} value={fmtHours(item.ms)} line="of listening, all in all" artist={item.artist}
+            button="Play your story" onPress={() => openStory('all')} />
         )
       case 'pills':
         return (
           <View style={styles.statRow}>
-            <Pill label="streams" value={item.streams.toLocaleString()} />
+            <Pill label="plays" value={item.streams.toLocaleString()} />
             <Pill label="artists" value={item.artists.toLocaleString()} />
-            <Pill label="tracks"  value={item.tracks.toLocaleString()} />
+            <Pill label="songs"  value={item.tracks.toLocaleString()} />
           </View>
         )
       case 'list':
@@ -428,16 +390,16 @@ export default function WrappedTab() {
         )
       case 'pHero':
         return (
-          <Hero kicker={item.title} value={fmtPeriod(item.kind, item.ms)} artist={item.artist}
+          <HeroCard kicker={item.title} value={fmtPeriod(item.kind, item.ms)} artist={item.artist}
             line={item.delta === null
               ? `listened this ${PERIOD_WORD[item.kind]}`
               : `${item.delta >= 0 ? '+' : ''}${item.delta}% vs last ${PERIOD_WORD[item.kind]} at this point`}
-            story={item.kind === 'year' && reviewYear()?.back === 0 ? `Play your ${item.title} in review` : `Play your ${PERIOD_WORD[item.kind]}`} onStory={item.artist ? () => openStory(item.kind) : undefined} />
+            button={item.kind === 'year' && reviewYear()?.back === 0 ? `Play your ${item.title} in review` : `Play your ${PERIOD_WORD[item.kind]}`} onPress={item.artist ? () => openStory(item.kind) : undefined} />
         )
       case 'pTiles':
         // 2.0 Liquid: the headline numbers float as glass bubbles
         return (
-          <View style={[styles.block, styles.bubbles]} accessible accessibilityLabel={`${item.plays} plays, ${item.artists} artists, ${item.tracks} tracks`}>
+          <View style={[styles.block, styles.bubbles]} accessible accessibilityLabel={`${item.plays} plays, ${item.artists} artists, ${item.tracks} songs`}>
             <Bubble size={118} color={alpha(Colors.greenPrimary, 0.32)} style={{ left: 0, top: 6 }} phase={0}>
               <RollingNumber value={item.plays.toLocaleString()} style={styles.bubbleNum} />
               <Text style={styles.bubbleLabel}>plays{item.playsDelta !== null ? ` · ${item.playsDelta >= 0 ? '+' : ''}${item.playsDelta}%` : ''}</Text>
@@ -448,7 +410,7 @@ export default function WrappedTab() {
             </Bubble>
             <Bubble size={96} color={alpha(Colors.pink, 0.3)} style={{ right: 0, top: 26 }} delay={280} phase={2}>
               <RollingNumber value={item.tracks.toLocaleString()} style={styles.bubbleNum} />
-              <Text style={styles.bubbleLabel}>tracks</Text>
+              <Text style={styles.bubbleLabel}>songs</Text>
             </Bubble>
           </View>
         )
@@ -647,21 +609,6 @@ const styles = StyleSheet.create({
   bucketLabels: { flexDirection: 'row', gap: 2, marginTop: 4 },
   bucketLabel: { flex: 1, textAlign: 'center' },
 
-  hero: {
-    borderRadius: Radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: '#131315',
-    padding: Spacing.lg, justifyContent: 'space-between', marginBottom: Spacing.lg,
-  },
-  heroPlain:  { height: 150, backgroundColor: '#17171b' },
-  heroTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
-  heroKicker: { ...Type.overline, color: '#fff' },
-  heroArtist: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#fff', maxWidth: 170, textAlign: 'right' },
-  heroValue:  { fontFamily: FontFamily.syneBold, fontSize: 60, lineHeight: 66, color: AccentOnDark, letterSpacing: -2.5 },
-  heroLine:   { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: 'rgba(255,255,255,0.85)' },
-  storyBtn: {
-    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, marginTop: Spacing.md,
-    backgroundColor: '#fff', borderRadius: Radius.full, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm + 2,
-  },
-  storyText:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#0d0b14' },
   moreBtn:    { alignSelf: 'center', paddingVertical: Spacing.xs },
   moreText:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.greenPrimary },
 

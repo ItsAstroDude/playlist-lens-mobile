@@ -134,7 +134,7 @@ export default function QueueTab() {
               <EmptyState
                 icon="sparkles-outline"
                 title="Rediscover your library"
-                body="Import your listening history in Rewind to unlock smart suggestions — fading favorites, second chances and a time machine to past seasons."
+                body="Import your listening history in Rewind to unlock smart suggestions — fading favourites, second chances and a time machine to past seasons."
                 actionLabel="Go to Rewind"
                 onAction={() => router.navigate('/wrapped')}
               />

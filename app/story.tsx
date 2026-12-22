@@ -20,6 +20,7 @@ import { useArtwork } from '@/hooks/useArtwork'
 import { usePalette } from '@/hooks/usePalette'
 import { buildStory, slideSongs, cardLine, type Palette } from '@/utils/story'
 import { storyAsync, type StoryData, type StoryKind } from '@/utils/storyData'
+import { markReviewSeen } from '@/utils/homeMoment'
 import { showToast } from '@/utils/dialog'
 import { captureRef } from 'react-native-view-shot'
 import * as Sharing from 'expo-sharing'
@@ -57,6 +58,8 @@ export default function StoryScreen() {
     storyAsync(kind, back).then(d => { if (alive) setData(d) }, () => { if (alive) router.back() })
     return () => { alive = false }
   }, [kind, back])
+  // Seen: Home's big card moves on from the year in review.
+  useEffect(() => { if (data?.year) markReviewSeen(new Date(data.comparison.current.start).getFullYear(), back) }, [data, back])
   const slides = useMemo(
     () => (data ? buildStory(data.comparison, { all: data.all, past: data.past, newArtists: data.newArtists, hourTracks: data.hourTracks, dayTracks: data.dayTracks, year: data.year, review: data.past || new Date().getMonth() === 11 }) : null),
     [data],

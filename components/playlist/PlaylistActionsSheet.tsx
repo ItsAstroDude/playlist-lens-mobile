@@ -34,11 +34,11 @@ export function PlaylistActionsSheet({ playlist, onClose, onPin, onReanalyze, on
   }
 
   const actions: Action[] = shown ? [
-    { glyph: 'pin-outline', label: 'Pin to top',     sub: 'Jump this lens to the front',     onPress: () => run(() => { haptic.success(); onPin(shown.id) }) },
+    { glyph: 'pin-outline', label: 'Pin to top',     sub: 'Always first on Home',     onPress: () => run(() => { haptic.success(); onPin(shown.id) }) },
     { glyph: 'share-outline', label: 'Share',          sub: 'Send this playlist',               onPress: onShare },
-    { glyph: 'refresh', label: 'Re-analyze',     sub: 'Recompute from fresh data',        onPress: () => run(() => { haptic.medium(); onReanalyze(shown.id) }) },
-    { glyph: 'git-compare-outline', label: 'Compare with…',  sub: 'Stack this against another lens',   onPress: () => run(() => { haptic.medium(); onCompare(shown.id) }) },
-    { glyph: 'reorder-three', label: 'Reorder lenses', sub: 'Drag to set your own order',       onPress: () => run(() => { haptic.medium(); onReorder() }) },
+    { glyph: 'refresh', label: 'Analyse again',     sub: 'Recompute from fresh data',        onPress: () => run(() => { haptic.medium(); onReanalyze(shown.id) }) },
+    { glyph: 'git-compare-outline', label: 'Compare with…',  sub: 'See what two playlists share',   onPress: () => run(() => { haptic.medium(); onCompare(shown.id) }) },
+    { glyph: 'reorder-three', label: 'Reorder playlists', sub: 'Drag to set your own order',       onPress: () => run(() => { haptic.medium(); onReorder() }) },
   ] : []
 
   return (

@@ -29,7 +29,7 @@ describe('strip lines', () => {
     ])
     expect(l[3].action).toEqual({ kind: 'story', period: 'year', back: 1 })
   })
-  it('your banner first, week and lifetime alternate, no quotes when there is plenty about you', () => {
+  it('your banner first, week and lifetime alternate, no tips when there is plenty about you', () => {
     const s = buildStrip({ custom: 'hi', week: weekStripLines(week), life: lifetimeStripLines(life, 2026), backedUp: true })
     expect(s[0].id).toBe('custom')
     expect(s.slice(1, 5).map(x => x.id)).toEqual(['w.artist', 'l.time', 'w.repeat', 'l.artist'])
@@ -40,10 +40,10 @@ describe('strip lines', () => {
     expect(s.filter(x => x.id === 't.backup')).toHaveLength(1)
     expect(s.findIndex(x => x.id === 't.backup')).toBe(3)
   })
-  it('little about you: tips and quotes fill in', () => {
+  it('little about you: tips fill in', () => {
     const s = buildStrip({ week: [], life: [], backedUp: true })
     expect(s.length).toBeGreaterThan(MIN_PERSONAL)
-    expect(s.some(x => x.id.startsWith('q.'))).toBe(true)
+    expect(s.every(x => x.id.startsWith('t.'))).toBe(true)
     expect(s.find(x => x.id === 't.play')?.action).toEqual({ kind: 'route', path: '/play' })
   })
   it('turns actions into routes', () => {

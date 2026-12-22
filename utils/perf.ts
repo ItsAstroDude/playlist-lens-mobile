@@ -33,7 +33,7 @@ export type Metric =
 export const METRIC_LABEL: Record<Metric, string> = {
   cold_start:  'Cold start',
   js_start:    'Cold start (from JS)',
-  lenses:      'Lenses',
+  lenses:      'Home',
   wrapped:     'Rewind',
   recaps:      'Recaps',
   read_buffer: 'Read recent plays',

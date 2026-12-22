@@ -126,7 +126,7 @@ export default function AuthScreen() {
 
       {/* Tagline */}
       <Animated.Text style={[styles.tagline, tagStyle]}>
-        Lenses on your playlists, your week in music,{'\n'}and everything you’ve been playing.
+        Look inside your playlists, relive your week,{'\n'}and keep every song you play.
       </Animated.Text>
 
       {/* Login button */}

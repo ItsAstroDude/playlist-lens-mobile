@@ -19,10 +19,10 @@ export default function NotFound() {
       <SafeAreaView style={styles.safe}>
         <Icon name="aperture-outline" size={56} color={alpha(Colors.greenPrimary, 0.8)} />
         <Text style={styles.title} accessibilityRole="header">Out of focus</Text>
-        <Text style={styles.body}>That screen doesn’t exist — maybe an old link. Your lenses are right where you left them.</Text>
+        <Text style={styles.body}>That screen doesn’t exist — maybe an old link. Your music is right where you left it.</Text>
         <TouchableOpacity style={styles.btn} onPress={goHome} activeOpacity={0.85} accessibilityRole="button">
           <Icon name="arrow-back" size={16} color={Colors.background} />
-          <Text style={styles.btnText}>Back to your lenses</Text>
+          <Text style={styles.btnText}>Back to Home</Text>
         </TouchableOpacity>
       </SafeAreaView>
     </View>

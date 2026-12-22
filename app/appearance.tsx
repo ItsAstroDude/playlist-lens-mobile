@@ -276,7 +276,7 @@ export default function AppearanceScreen() {
                 })}
               </View>
               <Text style={styles.quoteHint}>
-                Where the live bar lives — docked above the nav, or as a cover button by settings on Lenses (news drops out of it; tap it for controls).
+                Where the live bar lives — docked above the nav, or as a cover button by Settings on Home (news drops out of it; tap it for controls).
               </Text>
             </View>
             <View style={[styles.appearanceBlock, { borderBottomWidth: 0 }]}>

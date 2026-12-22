@@ -79,7 +79,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
         const [filled, outline] = TAB_ICONS[route.name] ?? ['ellipse', 'ellipse-outline']
         return (
           <Pressable key={route.key} hitSlop={4} accessibilityRole="tab"
-            accessibilityLabel={route.name === 'index' ? 'lenses' : route.name} accessibilityState={{ selected: on }}
+            accessibilityLabel={route.name === 'index' ? 'home' : route.name} accessibilityState={{ selected: on }}
             onPress={() => {
               const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
               if (!on && !e.defaultPrevented) { haptic.light(); navigation.navigate(route.name) }
@@ -141,7 +141,7 @@ export default function TabLayout() {
         animation:   'fade',
       }}
     >
-      <Tabs.Screen name="index"   options={{ title: 'lenses'  }} />
+      <Tabs.Screen name="index"   options={{ title: 'home'  }} />
       <Tabs.Screen name="queue"   options={{ title: 'queue'   }} />
       <Tabs.Screen name="play"    options={{ title: 'play'    }} />
       <Tabs.Screen name="swipe"   options={{ title: 'swipe'   }} />

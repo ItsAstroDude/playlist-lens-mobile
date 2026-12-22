@@ -25,7 +25,7 @@ export function LookPreview({ mode, accentId, fontId, navbar, nowPlaying }: {
         <LinearGradient colors={[alpha(c.accent, glow), alpha('#6a2bd9', glow * 0.8), alpha('#6a2bd9', 0)]} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
       )}
       <View style={styles.row}>
-        <Text style={[styles.title, { color: c.text }]} allowFontScaling={false}>Your lenses</Text>
+        <Text style={[styles.title, { color: c.text }]} allowFontScaling={false}>Your music</Text>
         <View style={styles.buttons}>
           {nowPlaying === 'top' && <LinearGradient colors={[c.accent, '#6a2bd9']} style={styles.button} />}
           <View style={[styles.button, { backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder }]}><Icon name="settings-outline" size={12} color={c.textMuted} /></View>
@@ -35,7 +35,7 @@ export function LookPreview({ mode, accentId, fontId, navbar, nowPlaying }: {
         <LinearGradient colors={[c.accent, '#4E03D0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.art} />
         <View style={styles.text}>
           <Text style={[styles.name, { color: c.text, fontFamily: c.monoMedium }]} numberOfLines={1} allowFontScaling={false}>Late night drive</Text>
-          <Text style={[styles.meta, { color: c.textMuted, fontFamily: c.mono }]} numberOfLines={1} allowFontScaling={false}>84 tracks · 4h 59m</Text>
+          <Text style={[styles.meta, { color: c.textMuted, fontFamily: c.mono }]} numberOfLines={1} allowFontScaling={false}>84 songs · 4h 59m</Text>
         </View>
         <View style={[styles.play, { backgroundColor: c.accent }]}><Icon name="play" size={12} color={c.background} /></View>
       </View>

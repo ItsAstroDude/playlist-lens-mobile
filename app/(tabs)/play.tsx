@@ -51,10 +51,10 @@ export default function PlayTab() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: Spacing.lg, paddingBottom: 130 + gutter, gap: Spacing.md }}
           showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
-          {/* Rewind is still being rebuilt: one quiet row, out of the way during a game. */}
+          {/* Rewind: one quiet row, out of the way during a game. */}
           {!active && (
             <Card>
-              <ListRow icon="time-outline" label="Rewind" hint="Your week in music · being rebuilt"
+              <ListRow icon="time-outline" label="Rewind" hint="Your week, month and year in music"
                 onPress={() => { haptic.light(); router.push('/wrapped') }} last />
             </Card>
           )}
