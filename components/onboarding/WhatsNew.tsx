@@ -8,15 +8,17 @@ import { unseenPatches, CHANGELOG, type ChangeKind } from '@/utils/whatsNew'
 import { useIsCover } from '@/hooks/useScreen'
 import { useBottomGutter } from '@/hooks/useCoverClearance'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 
 const KIND_COLOR: Record<ChangeKind, string> = {
-  New:      Colors.greenPrimary,
+  get New() { return Colors.greenPrimary },
   Improved: Colors.lavender,
   Fixed:    Colors.pink,
 }
 
 export function WhatsNew({ visible, all, onClose }: { visible: boolean; all?: boolean; onClose: () => void }) {
+  useAccent()
   // `all` (opened from Settings) lists the full history; otherwise everything since
   // the last update you saw. Captured on open, before it's marked seen on close.
   const patches  = React.useMemo(() => (all ? CHANGELOG : unseenPatches()), [all, visible])
@@ -92,7 +94,7 @@ export function WhatsNew({ visible, all, onClose }: { visible: boolean; all?: bo
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center', justifyContent: 'center',
@@ -119,4 +121,4 @@ const styles = StyleSheet.create({
   itemText: { flex: 1, fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, lineHeight: FontSize.sm * 1.5 },
   btn: { marginTop: Spacing.md, backgroundColor: Colors.greenPrimary, borderRadius: Radius.full, paddingVertical: Spacing.md, alignItems: 'center' },
   btnText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.md, color: Colors.background },
-})
+}))

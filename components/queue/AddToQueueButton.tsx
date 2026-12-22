@@ -6,6 +6,7 @@ import { SaveBurst } from '@/components/motion/SaveBurst'
 import { inCart, toggleCart, onCart, cartFull, CART_MAX, type QueueItem } from '@/utils/queueCart'
 import { showToast } from '@/utils/dialog'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * The ＋ that lives on every track surface (v1.5 Custom Queues). Toggles the track
@@ -19,6 +20,7 @@ export function AddToQueueButton({ item, size = 28, onFeedback = showToast }: {
    *  inside a native <Modal> (which covers the toast) pass their own. */
   onFeedback?: (msg: string) => void
 }) {
+  useAccent()
   const [added, setAdded] = useState(() => inCart(item.uri))
 
   useEffect(() => {
@@ -51,9 +53,9 @@ export function AddToQueueButton({ item, size = 28, onFeedback = showToast }: {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   btn: { alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   btnOff: { backgroundColor: alpha(Colors.greenPrimary, 0.1), borderColor: alpha(Colors.greenPrimary, 0.35) },
   btnOn:  { backgroundColor: Colors.greenPrimary, borderColor: Colors.greenPrimary },
   glyph:  { fontFamily: FontFamily.syneBold, fontSize: 15, lineHeight: 18, marginTop: -1 },
-})
+}))

@@ -13,6 +13,7 @@ import { CacheKeys, readCache } from '@/utils/cache'
 import { showToast } from '@/utils/dialog'
 import type { SpotifyPlaylist, SpotifyTrack } from '@/types'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const toItem = (t: SpotifyTrack): QueueItem | null =>
   t.uri && t.uri.startsWith('spotify:track:')
@@ -27,6 +28,7 @@ const toItem = (t: SpotifyTrack): QueueItem | null =>
  */
 const QUICK = 10
 export function PlaylistSongPicker({ lead = false }: { lead?: boolean }) {
+  useAccent()
   const { data: playlists, fetch, status } = usePlaylists()
   const { fetch: fetchTracks } = usePlaylistTracks()
   const [chosen, setChosen] = useState<SpotifyPlaylist | null>(null)
@@ -102,6 +104,7 @@ export function PlaylistSongPicker({ lead = false }: { lead?: boolean }) {
 }
 
 function TrackPickerModal({ playlist, onClose }: { playlist: SpotifyPlaylist; onClose: () => void }) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const { data: tracks, fetch, status } = usePlaylistTracks()
   useEffect(() => { fetch(playlist.id) }, [playlist.id])  // eslint-disable-line react-hooks/exhaustive-deps
@@ -160,7 +163,7 @@ function TrackPickerModal({ playlist, onClose }: { playlist: SpotifyPlaylist; on
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   card: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.lg, overflow: 'hidden', padding: Spacing.lg },
   cardSpecular: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: Colors.glassHighlight },
   title: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
@@ -188,4 +191,4 @@ const styles = StyleSheet.create({
   loading: { paddingVertical: Spacing['3xl'], alignItems: 'center' },
   modalList: { paddingBottom: 20, paddingHorizontal: Spacing.lg },
 
-})
+}))

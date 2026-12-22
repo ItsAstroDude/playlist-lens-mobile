@@ -21,6 +21,7 @@ import { songPlays } from '@/utils/playDb'
 import { fmtMinutesShort } from '@/utils/wrapped'
 import { runAsync } from '@/utils/sqlJob'
 import { songDepthJob, type SongDepth } from '@/utils/stats'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 type Model = ReturnType<typeof useNowPlayingModel>
 
@@ -303,6 +304,7 @@ export function SongAbout({ m, again }: { m: Model; again?: () => void }) {
 }
 
 function FactChips({ chips }: { chips: { v: string; l: string }[] }) {
+  useAccent()
   return (
     <View style={styles.aboutChips}>
       {chips.map(c => (
@@ -338,6 +340,7 @@ function NowInfo({ m, open, again, chart = true, onDetailH, onRowH }: {
   /** The song row's own height (the controls' group is measured from sizes only). */
   onRowH?: (h: number) => void
 }) {
+  useAccent()
   const reduced = useMotionReduced()
   const facts = useSongFacts(m)
   const depth = useSongDepth(m, open)
@@ -378,6 +381,7 @@ function NowInfo({ m, open, again, chart = true, onDetailH, onRowH }: {
 
 /** The song's last year as bars, and how its artist ranks for you. */
 function SongYear({ depth, artist, chart }: { depth: SongDepth; artist: string; chart: boolean }) {
+  useAccent()
   const max = Math.max(1, ...depth.months)
   const any = chart && depth.months.some(n => n > 0)
   return (
@@ -408,6 +412,7 @@ function SongYear({ depth, artist, chart }: { depth: SongDepth; artist: string; 
 }
 
 export function Seeker({ m }: { m: Model }) {
+  useAccent()
   const pct = m.dur > 0 ? Math.min(m.liveMs / m.dur, 1) : 0
   return (
     <View style={styles.seeker} accessible accessibilityLabel={`${fmtClock(m.liveMs)} of ${fmtClock(m.dur)}`}>
@@ -422,6 +427,7 @@ export function Seeker({ m }: { m: Model }) {
 export function ControlRow({ m, deck, fly, big = 76 }: {
   m: Model; deck: Deck; fly: (kind: 'drop' | 'keep' | 'play') => void; big?: number
 }) {
+  useAccent()
   const t = deck.card
   return (
     <View style={styles.ctlRow}>
@@ -516,7 +522,7 @@ export function UpNextStrip({ m, state, refresh, W, height, padBottom, roomy = t
 
 const CARD_H = 168
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   cardArea:   { overflow: 'visible' },
   bottomGroup: { gap: Spacing.md },
   topContent: { gap: Spacing.lg },
@@ -589,4 +595,4 @@ const styles = StyleSheet.create({
   off:        { opacity: 0.3 },
   dropBtn:    { borderColor: alpha(Colors.error, 0.45), backgroundColor: alpha(Colors.error, 0.08) },
   keepBtn:    { borderColor: alpha(Colors.greenPrimary, 0.45), backgroundColor: alpha(Colors.greenPrimary, 0.08) },
-})
+}))

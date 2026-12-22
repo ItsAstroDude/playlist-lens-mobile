@@ -16,6 +16,7 @@ import type { PeriodKind } from '@/utils/periods'
 import {
   Screen, ScreenHeader, Card, ListRow, Chip, EmptyState, RankRow, Button, ArtThumb,
 } from '@/components/ui'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const KINDS: { id: PeriodKind; label: string }[] = [
   { id: 'year',   label: 'Year' },
@@ -33,6 +34,7 @@ function listFor(recaps: ReturnType<typeof recapsFromDb>, kind: PeriodKind): Rec
 }
 
 export default function RecapsScreen() {
+  useAccent()
   const t0 = useRenderStart()
   // Built from the play database in SQL, local time (the stats engine), off the UI
   // thread. Opens on the last saved recaps while fresh ones are worked out.
@@ -148,6 +150,7 @@ function RecapDetail({ period, kind, isKept, isHidden, onShare, onToggleKeep, on
   period: RecapPeriod; kind: PeriodKind; isKept: boolean; isHidden: boolean
   onShare: () => void; onToggleKeep: (next: boolean) => void; onDiscard: () => void; onRestore: () => void
 }) {
+  useAccent()
   const maxA = period.topArtists[0]?.ms || 1
   const maxT = period.topTracks[0]?.plays || 1
   const maxL = period.topAlbums[0]?.ms || 1
@@ -211,7 +214,7 @@ function RankCard({ title, children }: { title: string; children: React.ReactNod
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   loading:       { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing['3xl'] },
   chips:         { flexDirection: 'row', gap: Spacing.sm, flexWrap: 'wrap' },
   periodsScroll: { marginTop: -Spacing.sm, marginHorizontal: -Spacing.lg },
@@ -221,4 +224,4 @@ const styles = StyleSheet.create({
   rankTitle:     { marginBottom: Spacing.sm },
   actions:       { flexDirection: 'row', gap: Spacing.sm },
   action:        { flex: 1 },
-})
+}))

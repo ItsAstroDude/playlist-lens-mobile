@@ -13,6 +13,7 @@ import { useNowPlayingModel, fmtClock } from '@/components/nowplaying/useNowPlay
 import { emitOpenNowPlaying } from '@/utils/overlayEvents'
 import { fmtHours } from '@/utils/wrapped'
 import { bentoSizes } from '@/utils/bento'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Lenses on the Flip's cover screen (2.0.26): a bento above the playlist tiles.
@@ -85,6 +86,7 @@ function NowTile({ size }: { size: number }) {
 }
 
 function WeekTiles({ size, gap }: { size: number; gap: number }) {
+  useAccent()
   const { loaded, week, streak, tracking } = useWeekGlance()
 
   const box = { width: size, height: size }
@@ -130,7 +132,7 @@ function WeekTiles({ size, gap }: { size: number; gap: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap:      { flexDirection: 'row', paddingHorizontal: Spacing.lg, marginBottom: Spacing.md },
   now:       { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: Colors.card },
   nowEmpty:  { alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.lg, borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass },
@@ -152,4 +154,4 @@ const styles = StyleSheet.create({
   tileSub:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
   tileName:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text, marginTop: 2 },
   streak:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.warning, marginTop: 4 },
-})
+}))

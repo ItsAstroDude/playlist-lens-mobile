@@ -7,7 +7,7 @@ import { router, useFocusEffect } from 'expo-router'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withDelay, withTiming } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useIsCover } from '@/hooks/useScreen'
-import { AccentOnDark, Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { useWrapped } from '@/hooks/useWrapped'
 import { fmtHours, fmtMinutesShort, type WrappedStats, type StreamRow } from '@/utils/wrapped'
@@ -35,6 +35,7 @@ import { reviewYear } from '@/utils/yearReview'
 import { useLoadTime, useRenderStart } from '@/utils/perf'
 import { RollingNumber, RackFocus, LiquidFill } from '@/components/motion'
 import { Bubble } from '@/components/motion/Bubble'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const PRIVACY_URL = 'https://www.spotify.com/account/privacy/'
 
@@ -73,6 +74,7 @@ const WEEKDAY_NAME = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'S
 
 /** Listening by weekday (Mon..Sun), like the clock. */
 const Weekdays = React.memo(function Weekdays({ days }: { days: number[] }) {
+  useAccent()
   const max = Math.max(...days, 1)
   const peak = days.indexOf(max)
   return (
@@ -95,6 +97,7 @@ const Weekdays = React.memo(function Weekdays({ days }: { days: number[] }) {
 })
 
 const Clock = React.memo(function Clock({ clock }: { clock: number[] }) {
+  useAccent()
   const max = Math.max(...clock, 1)
   const peak = clock.indexOf(max)
   return (
@@ -210,6 +213,7 @@ function buildPeriodBlocks(c: PeriodComparison, tracked: boolean, now: Date, ext
 }
 
 const Bars = React.memo(function Bars({ buckets, labels, current, kind }: { buckets: number[]; labels: string[]; current: number; kind: SummaryKind }) {
+  useAccent()
   const max = Math.max(...buckets, 1)
   return (
     <Card padded style={styles.block}>
@@ -237,6 +241,7 @@ const openStory = (kind: Mode) => { haptic.medium(); router.push(`/story?kind=${
 const TOP_SHOWN = 5
 /** A top list: five rows, the rest behind "Show all". */
 function TopList({ item, onSelect }: { item: Extract<Block, { t: 'list' }>; onSelect: (s: WrappedSelection) => void }) {
+  useAccent()
   const [all, setAll] = useState(false)
   const rows = all ? item.rows : item.rows.slice(0, TOP_SHOWN)
   return (
@@ -261,6 +266,7 @@ function TopList({ item, onSelect }: { item: Extract<Block, { t: 'list' }>; onSe
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function WrappedTab() {
+  const accent = useAccent()
   const t0 = useRenderStart()
   const { stats: storedStats, status, progress, errorMsg, importHistory, clearHistory } = useWrapped()
   const [sel, setSel] = useState<WrappedSelection | null>(null)
@@ -470,7 +476,7 @@ export default function WrappedTab() {
           </View>
         )
     }
-  }, [onImport, onClear, onSelect])
+  }, [onImport, onClear, onSelect, accent])
 
   const parsing = status === 'parsing'
   const blocks = useMemo(
@@ -481,7 +487,7 @@ export default function WrappedTab() {
         ? buildBlocks(stats, !!storedStats, stats.version >= 2 ? stats.byYear.map(y => y.year).reverse() : yearsWithPlays(),
             { streaks: allBundle.value?.streaks, miles: allBundle.value?.miles })
         : []),
-    [comparison, tracked, now, stats, storedStats, fresh.value, otd, allBundle.value],
+    [comparison, tracked, now, stats, storedStats, fresh.value, otd, allBundle.value, accent],
   )
   useEffect(() => {
     if (shownBlocks >= blocks.length) return
@@ -568,6 +574,7 @@ function Pill({ label, value }: { label: string; value: string }) {
 }
 
 function EmptyState({ onImport }: { onImport: () => void }) {
+  useAccent()
   const Step = ({ n, children }: { n: number; children: React.ReactNode }) => (
     <View style={styles.step}>
       <View style={styles.stepNum}><Text style={styles.stepNumText}>{n}</Text></View>
@@ -593,7 +600,7 @@ function EmptyState({ onImport }: { onImport: () => void }) {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   bubbles:     { height: 128, position: 'relative' },
   bubbleNum:   { fontFamily: FontFamily.syneBold, fontSize: 20, color: Colors.text, letterSpacing: -0.8 },
   bubbleLabel: { ...Type.caption, fontSize: FontSize.xs, color: Colors.textSecondary, textAlign: 'center' },
@@ -649,4 +656,4 @@ const styles = StyleSheet.create({
   importBtnText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.md, color: Colors.background },
   errorBanner: { backgroundColor: Colors.errorSubtle, borderWidth: 1, borderColor: `${Colors.error}30`, borderRadius: Radius.md, padding: Spacing.md, marginTop: Spacing.sm },
   errorText: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.error, textAlign: 'center' },
-})
+}))

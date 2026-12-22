@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { finalizeAuthFromParams } from '@/hooks/useAuth'
 import { Colors, FontFamily, FontSize, Spacing } from '@/constants/theme'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * OAuth redirect landing route.
@@ -17,6 +18,7 @@ import { Colors, FontFamily, FontSize, Spacing } from '@/constants/theme'
  * capture the redirect, useAuth handles it directly and this route never mounts.)
  */
 export default function CallbackScreen() {
+  useAccent()
   const params = useLocalSearchParams<{
     access_token?:  string
     refresh_token?: string

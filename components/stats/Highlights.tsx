@@ -12,6 +12,7 @@ import { showToast } from '@/utils/dialog'
 import {
   milestoneTitle, type NewToYou, type OnThisDayYear, type Streaks, type Milestone, type NextMilestone,
 } from '@/utils/highlights'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Phase 3 highlights for Wrapped: new to you (a period), on this day (the week view),
@@ -89,6 +90,7 @@ export function OnThisDayCard({ years }: { years: OnThisDayYear[] }) {
 
 // ─── Streaks ──────────────────────────────────────────────────────────────────
 function StatLine({ icon, big, label, sub }: { icon: IconName; big: string; label: string; sub?: string }) {
+  useAccent()
   return (
     <View style={styles.statLine}>
       <View style={styles.statIcon}><Icon name={icon} size={16} color={Colors.greenPrimary} /></View>
@@ -124,6 +126,7 @@ export function StreaksCard({ s }: { s: Streaks }) {
 const KIND_ICON: Record<Milestone['kind'], IconName> = { plays: 'play-circle', artists: 'people', hours: 'time' }
 
 export function MilestonesCard({ reached, next }: { reached: Milestone[]; next: NextMilestone[] }) {
+  useAccent()
   if (!reached.length && !next.length) return null
   return (
     <Card padded>
@@ -147,7 +150,7 @@ export function MilestonesCard({ reached, next }: { reached: Milestone[]; next: 
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   title:       { marginBottom: Spacing.sm },
   lead:        { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, lineHeight: FontSize.sm * 1.5, marginBottom: Spacing.sm },
   otdYear:     { gap: 4, paddingVertical: Spacing.sm },
@@ -166,4 +169,4 @@ const styles = StyleSheet.create({
   nextLabel:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.text },
   track:       { height: 4, borderRadius: 2, backgroundColor: alpha(Colors.greenPrimary, 0.15), overflow: 'hidden' },
   fill:        { height: 4, borderRadius: 2, backgroundColor: Colors.greenPrimary },
-})
+}))

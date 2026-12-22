@@ -20,7 +20,7 @@ describe('Material You', () => {
     const t = load(phone(), chosen)
     expect(t.Colors.greenPrimary).toBe('#aac7ff')
     expect(t.Colors.background).toBe('#121216')
-    expect(t.AccentOnDark).toBe('#aac7ff')
+    expect(t.OwnAccent.onDark).toBe('#aac7ff')
     expect(t.widget).toBe('#aac7ff')
     expect(t.accentChoices()[0].id).toBe('wallpaper')
   })

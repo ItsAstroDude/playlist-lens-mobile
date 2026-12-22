@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Colors, Spacing, Radius, Type, FontFamily, alpha } from '@/constants/theme'
 import { Spark, SparkLine, type SparkMood } from '@/components/spark'
 import { RollingNumber, RackFocus, SaveBurst, RippleCell, Aperture, LiquidFill, Aurora } from '@/components/motion'
+import { useAccent } from '@/utils/liveAccent'
 
 const PALETTES: [string, string, string, string][] = [
   ['#ff70a5', '#ffb347', '#6a2bd9', '#b39dff'],
@@ -22,6 +23,7 @@ const pad = (n: number) => (n < 10 ? '0' : '') + n
  * before they're woven into the new UI.
  */
 export default function MotionLab() {
+  useAccent()
   const [pal, setPal] = useState(0)
   const [wk, setWk] = useState(0)
   const [saved, setSaved] = useState(false)

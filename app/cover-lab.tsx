@@ -16,6 +16,7 @@ import { useScreen } from '@/hooks/useScreen'
 import { useNowPlaying } from '@/hooks/useNowPlaying'
 import { usePalette } from '@/hooks/usePalette'
 import { getCameraOutline, setCameraOutline } from '@/utils/settings'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const DEMO_MS = 24_000
 
@@ -69,6 +70,7 @@ const Ink = createContext<InkSet>(COVER_INK)
  * buttons for size and spacing). The readout says which screen the app thinks it's on.
  */
 export default function CoverLab() {
+  useAccent()
   const screen = useScreen()
   const onCover = screen.kind === 'cover'
   const reduced = useMotionReduced()
@@ -224,6 +226,7 @@ function RoundBtn({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphM
 }
 
 function Pill({ label, onPress, active = false }: { label: string; onPress: () => void; active?: boolean }) {
+  useAccent()
   const ink = useContext(Ink)
   return (
     <Pressable onPress={onPress} hitSlop={4} accessibilityRole="button" accessibilityLabel={label}
@@ -244,7 +247,7 @@ function Stepper({ label, onMinus, onPlus }: { label: string; onMinus: () => voi
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   cover:     { flex: 1, backgroundColor: '#000' },
   coverTop:  { paddingHorizontal: Spacing.md, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   screen:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs },
@@ -267,4 +270,4 @@ const styles = StyleSheet.create({
   stepLabel: { flex: 1, fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   values:    { fontFamily: FontFamily.mono, fontSize: 10, color: Colors.textMuted },
   hint:      { fontFamily: FontFamily.mono, fontSize: 10, color: Colors.textDim },
-})
+}))

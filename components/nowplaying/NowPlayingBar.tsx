@@ -9,7 +9,7 @@ import Animated, {
   Easing, cancelAnimation, useAnimatedStyle, useSharedValue,
   withRepeat, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated'
-import { AccentOnDark, Colors, FontFamily, Floating, activeThemeMode, alpha, CHROME_FONT_MAX, FontSize } from '@/constants/theme'
+import { Colors, FontFamily, Floating, alpha, CHROME_FONT_MAX, FontSize } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { tabBarHidden } from '@/utils/tabBar'
 import { ProgressFill } from './ProgressFill'
@@ -23,6 +23,7 @@ import { ChromeWash } from '@/components/ui/ChromeWash'
 import { NowPlayingSheet } from './NowPlayingSheet'
 import { forgetDropped, isDropped } from '@/utils/upNext'
 import { skipNext } from '@/utils/playback'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Live now-playing bar (v1.3 "Pulse") ─────────────────────────────────────
 // Slim glass pill docked just above the floating tab bar, on every tab. Shows
@@ -37,10 +38,7 @@ import { skipNext } from '@/utils/playback'
 
 const BAR_H = 48
 
-const IS_LIGHT   = activeThemeMode() === 'light'
-const RAW_ACCENT = AccentOnDark
 // Surface-aware tokens for the pill.
-const ACCENT    = IS_LIGHT ? Colors.greenPrimary : RAW_ACCENT
 const TXT       = Floating.text
 const TXT_MUTED = Floating.textMuted
 const PILL_BG   = Floating.bg
@@ -48,6 +46,7 @@ const TRACK_BG  = Floating.track
 
 // ── Animated 3-bar equalizer — the "this is live" signal ──
 function Equalizer({ playing }: { playing: boolean }) {
+  useAccent()
   const h1 = useSharedValue(5)
   const h2 = useSharedValue(11)
   const h3 = useSharedValue(7)
@@ -86,6 +85,7 @@ function Equalizer({ playing }: { playing: boolean }) {
 }
 
 export function NowPlayingBar({ navStyle }: { navStyle: NavbarStyle }) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const { np, needsReconnect } = useNowPlaying()
   const { login, isLoading } = useAuth()
@@ -181,7 +181,7 @@ export function NowPlayingBar({ navStyle }: { navStyle: NavbarStyle }) {
           {showReconnect ? (
             <Pressable style={styles.inner} onPress={onReconnect} disabled={isLoading}>
               <View style={styles.reconnectIcon}>
-                <Ionicons name="sync" size={15} color={ACCENT} />
+                <Ionicons name="sync" size={15} color={Colors.greenPrimary} />
               </View>
               <View style={styles.textCol}>
                 <Text style={styles.title} numberOfLines={1} maxFontSizeMultiplier={CHROME_FONT_MAX}>
@@ -214,7 +214,7 @@ export function NowPlayingBar({ navStyle }: { navStyle: NavbarStyle }) {
                 <Image source={{ uri: art }} style={styles.art} contentFit="cover" transition={150} />
               ) : (
                 <View style={[styles.art, styles.artFallback]}>
-                  <Ionicons name="musical-note" size={14} color={ACCENT} />
+                  <Ionicons name="musical-note" size={14} color={Colors.greenPrimary} />
                 </View>
               )}
               <View style={styles.textCol}>
@@ -242,7 +242,7 @@ export function NowPlayingBar({ navStyle }: { navStyle: NavbarStyle }) {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap: {
     position: 'absolute', left: 18, right: 18, height: BAR_H, zIndex: 10,
   },
@@ -270,12 +270,12 @@ const styles = StyleSheet.create({
     width: 32, height: 32, borderRadius: 16,
   },
   artFallback: {
-    backgroundColor: alpha(ACCENT, 0.12),
+    backgroundColor: alpha(Colors.greenPrimary, 0.12),
     alignItems: 'center', justifyContent: 'center',
   },
   reconnectIcon: {
     width: 32, height: 32, borderRadius: 16,
-    backgroundColor: alpha(ACCENT, 0.12),
+    backgroundColor: alpha(Colors.greenPrimary, 0.12),
     alignItems: 'center', justifyContent: 'center',
   },
   textCol: { flex: 1, gap: 1 },
@@ -297,14 +297,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   progressFill: {
-    height: 2, borderRadius: 1, backgroundColor: ACCENT,
+    height: 2, borderRadius: 1, backgroundColor: Colors.greenPrimary,
   },
-})
+}))
 
-const eq = StyleSheet.create({
+const eq = liveStyles(() => StyleSheet.create({
   row: {
     flexDirection: 'row', alignItems: 'flex-end', gap: 2.5,
     height: 16, marginRight: 6,
   },
-  bar: { width: 3, borderRadius: 1.5, backgroundColor: ACCENT },
-})
+  bar: { width: 3, borderRadius: 1.5, backgroundColor: Colors.greenPrimary },
+}))

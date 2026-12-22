@@ -13,6 +13,7 @@ import { useNowPlayingModel } from '@/components/nowplaying/useNowPlayingModel'
 import { requestTabletop } from '@/utils/coverMode'
 import { ControlRow, DeckCard, SongAbout, useCardGestures, useDeck, useUpNext } from './UpNext'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Flex panel (2.0.35; F3 "deck remote" in 2.0.38): the flat half while the Flip is folded
@@ -25,6 +26,7 @@ import { useLiveWindow } from '@/utils/liveWindow'
  * Nothing playing: one big button that resumes Spotify where it was.
  */
 export function FlexPanel({ height }: { height: number }) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const reduced = useMotionReduced()
   const { width: W } = useLiveWindow()
@@ -92,7 +94,7 @@ export function FlexPanel({ height }: { height: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap:     { paddingHorizontal: Spacing.lg, paddingTop: Spacing.lg, gap: Spacing.md, backgroundColor: Colors.background },
   hinge:    { position: 'absolute', left: 0, right: 0, top: 0, height: 1, backgroundColor: Colors.glassBorder },
   song:     { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
@@ -111,4 +113,4 @@ const styles = StyleSheet.create({
   wait:     { flex: 1, alignItems: 'center', justifyContent: 'center' },
   idle:     { flex: 1, alignItems: 'center', justifyContent: 'center' },
   play:     { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.greenPrimary },
-})
+}))

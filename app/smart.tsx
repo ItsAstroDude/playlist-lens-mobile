@@ -10,12 +10,14 @@ import { updateSmart, useSmartSaved, type SmartSaved } from '@/utils/smartState'
 import { addAllMessage, addManyToCart, cartFull } from '@/utils/queueCart'
 import { useCachedStat } from '@/utils/sqlJob'
 import { showToast } from '@/utils/dialog'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Smart playlists (2.0.60): your own listening as playlists, on Spotify in one tap.
  * Saving shows as done at once (the outbox sends it).
  */
 export default function SmartScreen() {
+  useAccent()
   const now = useMemo(() => new Date(), [])
   const { value: lists, loading } = useCachedStat('smart', () => smartAsync(now), [now])
   const saved = useSmartSaved()
@@ -42,6 +44,7 @@ export default function SmartScreen() {
 
 const PREVIEW = 8
 function SmartCard({ l, saved }: { l: SmartList; saved?: SmartSaved }) {
+  useAccent()
   const [open, setOpen] = useState(false)
   const same = !!saved?.uris && saved.uris.length === l.songs.length && saved.uris.every((u, i) => u === l.songs[i].uri)
   const waiting = !!saved && !saved.uris     // sent on its way, not on Spotify yet
@@ -102,7 +105,7 @@ function SmartCard({ l, saved }: { l: SmartList; saved?: SmartSaved }) {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wait:    { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing['3xl'] },
   head:    { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
   mosaic:  { width: 80, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
@@ -117,4 +120,4 @@ const styles = StyleSheet.create({
   auto:    { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, marginTop: Spacing.md, paddingTop: Spacing.md, borderTopWidth: 1, borderTopColor: Colors.glassBorder },
   autoLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   foot:    { ...Type.caption, textAlign: 'center', paddingHorizontal: Spacing.lg },
-})
+}))

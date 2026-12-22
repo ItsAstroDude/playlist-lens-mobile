@@ -16,6 +16,7 @@ import Animated, {
 import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Spring, haptic } from '@/constants/animation'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
@@ -50,6 +51,7 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
+  useAccent()
   const scale = useSharedValue(1)
 
   const animStyle = useAnimatedStyle(() => ({
@@ -95,7 +97,7 @@ const LABEL_COLOR = {
   danger: Colors.error, spotify: '#000',
 } as const
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   base: {
     borderRadius:    Radius.full,
     alignItems:      'center',
@@ -129,4 +131,4 @@ const styles = StyleSheet.create({
   smLabel: { fontSize: FontSize.xs },
   mdLabel: { fontSize: FontSize.base },
   lgLabel: { fontSize: FontSize.md },
-})
+}))

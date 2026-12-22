@@ -40,10 +40,12 @@ import type { SpotifyPlaylist } from '@/types'
 import { Icon } from '@/components/ui/Icon'
 import { TabHeader, IconButton } from '@/components/ui'
 import { useLoadTime, useRenderStart } from '@/utils/perf'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const SKELETON_COUNT = 4
 
 export default function PlaylistsTab() {
+  useAccent()
   const t0 = useRenderStart()
   const { status, data, error, fetch, removePlaylist } = usePlaylists()
   useLoadTime('lenses', t0, status === 'success' && !!data, { firstContent: true })
@@ -447,7 +449,7 @@ export default function PlaylistsTab() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   container: {
     flex:            1,
     backgroundColor: 'transparent',
@@ -546,4 +548,4 @@ const styles = StyleSheet.create({
     textAlign:  'center',
     paddingHorizontal: Spacing['2xl'],
   },
-})
+}))

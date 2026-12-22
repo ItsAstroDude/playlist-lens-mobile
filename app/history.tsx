@@ -13,6 +13,7 @@ import {
 } from '@/utils/stats'
 import { Screen, ScreenHeader, Chip, EmptyState, Icon, TrackRow, Sheet, ListRow, Card } from '@/components/ui'
 import { artistHref, songHref } from '@/utils/itemStats'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * History (2.0 Phase 3) — every play we hold, newest first, grouped by day.
@@ -44,6 +45,7 @@ function clockLabel(t: number): string {
 }
 
 export default function HistoryScreen() {
+  useAccent()
   const params = useLocalSearchParams<{ artist?: string; track?: string; album?: string; q?: string; day?: string }>()
   const insets = useSafeAreaInsets()
   const listBottom = useBottomGutter(insets.bottom + Spacing['4xl'])

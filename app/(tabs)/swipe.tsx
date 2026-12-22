@@ -20,6 +20,7 @@ import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { SwipeDeck } from '@/components/swipe/SwipeDeck'
 import type { SpotifyPlaylist, SpotifyTrack } from '@/types'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Swipe-refresh (v1.3 "Lively") ───────────────────────────────────────────
 // Tinder-style playlist cleanup. NON-DESTRUCTIVE by design: the summary offers
@@ -33,6 +34,7 @@ type DoneInfo =
   | { kind: 'trimmed'; backupName: string; removed: number }
 
 export default function SwipeTab() {
+  useAccent()
   const [phase, setPhase]         = useState<Phase>('pick')
   const [playlist, setPlaylist]   = useState<SpotifyPlaylist | null>(null)
   const [decisions, setDecisions] = useState<Decision[]>([])
@@ -341,7 +343,7 @@ export default function SwipeTab() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   summaryCard: { flexDirection: 'row', gap: Spacing.md, alignSelf: 'stretch', marginHorizontal: Spacing.lg },
   wide:        { alignSelf: 'stretch', marginHorizontal: Spacing.lg },
 
@@ -381,4 +383,4 @@ const styles = StyleSheet.create({
   linkBtn: { paddingVertical: Spacing.xs },
   doneGlyph: { fontFamily: FontFamily.syneBold, fontSize: 44, color: Colors.greenPrimary },
   doneText: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, textAlign: 'center', lineHeight: 21 },
-})
+}))

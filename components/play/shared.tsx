@@ -4,6 +4,7 @@ import { router } from 'expo-router'
 import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
 import { Chip } from '@/components/ui'
 import { artistHref, songHref, roundLinkList, type PageRef } from '@/utils/itemStats'
+import { liveStyles } from '@/utils/liveAccent'
 
 /** "ROUND 3 OF 10" on the left, the score on the right. */
 export function ScoreLine({ left, right }: { left: string; right: string }) {
@@ -37,7 +38,7 @@ export function RoundLinks({ items, max = 6 }: { items: PageRef[]; max?: number 
   )
 }
 
-export const g = StyleSheet.create({
+export const g = liveStyles(() => StyleSheet.create({
   links:      { gap: Spacing.sm, marginTop: Spacing.md },
   linkChips:  { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   scoreLine:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 2 },
@@ -56,4 +57,4 @@ export const g = StyleSheet.create({
   optionWrong: { borderColor: alpha(Colors.error, 0.7), backgroundColor: alpha(Colors.error, 0.1) },
   optionName: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   optionSub:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-})
+}))

@@ -11,15 +11,17 @@ describe('the floating bars’ colours', () => {
       const d = chromeTint(t, false), l = chromeTint(t, true)
       for (const c of [d.from, d.to]) expect(luminanceOf(c)).toBeLessThanOrEqual(LIMITS.dark.bar)
       for (const c of [l.from, l.to]) expect(luminanceOf(c)).toBeGreaterThanOrEqual(LIMITS.light.bar)
-      expect(luminanceOf(d.highlight)).toBeGreaterThanOrEqual(LIMITS.dark.highlight)
-      expect(luminanceOf(l.highlight)).toBeLessThanOrEqual(LIMITS.light.highlight)
+      if (d.accent) expect(luminanceOf(d.accent)).toBeGreaterThanOrEqual(LIMITS.dark.accent)
+      if (l.accent) expect(luminanceOf(l.accent)).toBeLessThanOrEqual(LIMITS.light.accent)
     }
   })
   it('carry the cover’s colour, and a grey cover stays grey', () => {
     const d = chromeTint(blue, false)
     expect(parseInt(d.from.slice(5), 16)).toBeGreaterThan(parseInt(d.from.slice(1, 3), 16))
     expect(d.to).not.toBe(d.from)
+    expect(d.accent).not.toBeNull()
     expect(spread(chromeTint(covers[1], false).from)).toBe(0)
+    expect(chromeTint(covers[1], false).accent).toBeNull()   // your own accent applies
     expect(spread(chromeTint(covers[3], false).from)).toBeGreaterThan(20)
   })
 })

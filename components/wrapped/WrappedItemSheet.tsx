@@ -13,6 +13,7 @@ import { ArtworkFixSheet, type ArtworkTarget } from '@/components/wrapped/Artwor
 import { fmtMinutesShort } from '@/utils/wrapped'
 import { memorialFor, MEMORIAL_MARK } from '@/utils/tribute'
 import { hasPlays, artistHref, songHref } from '@/utils/itemStats'
+import { useAccent } from '@/utils/liveAccent'
 
 
 export interface WrappedSelection {
@@ -44,6 +45,7 @@ export function WrappedItemSheet({ selection, onClose }: {
   selection: WrappedSelection | null
   onClose:   () => void
 }) {
+  useAccent()
   const isOpen = selection !== null
   // Keep the last item on screen while the sheet slides closed.
   const lastSel = React.useRef(selection)

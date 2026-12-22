@@ -17,6 +17,7 @@ import {
   type ArtKind, type ArtCandidate,
 } from '@/hooks/useArtwork'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 const GRID_PAD = Spacing.xl
 const COLS = 3
@@ -35,6 +36,7 @@ export function ArtworkFixSheet({ target, onClose, onResolved }: {
   onClose:    () => void
   onResolved: (url: string) => void
 }) {
+  useAccent()
   const isOpen = target !== null
   // Keep the last item's name on screen while the sheet slides closed.
   const lastTarget = React.useRef(target)

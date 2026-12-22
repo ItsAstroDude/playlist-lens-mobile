@@ -10,6 +10,7 @@ import {
   backupStatus, onBackupStatus, backupToFolder, shareBackup, chooseFolder, setWeeklyBackup,
   pickBackup, restoreBackup, backupAgo as ago, type BackupStatus,
 } from '@/utils/backup'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Backup and restore (2.0.47): your history lives only on this phone, so keep a copy
@@ -21,6 +22,7 @@ const dateOf = (t: number) => new Date(t * 1000).toLocaleDateString(undefined, {
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`
 
 export default function BackupScreen() {
+  useAccent()
   const [st, setSt] = useState<BackupStatus>(backupStatus)
   useEffect(() => onBackupStatus(() => setSt(backupStatus())), [])
   const [here, setHere] = useState(() => { try { return playCounts().total } catch { return 0 } })
@@ -153,11 +155,11 @@ export default function BackupScreen() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   big:   { fontFamily: FontFamily.syneBold, fontSize: FontSize['3xl'], color: Colors.greenPrimary, letterSpacing: -1.2, marginVertical: Spacing.xs },
   error: { ...Type.caption, color: Colors.error, marginTop: Spacing.sm },
   progressHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   track: { height: 6, borderRadius: 3, backgroundColor: alpha(Colors.greenPrimary, 0.15), overflow: 'hidden', marginVertical: Spacing.sm },
   fill:  { height: 6, borderRadius: 3, backgroundColor: Colors.greenPrimary },
   foot:  { ...Type.caption, textAlign: 'center', paddingHorizontal: Spacing.md },
-})
+}))

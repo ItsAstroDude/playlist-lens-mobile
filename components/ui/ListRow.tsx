@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native'
 import { Colors, Spacing, Radius, Type, alpha, FontSize } from '@/constants/theme'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Design system — rows (inside a Card / Section).
@@ -12,7 +13,7 @@ import { Icon, type IconName } from '@/components/ui/Icon'
 
 // Tile tints — mid-tones that read on both the dark and the light theme.
 export const TINT = {
-  accent: Colors.greenPrimary,
+  get accent(): string { return Colors.greenPrimary },
   violet: '#8B7CF6',
   pink:   '#F0609E',
   sky:    '#3FA9F5',
@@ -22,6 +23,7 @@ export const TINT = {
 export type Tint = keyof typeof TINT
 
 export function Tile({ icon, tint = 'accent', size = 32 }: { icon: IconName; tint?: Tint; size?: number }) {
+  useAccent()
   const c = TINT[tint]
   return (
     <View style={[styles.tile, { width: size, height: size, backgroundColor: alpha(c, 0.15), borderColor: alpha(c, 0.28) }]}>
@@ -53,6 +55,7 @@ export function ListRow({
   danger?:    boolean
   last?:      boolean
 }) {
+  useAccent()
   return (
     <TouchableOpacity
       style={[styles.row, last && styles.rowLast]}
@@ -87,6 +90,7 @@ export function ToggleRow({
   last?:         boolean
   disabled?:     boolean
 }) {
+  useAccent()
   return (
     <View style={[styles.row, last && styles.rowLast]}>
       <Tile icon={icon} tint={tint} />
@@ -105,7 +109,7 @@ export function ToggleRow({
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   row: {
     flexDirection:     'row',
     alignItems:        'center',
@@ -128,4 +132,4 @@ const styles = StyleSheet.create({
     backgroundColor: alpha(Colors.greenPrimary, 0.12),
   },
   okText: { ...Type.caption, fontFamily: Type.label.fontFamily, color: Colors.greenPrimary },
-})
+}))

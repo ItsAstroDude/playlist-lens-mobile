@@ -5,6 +5,7 @@ import {
   Screen, ScreenHeader, Card, Section, ListRow, ToggleRow, IconButton, Chip, Stat, EmptyState, Icon,
 } from '@/components/ui'
 import { showToast, showDialog } from '@/utils/dialog'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Design system gallery — every token and primitive on one screen, rendered with
@@ -12,6 +13,7 @@ import { showToast, showDialog } from '@/utils/dialog'
  * When a piece looks wrong here, it's wrong everywhere — fix it once.
  */
 export default function DesignGallery() {
+  useAccent()
   const [on, setOn] = useState(true)
   const [chip, setChip] = useState('week')
 
@@ -112,7 +114,7 @@ export default function DesignGallery() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   pad:       { padding: Spacing.lg, gap: Spacing.sm },
   wrap:      { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
   row:       { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
@@ -122,4 +124,4 @@ const styles = StyleSheet.create({
   dot:       { width: 20, height: 20, borderRadius: Radius.full },
   space:     { backgroundColor: Colors.greenPrimary, borderRadius: 2 },
   foot:      { alignItems: 'center', paddingTop: Spacing.md },
-})
+}))

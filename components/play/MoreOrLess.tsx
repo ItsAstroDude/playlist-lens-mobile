@@ -14,6 +14,7 @@ import {
   buildPool, canPlay, firstPair, nextPair, isRight, itemKey, verdict,
   type GameItem, type Guess,
 } from '@/utils/game'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const BEST_KEY = 'game.moreOrLess.best'
 const REVEAL_MS = 1100
@@ -22,6 +23,7 @@ type Phase = 'loading' | 'empty' | 'start' | 'guess' | 'reveal' | 'over'
 
 /** "More or less" (the first Play game): is the second one played more or less? */
 export function MoreOrLess({ onStart }: { onStart?: () => void }) {
+  useAccent()
   const reduced = useMotionReduced()
 
   const [pool, setPool] = useState<GameItem[]>([])
@@ -162,6 +164,7 @@ export function MoreOrLess({ onStart }: { onStart?: () => void }) {
 }
 
 function GameCard({ item, reveal, result = null }: { item: GameItem; reveal: boolean; result?: boolean | null }) {
+  useAccent()
   const tone = result === true ? Colors.greenPrimary : result === false ? Colors.error : null
   return (
     <View style={[styles.card, tone && { borderColor: alpha(tone, 0.8), backgroundColor: alpha(tone, 0.1) }]}>
@@ -192,7 +195,7 @@ function GuessButton({ label, icon, onPress, disabled }: { label: string; icon: 
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   center:    { paddingVertical: Spacing.xl, alignItems: 'center' },
 
 
@@ -222,4 +225,4 @@ const styles = StyleSheet.create({
   overLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted, textTransform: 'uppercase' },
   bigScore:  { fontFamily: FontFamily.syneBold, fontSize: 56, color: Colors.text },
   answer:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginBottom: Spacing.sm },
-})
+}))

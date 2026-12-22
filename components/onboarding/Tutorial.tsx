@@ -10,7 +10,7 @@ import Animated, {
   withRepeat, withTiming, FadeIn, Easing,
 } from 'react-native-reanimated'
 import {
-  AccentOnDark, Colors, FontSize, Spacing, Radius, Type, OnDark,
+  Colors, FontSize, Spacing, Radius, Type, OnDark,
   alpha,
 } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
@@ -22,7 +22,6 @@ import { Button } from '@/components/ui/Button'
 // The tour scrim is always dark (it dims the live app), so — like the now-playing
 // bar on its dark surface — it uses the RAW accent hue + OnDark text rather than
 // the light-mode-darkened Colors.greenPrimary, which would wash out on the dim.
-const RAW_ACCENT  = AccentOnDark
 const SCRIM_RGBA  = 'rgba(7,7,9,0.93)'
 const BODY_TXT    = 'rgba(231,228,236,0.74)'
 const HOLE_RADIUS = 16
@@ -57,12 +56,12 @@ const ROUTE_HREF: Record<TabRoute, string> = {
 function buildSteps(): Step[] {
   return [
     {
-      route: 'index', spotlight: false, glyph: 'sparkles', tint: RAW_ACCENT,
+      route: 'index', spotlight: false, glyph: 'sparkles', tint: Colors.accentOnDark,
       title: 'Welcome to playlist.lens',
       body:  'Your library, seen in a new light. Here’s a quick guided tour — tap anywhere or Next to move along.',
     },
     {
-      route: 'index', spotlight: true, glyph: 'aperture', tint: RAW_ACCENT,
+      route: 'index', spotlight: true, glyph: 'aperture', tint: Colors.accentOnDark,
       title: 'Home',
       body:  'Your week up top, shortcuts to Rewind and more, then your playlists. Tap one to look inside: its artists, genres and decades. Hold one to pin, share or compare it.',
     },
@@ -77,12 +76,12 @@ function buildSteps(): Step[] {
       body:  'More or less: did you play this song more or less than that one? A game on your own listening.',
     },
     {
-      route: 'swipe', spotlight: true, glyph: 'layers', tint: RAW_ACCENT,
+      route: 'swipe', spotlight: true, glyph: 'layers', tint: Colors.accentOnDark,
       title: 'Swipe',
       body:  'Tidy a playlist by swiping: keep or cut, with 30-second previews. Nothing changes until you confirm — save the keepers as a new playlist, or trim the original with a backup.',
     },
     {
-      route: 'index', spotlight: false, glyph: 'refresh-circle', tint: RAW_ACCENT,
+      route: 'index', spotlight: false, glyph: 'refresh-circle', tint: Colors.accentOnDark,
       title: 'You’re all set',
       body:  'When Spotify’s playing, a live bar shows your track — tap it for your stats on it. Updates arrive on their own; grab them anytime from Settings › Check for updates.',
     },

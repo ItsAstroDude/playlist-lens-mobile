@@ -10,6 +10,7 @@
 //  The default green/Syne selection reproduces the original literal values exactly,
 //  so a fresh install looks identical to before.
 // ═══════════════════════════════════════════════════════════════════════════════
+import { liveAccent } from '@/utils/liveAccent'
 import { storage } from '@/utils/cache'
 import { readWallpaper, type WallpaperPalette } from '@/utils/wallpaper'
 
@@ -101,8 +102,9 @@ const _fontOpt  = FONTS.find(f => f.id === _fontId) ?? FONTS[0]
 // hue). On dark it's the accent as-is.
 const _accent = _isLight ? accentPair(_accentId).light : _accentHex
 
-/** The accent for text on always-dark surfaces (photo heroes): never darkened for light mode. */
-export const AccentOnDark: string = _accentHex
+/** The accent you chose, whatever is playing. */
+export const OwnAccent = { ui: _accent, onDark: _accentHex } as const
+const accentNow = () => liveAccent()?.ui ?? _accent
 
 /** The selections actually in effect this launch (for the Settings UI). */
 export function activeAccentId(): string { return _accentId }
@@ -186,21 +188,24 @@ export function previewLook(mode: ThemeMode, accentId: string, fontId: string) {
   return { ...neutralsFor(mode, accentId), accent: mode === 'light' ? pair.light : pair.dark, mono: font.mono, monoMedium: font.monoMedium }
 }
 
-export const Colors = {
-  ...NEUTRALS,
+// Read live: a playing song's colour stands in for the accent (utils/liveAccent).
+// `accentOnDark` is for always-dark surfaces (photo cards): never darkened for light mode.
+const LIVE = {
+  get borderActive(): string { return alpha(accentNow(), 0.4) },
+  get greenPrimary(): string { return accentNow() },    // design primary — the chosen accent (darkened in light)
+  get greenNeon():   string { return accentNow() },
+  get greenGlow():   string { return alpha(accentNow(), 0.15) },
+  get greenSubtle(): string { return alpha(accentNow(), 0.08) },
+  get accentOnDark(): string { return liveAccent()?.onDark ?? _accentHex },
+  get auroraTop(): string { return alpha(accentNow(), 0.06) },
+}
 
-  borderActive: alpha(_accent, 0.4),
+const FIXED = {
+  ...NEUTRALS,
 
   // ── Brand greens ──
   green:        '#1DB954',  // Spotify brand (login button) — NOT themed
-  greenPrimary: _accent,    // design primary — the chosen accent (darkened in light)
   green2:       '#1ed760',  // Spotify brand variant — NOT themed
-  greenNeon:    _accent,
-  greenGlow:    alpha(_accent, 0.15),
-  greenSubtle:  alpha(_accent, 0.08),
-
-  // ── Aurora ──
-  auroraTop:    alpha(_accent, 0.06),
 
   // ── Violet / pink / lavender accents (pink, lavender, warning + glows: per mode, in NEUTRALS) ──
   violet:      '#4E03D0',
@@ -212,6 +217,9 @@ export const Colors = {
   // ── Semantic ──
   errorSubtle: 'rgba(255,80,80,0.08)',
 } as const
+
+// Assigned onto LIVE, not spread together: a spread would read the getters once and freeze them.
+export const Colors: Readonly<typeof LIVE & typeof FIXED> = Object.assign(LIVE, FIXED)
 
 // Text colours for surfaces that are ALWAYS dark regardless of theme mode —
 // playlist-card cover gradients and the detail-sheet hero. Using the themed text
@@ -311,7 +319,7 @@ export const Radius = {
 
 // ─── Glows ────────────────────────────────────────────────────────────────────
 export const GreenGlow = {
-  shadowColor:   _accent,   // tracks the chosen accent
+  get shadowColor(): string { return accentNow() },   // tracks the chosen accent
   shadowOffset:  { width: 0, height: 0 },
   shadowOpacity: 0.55,
   shadowRadius:  24,

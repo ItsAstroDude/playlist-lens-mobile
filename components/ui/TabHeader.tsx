@@ -9,6 +9,7 @@ import { reduceMotionEnabled } from '@/utils/settings'
 import { IconButton } from '@/components/ui/Controls'
 import { haptic } from '@/constants/animation'
 import { SparkTiny, SparkLine, useSparkMode, greetingLine, tapLine, LINE_MS } from '@/components/spark'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Design system — the header every TAB screen shares (Lenses, Queue, Wrapped, Swipe):
@@ -35,6 +36,7 @@ export function TabHeader({ title, subtitle, actions, titleRight, leading, child
   children?:   React.ReactNode
   settings?:   boolean
 }) {
+  useAccent()
   const still = reduceMotionEnabled()
   const cover = useIsCover()
   const y = useSharedValue(still ? 0 : 12)
@@ -136,7 +138,7 @@ function greeting(): string {
   return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap:     { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.lg, gap: 4 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: 36 },
   logo:     { fontFamily: FontFamily.syneBold, fontSize: FontSize.md, color: Colors.textSecondary, letterSpacing: -0.5 },
@@ -155,4 +157,4 @@ const styles = StyleSheet.create({
   sub:      { ...Type.caption, fontSize: FontSize.xs },
   wrapCover:  { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.sm, gap: 6 },
   titleCover: { ...Type.title, fontSize: 24, lineHeight: 30, letterSpacing: -1, flexShrink: 1 },
-})
+}))

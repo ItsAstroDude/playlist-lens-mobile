@@ -11,6 +11,7 @@ import { useCachedStat } from '@/utils/sqlJob'
 import { fmtListen } from '@/utils/story'
 import { ensureReadable } from '@/utils/color'
 import { artistHref } from '@/utils/itemStats'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const KINDS: { id: ThenKind; label: string }[] = [{ id: 'month', label: 'Month' }, { id: 'year', label: 'Year' }]
 // Readable on every theme's background (the light one needs them darker).
@@ -18,6 +19,7 @@ const C_THEN = ensureReadable(Colors.compareA, 4.5), C_NOW = ensureReadable(Colo
 
 /** Then vs now (2.0.60): this month (or year) next to the same one in an earlier year. */
 export default function ThenScreen() {
+  useAccent()
   const now = useMemo(() => new Date(), [])
   const [kind, setKind] = useState<ThenKind>('month')
   const years = useCachedStat(`thenYears.${kind}`, () => thenYearsAsync(kind, now), [kind, now], { peek: false })
@@ -123,6 +125,7 @@ function Row({ label, a, b }: { label: string; a: string; b: string }) {
   )
 }
 function Movers({ title, sub, list, right, up }: { title: string; sub: string; list: Moved[]; right: (m: Moved) => string; up: (m: Moved) => boolean }) {
+  useAccent()
   if (!list.length) return null
   return (
     <Card padded>
@@ -140,7 +143,7 @@ function Movers({ title, sub, list, right, up }: { title: string; sub: string; l
 }
 
 const COVER = 146
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   chips:   { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
   divide:  { width: 1, height: 20, backgroundColor: Colors.glassBorder, marginHorizontal: 2 },
   wait:    { alignItems: 'center', gap: Spacing.sm, paddingVertical: Spacing['3xl'] },
@@ -164,4 +167,4 @@ const styles = StyleSheet.create({
   mover:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 6 },
   moverName: { flex: 1, minWidth: 0, fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   moverRank: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textMuted },
-})
+}))

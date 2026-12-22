@@ -18,6 +18,7 @@ import { backupStatus } from '@/utils/backup'
 import { buildStrip, weekStripLines, lifetimeStripLines, seasonLines, stripHref, type StripLine } from '@/utils/stripLines'
 import { GlyphOrIcon, Icon } from '@/components/ui/Icon'
 import { ArtThumb } from '@/components/ui/ArtThumb'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * The Lenses top strip (2.0.49) — lines about you, each one a way in.
@@ -29,7 +30,7 @@ import { ArtThumb } from '@/components/ui/ArtThumb'
  *  • Honours Reduce motion (no auto-rotate / fades — still tappable).
  */
 
-const ACCENTS = [Colors.greenPrimary, Colors.lavender, Colors.pink]
+const accents = () => [Colors.greenPrimary, Colors.lavender, Colors.pink]
 const ROTATE_MS = 5600
 
 function hasYear(y: number): boolean {
@@ -57,6 +58,7 @@ export function RotatingStrip({ override, hide }: {
   /** Lines something else on the page already says (ids). */
   hide?: string[]
 }) {
+  useAccent()
   const reduce = reduceMotionEnabled()
   const [pool, setPool] = useState(() => readStrip(hide))
   // Your banner or your own numbers lead.
@@ -134,7 +136,7 @@ export function RotatingStrip({ override, hide }: {
 
   const textStyle  = useAnimatedStyle(() => ({ opacity: op.value }))
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }))
-  const accent = override ? Colors.lavender : ACCENTS[i % ACCENTS.length]
+  const accent = override ? Colors.lavender : accents()[i % 3]
   const text = override ?? line?.text ?? ''
   const glyph = override ? '◌' : line?.glyph ?? '✦'
 

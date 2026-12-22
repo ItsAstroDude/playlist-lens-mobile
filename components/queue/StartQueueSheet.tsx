@@ -13,6 +13,7 @@ import {
   isPremium, fetchDevices, pickTarget, startQueue, classifyPlaybackError,
   type DeviceTarget,
 } from '@/utils/playback'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 type Phase =
   | 'checking' | 'ready' | 'premium' | 'scope'
@@ -32,6 +33,7 @@ const msgOf = (e: unknown) => (e instanceof Error ? e.message : 'Something went 
 export function StartQueueSheet({ visible, onClose, tracks }: {
   visible: boolean; onClose: () => void; tracks?: QueueItem[]
 }) {
+  useAccent()
   const [phase, setPhase]   = useState<Phase>('checking')
   const [target, setTarget] = useState<DeviceTarget | null>(null)
   const [errMsg, setErrMsg] = useState<string | null>(null)
@@ -266,6 +268,7 @@ export function StartQueueSheet({ visible, onClose, tracks }: {
 
 // ── Small footer pieces ──
 function Status({ label, spinner, tone, icon }: { label: string; spinner?: boolean; tone?: 'ok' | 'muted'; icon?: IconName }) {
+  useAccent()
   return (
     <View style={styles.statusRow}>
       {spinner && <ActivityIndicator size="small" color={Colors.greenPrimary} />}
@@ -289,7 +292,7 @@ function Notice({ title, body, actionLabel, onAction, tone }: {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   count: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted },
   reorderHint: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textDim, marginBottom: Spacing.xs },
@@ -315,4 +318,4 @@ const styles = StyleSheet.create({
 
   noticeTitle: { fontFamily: FontFamily.syneBold, fontSize: FontSize.md, color: Colors.text },
   noticeBody: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted, lineHeight: FontSize.sm * 1.5 },
-})
+}))

@@ -7,6 +7,7 @@ import { Card, Chip } from '@/components/ui'
 import { RippleCell } from '@/components/motion'
 import { fmtMinutesShort } from '@/utils/wrapped'
 import { yearCalendar, heatLevel, localDay, localOffsetSec, type YearCalendar } from '@/utils/stats'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Calendar heatmap (2.0 Phase 3, motion #9): a year of listening, one cell per day,
@@ -21,7 +22,7 @@ const STEP = CELL + GAP
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DAY_MS = 86_400_000
 
-const LEVELS = [
+const levels = () => [
   alpha(Colors.text, 0.06),
   alpha(Colors.greenPrimary, 0.25),
   alpha(Colors.greenPrimary, 0.5),
@@ -37,6 +38,7 @@ export function CalendarHeatmap({ years }: {
   /** Years to choose from, newest first. The first one opens. */
   years: number[]
 }) {
+  useAccent()
   const off = useMemo(() => localOffsetSec(), [])
   const [year, setYear] = useState(years[0] ?? new Date().getFullYear())
   const cal = useMemo(() => yearCalendar(year, off), [year, off])
@@ -182,7 +184,7 @@ export function CalendarHeatmap({ years }: {
           <Text style={Type.caption}>Longest streak: {cal.longestStreak} {cal.longestStreak === 1 ? 'day' : 'days'}</Text>
           <View style={styles.legend}>
             <Text style={styles.legendText}>less</Text>
-            {LEVELS.map((c, i) => <View key={i} style={[styles.legendCell, { backgroundColor: c }]} />)}
+            {levels().map((c, i) => <View key={i} style={[styles.legendCell, { backgroundColor: c }]} />)}
             <Text style={styles.legendText}>more</Text>
           </View>
         </View>
@@ -198,13 +200,15 @@ const HeatColumn = React.memo(function HeatColumn({ col, cal, lead, year, limit,
   limit: number
   mounted: boolean; animated: boolean; waveCol: number; startedAt: number
 }) {
+  useAccent()
   if (!mounted) return <View style={styles.colSpacer} />
+  const shades = levels()
   return (
     <View style={styles.col}>
       {Array.from({ length: 7 }, (_, row) => {
         const i = col * 7 + row - lead
         if (i < 0 || i >= cal.days) return <View key={row} style={styles.cell} />
-        const color = i > limit ? 'transparent' : LEVELS[heatLevel(cal.ms[i], cal.levels)]
+        const color = i > limit ? 'transparent' : shades[heatLevel(cal.ms[i], cal.levels)]
         return animated
           ? <RippleCell key={row} col={waveCol} row={row} trigger={year} startedAt={startedAt} style={[styles.cell, { backgroundColor: color }]} />
           : <View key={row} style={[styles.cell, { backgroundColor: color }]} />

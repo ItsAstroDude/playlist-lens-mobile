@@ -5,6 +5,7 @@ import { haptic } from '@/constants/animation'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { Spark } from '@/components/spark/Spark'
 import { useSparkMode } from '@/components/spark/director'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Design system — small controls and display pieces.
@@ -22,6 +23,7 @@ export function IconButton({ icon, onPress, label, active, style }: {
   active?: boolean
   style?:  StyleProp<ViewStyle>
 }) {
+  useAccent()
   return (
     <TouchableOpacity
       onPress={() => { haptic.light(); onPress() }}
@@ -43,6 +45,7 @@ export function Chip({ label, icon, selected, onPress }: {
   selected?: boolean
   onPress?:  () => void
 }) {
+  useAccent()
   const color = selected ? Colors.background : Colors.textSecondary
   return (
     <TouchableOpacity
@@ -66,6 +69,7 @@ export function Stat({ value, label, delta, style }: {
   delta?: number | null
   style?: StyleProp<ViewStyle>
 }) {
+  useAccent()
   const showDelta = typeof delta === 'number' && Number.isFinite(delta) && delta !== 0
   return (
     <View style={[styles.stat, style]} accessible accessibilityLabel={`${label}: ${value}`}>
@@ -90,6 +94,7 @@ export function EmptyState({ icon, title, body, actionLabel, onAction }: {
   actionLabel?: string
   onAction?:    () => void
 }) {
+  useAccent()
   // Spark naps on every empty screen (unless he's switched off).
   const spark = useSparkMode() !== 'off'
   return (
@@ -111,7 +116,7 @@ export function EmptyState({ icon, title, body, actionLabel, onAction }: {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   iconBtn: {
     width: 36, height: 36, borderRadius: 18,
     backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder,
@@ -142,4 +147,4 @@ const styles = StyleSheet.create({
     borderColor: alpha(Colors.greenPrimary, 0.4), backgroundColor: alpha(Colors.greenPrimary, 0.1),
   },
   emptyBtnText: { ...Type.label, fontSize: FontSize.xs, color: Colors.greenPrimary },
-})
+}))

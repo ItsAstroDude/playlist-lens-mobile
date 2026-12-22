@@ -13,6 +13,7 @@ import type { NowPlaying } from '@/hooks/useNowPlaying'
 import { useIsCover } from '@/hooks/useScreen'
 import { fmtClock, useNowPlayingModel } from './useNowPlayingModel'
 import { CoverPlayer } from '@/components/cover/CoverPlayer'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Now-playing stats sheet (v1.3 "Pulse") ──────────────────────────────────
 // Tap the live bar → this. The song playing right now + YOUR lifetime numbers
@@ -26,6 +27,7 @@ export function NowPlayingSheet({ np, onClose }: {
   np:      NowPlaying | null
   onClose: () => void
 }) {
+  useAccent()
   const isOpen = np !== null && np.item !== null
   // Keep the last track on screen while the sheet slides closed.
   const lastNp = React.useRef(np)
@@ -137,7 +139,7 @@ export function NowPlayingSheet({ np, onClose }: {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   aurora: { ...StyleSheet.absoluteFillObject, zIndex: -1, borderTopLeftRadius: Radius['2xl'], borderTopRightRadius: Radius['2xl'], overflow: 'hidden' },
   body: { alignItems: 'center', paddingHorizontal: Spacing.xs, paddingTop: Spacing.xs },
   artWrap: {
@@ -173,4 +175,4 @@ const styles = StyleSheet.create({
   spotifyBtn: { marginTop: Spacing.xl, minWidth: 200 },
   pageLinks: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: Spacing.sm, marginTop: Spacing.lg, maxWidth: '100%' },
 
-})
+}))

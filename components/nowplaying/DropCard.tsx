@@ -24,6 +24,7 @@ import {
   clearNews, currentNews, onDropNews, pushNews, type DropNews,
 } from '@/utils/dropCard'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * The drop card (2.0.26) — Settings › Now playing › "Header button".
@@ -70,6 +71,7 @@ export function useHeaderPlacement(): boolean {
 // The button
 
 export function NowPlayingButton() {
+  useAccent()
   const { np, needsReconnect } = useNowPlaying()
   const { login, isLoading } = useAuth()
   const cover = useIsCover()
@@ -185,6 +187,7 @@ export function DropCardHost() {
 
 // ── the small card that drops out of the button ──
 function NewsCard({ news, a, W, reduced }: { news: DropNews | null; a: Anchor; W: number; reduced: boolean }) {
+  useAccent()
   const [shown, setShown] = useState<DropNews | null>(news)
   const k = useSharedValue(0)
   useEffect(() => {
@@ -219,7 +222,7 @@ function NewsCard({ news, a, W, reduced }: { news: DropNews | null; a: Anchor; W
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   btn:          { width: BTN, height: BTN, borderRadius: BTN / 2, alignItems: 'center', justifyContent: 'center' },
   btnReconnect: { borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.4), backgroundColor: alpha(Colors.greenPrimary, 0.08) },
   btnArt:       { width: BTN - RING * 2 - 4, height: BTN - RING * 2 - 4, borderRadius: BTN },
@@ -239,4 +242,4 @@ const styles = StyleSheet.create({
   newsTitle: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   newsSub:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
   overline:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
-})
+}))

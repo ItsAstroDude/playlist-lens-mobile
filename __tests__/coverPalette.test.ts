@@ -8,7 +8,7 @@ describe('cover colours', () => {
     const p = fillGaps({ primary: '#181818', secondary: '#3A3A3A', detail: NO_SWATCH, background: '#1db954' }, '#7fb8fc')
     expect(p).toEqual({ primary: '#181818', secondary: '#3A3A3A', detail: '#939393', background: '#141414' })
     const bar = chromeTint([p.primary, p.detail, p.secondary, p.background], false)
-    for (const c of [bar.from, bar.to, bar.highlight]) expect(spread(c)).toBe(0)
+    for (const c of [bar.from, bar.to]) expect(spread(c)).toBe(0)
   })
   it('real swatches are left alone', () => {
     const p = { primary: '#3a7bd5', secondary: '#556677', detail: '#aaccff', background: '#102040' }

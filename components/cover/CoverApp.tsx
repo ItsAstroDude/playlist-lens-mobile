@@ -29,6 +29,7 @@ import { cachedAsync } from '@/utils/sqlJob'
 import { periodStatsJob, type PeriodStats } from '@/utils/stats'
 import { fmtHours } from '@/utils/wrapped'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 const SECTIONS = ['now playing', 'this week', 'more'] as const
 const HINT_KEY = 'cover.hintSeen.v2'
@@ -44,6 +45,7 @@ const EDGE = 28
  * bottom-centre, so content lives in the upper area and the left column.
  */
 export function CoverApp() {
+  useAccent()
   const insets = useSafeAreaInsets()
   const { width: W, height: H } = useLiveWindow()
   const reduced = useMotionReduced()

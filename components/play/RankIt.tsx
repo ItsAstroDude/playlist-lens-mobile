@@ -11,6 +11,7 @@ import { periodStatsJob, type Ranked } from '@/utils/stats'
 import { storage } from '@/utils/cache'
 import { dayKey, dragSlot, moveItem, rankAnswer, rankFive, rankScore, seeded, type RankItem } from '@/utils/games'
 import { ScoreLine, RoundLinks, g } from './shared'
+import { useAccent } from '@/utils/liveAccent'
 
 const ROW = 72          // row height + gap
 const DAY_KEY = 'game.rank.day'
@@ -23,6 +24,7 @@ type Phase = 'loading' | 'empty' | 'start' | 'rank' | 'done'
  * and see the real counts. After today's, "another five" is just for practice.
  */
 export function RankIt({ onStart }: { onStart?: () => void }) {
+  useAccent()
   const [phase, setPhase] = useState<Phase>('loading')
   const [order, setOrder] = useState<RankItem[]>([])
   const [scope, setScope] = useState<'this year' | 'all time'>('this year')
@@ -137,6 +139,7 @@ function RankRow({ item, index, count, slot, locked, rightIndex, onHover, onDrop
   item: RankItem; index: number; count: number; slot: number; locked: boolean; rightIndex: number
   onHover: (from: number, to: number) => void; onDrop: (from: number, to: number) => void; onNudge: (i: number, by: number) => void
 }) {
+  useAccent()
   const top = useSharedValue(index * ROW)
   const dy = useSharedValue(0)
   const lifted = useSharedValue(0)

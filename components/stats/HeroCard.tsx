@@ -3,13 +3,14 @@ import { View, Text, StyleSheet, Pressable, type StyleProp, type ViewStyle } fro
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
 import { useIsCover } from '@/hooks/useScreen'
-import { AccentOnDark, Colors, FontFamily, FontSize, Radius, Spacing, Type } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { ArtTile } from '@/components/ui/ArtTile'
 import { Icon, type IconName } from '@/components/ui/Icon'
 import { RollingNumber } from '@/components/motion'
 import { useLiveWindow } from '@/utils/liveWindow'
 import { artistHref } from '@/utils/itemStats'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * The one big card (Rewind 2.0.58, Home 2.0.61): a number (or a name) over an artist's
@@ -26,6 +27,7 @@ export function HeroCard({ kicker, value, words, line, artist, top = true, butto
   button?: string; icon?: IconName; onPress?: () => void
   height?: number; style?: StyleProp<ViewStyle>
 }) {
+  useAccent()
   const cover = useIsCover()
   const h = height ?? 280
   // "12h 42m" is twice as long as "207h": size it to the card (the font runs ~1 em a character).
@@ -63,7 +65,7 @@ export function HeroCard({ kicker, value, words, line, artist, top = true, butto
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   hero: {
     borderRadius: Radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: '#131315',
     padding: Spacing.lg, justifyContent: 'space-between', marginBottom: Spacing.lg,
@@ -72,12 +74,12 @@ const styles = StyleSheet.create({
   heroTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
   heroKicker: { ...Type.overline, color: '#fff' },
   heroArtist: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#fff', maxWidth: 170, textAlign: 'right' },
-  heroValue:  { fontFamily: FontFamily.syneBold, fontSize: 60, lineHeight: 66, color: AccentOnDark, letterSpacing: -2.5 },
-  heroWords:  { fontFamily: FontFamily.syneBold, fontSize: 34, lineHeight: 40, color: AccentOnDark, letterSpacing: -1.4 },
+  heroValue:  { fontFamily: FontFamily.syneBold, fontSize: 60, lineHeight: 66, color: Colors.accentOnDark, letterSpacing: -2.5 },
+  heroWords:  { fontFamily: FontFamily.syneBold, fontSize: 34, lineHeight: 40, color: Colors.accentOnDark, letterSpacing: -1.4 },
   heroLine:   { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: 'rgba(255,255,255,0.85)' },
   storyBtn: {
     flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, marginTop: Spacing.md,
     backgroundColor: '#fff', borderRadius: Radius.full, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm + 2,
   },
   storyText:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#0d0b14' },
-})
+}))

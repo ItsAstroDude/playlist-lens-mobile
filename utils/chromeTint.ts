@@ -11,12 +11,12 @@ export interface ChromeTint {
   /** The bar, left to right. */
   from: string
   to: string
-  /** The tab bar's highlight: the same colour, bright on dark and deep on light. */
-  highlight: string
+  /** The song's colour as an accent: bright on dark, deep on light. Null for a grey cover. */
+  accent: string | null
 }
 
-/** Luminance limits. Bars: at most / at least this. Highlight: the other way round. */
-export const LIMITS = { dark: { bar: 0.05, highlight: 0.5 }, light: { bar: 0.74, highlight: 0.1 } }
+/** Luminance limits. Bars: at most / at least this. Accent: the other way round. */
+export const LIMITS = { dark: { bar: 0.05, accent: 0.5 }, light: { bar: 0.74, accent: 0.1 } }
 
 const GREY = 24
 const angle = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
@@ -34,6 +34,6 @@ export function chromeTint(tint: Tint, light: boolean): ChromeTint {
   return {
     from: atLuminance(h1, s, lim.bar, light),
     to:   atLuminance(h2, s, lim.bar, light),
-    highlight: atLuminance(h1, main ? (light ? 0.6 : 0.8) : 0, lim.highlight, !light),
+    accent: main ? atLuminance(h1, light ? 0.6 : 0.8, lim.accent, !light) : null,
   }
 }

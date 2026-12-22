@@ -17,6 +17,7 @@ import {
   type BlindRound, type BlindSong,
 } from '@/utils/games'
 import { ScoreLine, RoundLinks, g } from './shared'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const BEST_KEY = 'game.blind.best'
 type Phase = 'loading' | 'empty' | 'start' | 'round' | 'over' | 'error'
@@ -29,6 +30,7 @@ type Clip = 'starting' | 'playing' | 'done'
  * the song you were playing before, where you left it.
  */
 export function BlindFive({ onStart }: { onStart?: () => void }) {
+  useAccent()
   const { np } = useNowPlaying()
   const [pool, setPool] = useState<BlindSong[]>([])
   const [phase, setPhase] = useState<Phase>('loading')
@@ -211,6 +213,7 @@ function Wave({ on }: { on: boolean }) {
 }
 
 function Bar({ k, t, on }: { k: number; t: SharedValue<number>; on: boolean }) {
+  useAccent()
   const base = [14, 30, 46, 22, 58, 36, 18, 44, 28, 52, 20, 38, 12, 34, 48, 24][k]
   const style = useAnimatedStyle(() => ({
     height: on ? base * (0.35 + 0.65 * Math.abs(Math.sin(t.value * Math.PI * 2 + k * 0.7))) : Math.max(6, base * 0.3),
@@ -218,11 +221,11 @@ function Bar({ k, t, on }: { k: number; t: SharedValue<number>; on: boolean }) {
   return <Animated.View style={[styles.bar, { opacity: on ? 1 : 0.35 }, style]} />
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   stage:  { alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.xl },
   hidden: { width: 140, height: 140, borderRadius: Radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' },
   q:      { fontFamily: FontFamily.syneBold, fontSize: 64, color: 'rgba(255,255,255,0.2)' },
   wave:   { height: 60, flexDirection: 'row', alignItems: 'center', gap: 4 },
   bar:    { width: 6, borderRadius: 3, backgroundColor: Colors.greenPrimary },
   again:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary },
-})
+}))

@@ -19,6 +19,19 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.66',
+    name:    'In the song’s colours',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'While a song plays, its cover’s colour becomes the app’s accent: buttons, numbers, charts, switches and the open tab. Your own accent comes back when it stops, and stays for black-and-white covers.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.65',
     name:    'No stray green',
     date:    '2026-12-22',

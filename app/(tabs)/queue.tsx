@@ -16,12 +16,14 @@ import { emitOpenStartQueue } from '@/utils/overlayEvents'
 import { loadRediscovery, type Shelf, type Suggestion } from '@/utils/rediscovery'
 import type { QueueItem } from '@/utils/queueCart'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent } from '@/utils/liveAccent'
 
 const asItem = (s: Suggestion): QueueItem => ({ uri: s.uri, name: s.name, artist: s.artist, image: s.image })
 
 const SHELF_PREVIEW = 6   // rows shown per shelf; "Queue all" grabs the rest
 
 export default function QueueTab() {
+  useAccent()
   const { items, count, remove, clear, addMany } = useQueueCart()
   const [shelves, setShelves] = useState<Shelf[]>([])
   const gutter = useNowPlayingGutter()

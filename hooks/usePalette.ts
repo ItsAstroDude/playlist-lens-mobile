@@ -1,12 +1,12 @@
 import { useState, useCallback, useRef } from 'react'
 import { getColors } from 'react-native-image-colors'
 import { getCache, setCache, CacheKeys } from '@/utils/cache'
-import { Colors } from '@/constants/theme'
+import { Colors, OwnAccent } from '@/constants/theme'
 import { NO_SWATCH, fillGaps } from '@/utils/coverPalette'
 import type { PlaylistPalette } from '@/types'
 
 // ─── Fallback palette when extraction fails ───────────────────────────────────
-const tidy = (p: PlaylistPalette) => fillGaps(p, Colors.greenPrimary)
+const tidy = (p: PlaylistPalette) => fillGaps(p, OwnAccent.ui)
 const FALLBACK = tidy({ primary: NO_SWATCH, secondary: NO_SWATCH, background: Colors.background, detail: NO_SWATCH })
 
 export function usePalette() {

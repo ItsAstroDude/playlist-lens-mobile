@@ -14,6 +14,7 @@ import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constant
 import { Spring, haptic } from '@/constants/animation'
 import type { SpotifyTrack } from '@/types'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 // ─── Swipe deck (v1.3 "Lively") ──────────────────────────────────────────────
 // The card stack for swipe-refresh: drag right = keep, left = cut, with a 30s
@@ -72,6 +73,7 @@ function Card({ track, onDecide, onUndo, canUndo, drag }: {
   /** 0 → 1 as this card is dragged toward a decision; lifts the card underneath. */
   drag:     SharedValue<number>
 }) {
+  useAccent()
   const { CARD_W, CARD_H, FLY_X, THRESH } = useDeckSize()
   const tx = useSharedValue(0)
   const ty = useSharedValue(0)

@@ -11,6 +11,7 @@ import { usePalette } from '@/hooks/usePalette'
 import { getCameraOutline } from '@/utils/settings'
 import { emitOpenNowPlaying } from '@/utils/overlayEvents'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Flip cover screen, over the whole app: the ring round the cameras shows the song's
@@ -18,6 +19,7 @@ import { useLiveWindow } from '@/utils/liveWindow'
  * a tap round the cameras opens Now Playing. Nothing is drawn when nothing plays.
  */
 export function CoverRing() {
+  useAccent()
   const { width: W } = useLiveWindow()
   const reduced = useMotionReduced()
   const outline = useMemo(() => toDp(getCameraOutline(), panelScale(W)), [W])

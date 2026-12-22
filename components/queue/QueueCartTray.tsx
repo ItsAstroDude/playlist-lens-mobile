@@ -11,6 +11,7 @@ import { tabBarHidden } from '@/utils/tabBar'
 import { confirmDialog } from '@/utils/dialog'
 import { useNowPlayingGutter } from '@/hooks/useNowPlayingGutter'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // Sits just above the floating tab bar (BAR_H 60 at bottom+10). Tweakable from a
 // device screenshot if it crowds the now-playing bar in some now-playing placements.
@@ -24,6 +25,7 @@ const BAR_OFFSET = 78
  * tucks both away together.
  */
 export function QueueCartTray() {
+  useAccent()
   const insets = useSafeAreaInsets()
   const pathname = usePathname()
   const gutter = useNowPlayingGutter()   // lift above the now-playing pill when it's docked
@@ -86,7 +88,7 @@ export function QueueCartTray() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 40 },
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: Spacing.sm,
@@ -106,4 +108,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.greenPrimary, overflow: 'hidden',
     borderRadius: Radius.full, paddingVertical: 8, paddingHorizontal: Spacing.md,
   },
-})
+}))

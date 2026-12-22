@@ -1,6 +1,7 @@
 import React from 'react'
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
 import { Colors, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Design system — surfaces.
@@ -17,6 +18,7 @@ export function Card({ children, tone = 'glass', padded, style }: {
   padded?:  boolean
   style?:   StyleProp<ViewStyle>
 }) {
+  useAccent()
   return (
     <View style={[styles.card, tone === 'accent' && styles.accent, padded && styles.padded, style]}>
       <View style={styles.specular} pointerEvents="none" />
@@ -40,7 +42,7 @@ export function Section({ label, footer, children, style }: {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   card: {
     backgroundColor: Colors.glass,
     borderWidth:     1,
@@ -57,4 +59,4 @@ const styles = StyleSheet.create({
   section:  { gap: Spacing.sm },
   label:    { ...Type.overline, paddingLeft: Spacing.xs },
   footer:   { ...Type.caption, paddingHorizontal: Spacing.xs },
-})
+}))

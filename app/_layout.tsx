@@ -31,7 +31,9 @@ import { Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-
 import { Outfit_500Medium, Outfit_700Bold } from '@expo-google-fonts/outfit'
 import { useNowPlayingSelect } from '@/hooks/useNowPlaying'
 import { usePalette } from '@/hooks/usePalette'
-import { setTint, toHex, fallbackTint, type Tint } from '@/utils/liquidTint'
+import { setTint, toHex, fallbackTint, useTint, type Tint } from '@/utils/liquidTint'
+import { chromeTint } from '@/utils/chromeTint'
+import { setLiveAccent } from '@/utils/liveAccent'
 import { ensureReadable } from '@/utils/color'
 import { IBMPlexMono_400Regular, IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono'
 import * as SecureStore from 'expo-secure-store'
@@ -57,6 +59,7 @@ import { useAutoWrapped } from '@/hooks/useAutoWrapped'
 import { syncNotificationsOnLaunch } from '@/utils/notifications'
 import { View, StyleSheet, AppState, Text, Pressable } from 'react-native'
 import { Colors, Spacing, Radius, Type, activeThemeMode } from '@/constants/theme'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // Hook the global error handlers before anything renders (crash-safe MMKV queue).
 installErrorReporting()
@@ -66,6 +69,7 @@ installErrorReporting()
  * blank app. Reported once, with a way back in.
  */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useAccent()
   const reported = useRef(false)
   if (!reported.current) { reported.current = true; reportError(error, { fatal: true, screen: 'error-boundary' }) }
   return (
@@ -100,6 +104,14 @@ function LiquidTintFeeder() {
     }).catch(() => {})
     return () => { alive = false }
   }, [id, art])
+  // While it plays, the song's colour is the accent too; a grey cover leaves you yours.
+  const tint = useTint()
+  const playing = useNowPlayingSelect(np => !!(np?.is_playing && np.item))
+  useEffect(() => {
+    const onDark = playing ? chromeTint(tint, false).accent : null
+    const ui = activeThemeMode() === 'light' ? chromeTint(tint, true).accent : onDark
+    setLiveAccent(onDark && ui ? { ui, onDark } : null)
+  }, [tint, playing])
   return null
 }
 
@@ -325,7 +337,7 @@ export default function RootLayout() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   fill: { flex: 1 },
   splash: { flex: 1, backgroundColor: Colors.background },
@@ -334,4 +346,4 @@ const styles = StyleSheet.create({
   crashBody:    { ...Type.body, color: Colors.textMuted, textAlign: 'center' },
   crashBtn:     { marginTop: Spacing.md, backgroundColor: Colors.greenPrimary, borderRadius: Radius.full, paddingVertical: Spacing.md, paddingHorizontal: Spacing['2xl'] },
   crashBtnText: { ...Type.label, color: Colors.background },
-})
+}))

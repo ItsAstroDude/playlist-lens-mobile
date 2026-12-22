@@ -5,6 +5,7 @@ import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, Eas
 import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { Icon, type IconName } from '@/components/ui/Icon'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * On-brand confirm dialog — replaces the stock OS Alert for moments that deserve
@@ -29,6 +30,7 @@ export function ConfirmModal({
   altLabel?:    string
   onAlt?:       () => void
 }) {
+  useAccent()
   const scale    = useSharedValue(0.9)
   const opacity  = useSharedValue(0)
   const backdrop = useSharedValue(0)

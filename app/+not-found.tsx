@@ -6,12 +6,14 @@ import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constant
 import { haptic } from '@/constants/animation'
 import { LiquidBackground } from '@/components/motion/LiquidBackground'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Shown for any route that doesn't exist (a stale deep link, a notification for
  * a screen that moved) — on-brand instead of Expo Router's default page.
  */
 export default function NotFound() {
+  useAccent()
   const goHome = () => { haptic.light(); router.replace('/') }
   return (
     <View style={styles.container}>
@@ -29,7 +31,7 @@ export default function NotFound() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   safe: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing['3xl'], gap: Spacing.md },
   title: { fontFamily: FontFamily.syneBold, fontSize: FontSize['2xl'], color: Colors.text, letterSpacing: -1, marginTop: Spacing.sm },
@@ -40,4 +42,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.greenPrimary,
   },
   btnText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.background },
-})
+}))

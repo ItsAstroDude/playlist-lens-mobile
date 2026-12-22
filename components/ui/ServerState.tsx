@@ -14,6 +14,7 @@ import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constant
 import { Spring } from '@/constants/animation'
 import { Button } from './Button'
 import { wakeCopy } from '@/utils/serverStatus'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Cold Start Overlay ───────────────────────────────────────────────────────
 // In-list version of the wake-up indicator (Lenses header). Every other screen
@@ -25,6 +26,7 @@ interface ColdStartOverlayProps {
 }
 
 export function ColdStartOverlay({ elapsed }: ColdStartOverlayProps) {
+  useAccent()
   const opacity    = useSharedValue(0)
   const translateY = useSharedValue(8)
 
@@ -60,6 +62,7 @@ export function ColdStartOverlay({ elapsed }: ColdStartOverlayProps) {
 
 /** The pulsing green dot shared by the overlay and the banner. */
 export function WakeDot() {
+  useAccent()
   return (
     <View style={styles.dotWrap}>
       <PulseRings />
@@ -80,6 +83,7 @@ function PulseRings() {
 }
 
 function PulseRing({ delay }: { delay: number }) {
+  useAccent()
   const progress = useSharedValue(0)
 
   useEffect(() => {
@@ -93,12 +97,13 @@ function PulseRing({ delay }: { delay: number }) {
     )
   }, [])
 
+  const ring = Colors.greenPrimary
   const style = useAnimatedStyle(() => ({
     position:     'absolute',
     inset:        0,
     borderRadius: 99,
     borderWidth:  1,
-    borderColor:  Colors.greenPrimary,
+    borderColor:  ring,
     opacity:      interpolate(progress.value, [0, 0.4, 1], [0.45, 0.15, 0]),
     transform:    [{ scale: interpolate(progress.value, [0, 1], [1, 3.4]) }],
   }))
@@ -147,7 +152,7 @@ export function RetryBanner({ message, onRetry, loading }: RetryBannerProps) {
 
 const DOT = 8
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   container: {
     alignItems:      'center',
     gap:             Spacing.xs,
@@ -227,4 +232,4 @@ const styles = StyleSheet.create({
   retryButton: {
     borderColor: Colors.error,
   },
-})
+}))

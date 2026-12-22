@@ -21,6 +21,7 @@ import { usePlaylists } from '@/hooks/useSpotify'
 import { usePalette } from '@/hooks/usePalette'
 import { ensureReadable, vibeColor } from '@/utils/color'
 import type { SpotifyPlaylist, PlaylistAnalysis } from '@/types'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function fmtMs(ms: number) {
@@ -168,6 +169,7 @@ function AudioBar({ label, valA, valB, colorA, colorB }: {
 
 // ─── Main screen (pushed route — opened from a playlist's "Compare with…") ──────
 export default function CompareScreen() {
+  useAccent()
   const { from } = useLocalSearchParams<{ from?: string }>()
   const { fetch: fetchPlaylists, ...plState } = usePlaylists()
   const { analyze }                           = useAnalysis()
@@ -430,7 +432,7 @@ export default function CompareScreen() {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
 
   // Ambient glows (match taste / share)
 
@@ -522,4 +524,4 @@ const styles = StyleSheet.create({
   pickerCount:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
 
   // Empty state
-})
+}))

@@ -6,6 +6,7 @@ import { haptic } from '@/constants/animation'
 import { Screen, ScreenHeader, Chip, EmptyState, Icon, TINT, Tile } from '@/components/ui'
 import { emitOpenTutorial, emitOpenWhatsNew } from '@/utils/overlayEvents'
 import { LEARN, searchLearn, learnCount, type LearnAction, type LearnItem, type LearnChapter } from '@/utils/learn'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Learn the app (2.0.50): everything playlist.lens does, a chapter at a time, each with
@@ -62,6 +63,7 @@ export default function LearnScreen() {
 }
 
 function Chapter({ chapter: c }: { chapter: LearnChapter }) {
+  useAccent()
   return (
     <View style={styles.chapter}>
       <View style={styles.chapterHead} accessibilityRole="header">
@@ -76,6 +78,7 @@ function Chapter({ chapter: c }: { chapter: LearnChapter }) {
 }
 
 function Item({ item: it, tint, last }: { item: LearnItem; tint: LearnChapter['tint']; last: boolean }) {
+  useAccent()
   const a = it.action
   const body = (
     <View style={[styles.item, !last && styles.itemDivider]}>

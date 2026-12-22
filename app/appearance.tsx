@@ -20,6 +20,7 @@ import {
 import { APP_ICONS, appIconsSupported, getAppIcon, iconForAccent, setAppIcon, type AppIconOption } from '@/utils/appIcon'
 import { showToast } from '@/utils/dialog'
 import { reloadApp } from '@/utils/updates'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Settings › Appearance (2.0.58, its own page): every choice about the look, under a
@@ -73,6 +74,7 @@ function IconPicker({ value, onPick }: { value: AppIconOption['name']; onPick: (
 
 // ─── Font options (each label rendered in its own face) ─────────────────────────
 function FontPicker({ value, onPick }: { value: string; onPick: (id: string) => void }) {
+  useAccent()
   return (
     <View>
       {FONTS.map((f, i) => {
@@ -97,6 +99,7 @@ function FontPicker({ value, onPick }: { value: string; onPick: (id: string) => 
 
 // ─── Navbar style options ───────────────────────────────────────────────────────
 function NavbarPicker({ value, onPick }: { value: NavbarStyle; onPick: (id: NavbarStyle) => void }) {
+  useAccent()
   return (
     <View>
       {NAVBAR_STYLES.map((n, i) => {
@@ -122,6 +125,7 @@ function NavbarPicker({ value, onPick }: { value: NavbarStyle; onPick: (id: Navb
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function AppearanceScreen() {
+  useAccent()
   const cover = useIsCover()
   const insets = useSafeAreaInsets()
   const bottom = useBottomGutter(insets.bottom + Spacing['4xl'])
@@ -226,6 +230,7 @@ export default function AppearanceScreen() {
                 <Text style={styles.pickerValue}>{(accentChoices().find(a => a.id === pendingAccent) ?? accentChoices().find(a => a.id === 'green'))?.label}</Text>
               </View>
               <AccentPicker value={pendingAccent} onPick={onPickAccent} />
+              <Text style={styles.quoteHint}>While a song plays, its cover’s colour takes over.</Text>
               {pendingAccent === WALLPAPER_ACCENT_ID && (
                 <Text style={styles.quoteHint}>The colours your phone takes from its wallpaper. A new wallpaper shows the next time the app starts.</Text>
               )}
@@ -304,7 +309,7 @@ export default function AppearanceScreen() {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   head:   { paddingHorizontal: Spacing.lg },
   pinned: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.md, paddingBottom: Spacing.md },
   top:    { gap: Spacing.sm },
@@ -432,4 +437,4 @@ const styles = StyleSheet.create({
     fontSize:   FontSize.xs,
     color:      Colors.textMuted,
   },
-})
+}))

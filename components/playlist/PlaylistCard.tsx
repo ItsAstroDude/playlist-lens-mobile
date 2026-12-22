@@ -17,6 +17,7 @@ import { vibeColor } from '@/utils/color'
 import { reduceMotionEnabled } from '@/utils/settings'
 import type { SpotifyPlaylist, PlaylistPalette, PlaylistAnalysis } from '@/types'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 const { width: SCREEN_W } = Dimensions.get('window')
 const SIDE_PAD = Spacing.lg
@@ -48,6 +49,7 @@ interface PlaylistCardProps {
 }
 
 export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, layout = 'full' }: PlaylistCardProps) {
+  useAccent()
   const grid = layout === 'grid'
   const coverUrl = playlist.images?.[0]?.url
   // Sized from the live window, not the one at launch: the Flip's cover screen is a

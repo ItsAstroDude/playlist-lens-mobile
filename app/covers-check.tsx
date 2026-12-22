@@ -5,12 +5,14 @@ import { Icon } from '@/components/ui/Icon'
 import { Colors, FontFamily, FontSize, Spacing } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { probeArtwork, forgetArtworkMisses, artworkCounts, type ArtProbe } from '@/hooks/useArtwork'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Labs › Covers check: runs each step of the song/artist cover lookup on this phone
  * and shows which one fails, plus a way to retry covers the app gave up on.
  */
 export default function CoversCheck() {
+  useAccent()
   const [running, setRunning] = useState(false)
   const [probes, setProbes] = useState<ArtProbe[] | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -61,11 +63,11 @@ export default function CoversCheck() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   line:    { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted },
   buttons: { gap: Spacing.sm, marginTop: Spacing.md },
   msg:     { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.greenPrimary, marginTop: Spacing.sm },
   row:     { flexDirection: 'row', gap: Spacing.sm, paddingVertical: 8, alignItems: 'flex-start' },
   step:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   detail:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-})
+}))

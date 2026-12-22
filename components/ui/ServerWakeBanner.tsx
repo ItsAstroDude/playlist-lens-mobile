@@ -9,6 +9,7 @@ import { Spring } from '@/constants/animation'
 import { useServerWaking } from '@/hooks/useServerWaking'
 import { wakeCopy, wakeProgress } from '@/utils/serverStatus'
 import { WakeDot } from './ServerState'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Root-mounted "Waking up the server · 12s" pill. Shows on every screen while the
@@ -16,6 +17,7 @@ import { WakeDot } from './ServerState'
  * tab shows the same thing inline in its header, so the banner sits that one out.
  */
 export function ServerWakeBanner() {
+  useAccent()
   const elapsed  = useServerWaking()
   const pathname = usePathname()
   const insets   = useSafeAreaInsets()
@@ -66,7 +68,7 @@ export function ServerWakeBanner() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   wrap: {
     position: 'absolute', left: Spacing.lg, right: Spacing.lg,
     alignItems: 'center', zIndex: 55,   // under toasts (60)
@@ -85,4 +87,4 @@ const styles = StyleSheet.create({
   sub:     { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   track:   { height: 2, borderRadius: 1, backgroundColor: alpha(Colors.greenPrimary, 0.15), overflow: 'hidden', marginTop: 2 },
   fill:    { height: 2, borderRadius: 1, backgroundColor: Colors.greenPrimary },
-})
+}))

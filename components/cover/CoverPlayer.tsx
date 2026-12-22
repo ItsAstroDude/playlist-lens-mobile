@@ -18,6 +18,7 @@ import type { NowPlaying } from '@/hooks/useNowPlaying'
 import { fmtClock, useNowPlayingModel } from '@/components/nowplaying/useNowPlayingModel'
 import { usePageLinks } from '@/hooks/usePageLinks'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Now playing on the Flip's cover screen (2.0.27), after Samsung's open Now Bar: the
@@ -30,6 +31,7 @@ import { useLiveWindow } from '@/utils/liveWindow'
  * the Now Playing sheet there). Seek, shuffle and save need backend support first.
  */
 export function CoverPlayer({ np, open, onClose }: { np: NowPlaying | null; open: boolean; onClose: () => void }) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const { width: W } = useLiveWindow()
   const reduced = useMotionReduced()

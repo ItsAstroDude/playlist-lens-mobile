@@ -14,8 +14,9 @@ import { Icon } from '@/components/ui/Icon'
 import { useIsCover } from '@/hooks/useScreen'
 import { FLIP7_SYSTEM_BUTTON, SYSTEM_BUTTON_GAP, panelScale } from '@/components/cover/outline'
 import { LiquidBackground } from '@/components/motion/LiquidBackground'
-import { ChromeWash, useChromeTint } from '@/components/ui/ChromeWash'
+import { ChromeWash } from '@/components/ui/ChromeWash'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // Minimal structural type for the navigator props we actually use (avoids a
 // dependency on @react-navigation/bottom-tabs' types, which don't resolve here).
@@ -39,6 +40,7 @@ type NavApi = { index: number; routes: { key: string; name: string }[]; navigate
 type TabBarExtra = { navRef: React.MutableRefObject<NavApi | null>; onTab: (name: string) => void }
 
 function GestureDots({ state, navigation, navRef, onTab }: TabBarProps & TabBarExtra) {
+  useAccent()
   const insets = useSafeAreaInsets()
   navRef.current = { index: state.index, routes: state.routes, navigate: navigation.navigate }
   useEffect(() => { onTab(state.routes[state.index]?.name ?? '') }, [state.index])
@@ -61,11 +63,11 @@ const STRIP_LEFT = 12
 const STRIP_BOTTOM = 12
 
 function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExtra) {
+  useAccent()
   // Low in the corner (the system's bottom inset is ~100 dp here and holds nothing on
   // the left), stretching right up to Samsung's "open on main screen" button.
   const { width: W } = useLiveWindow()
   const width = FLIP7_SYSTEM_BUTTON.left * panelScale(W) - SYSTEM_BUTTON_GAP - STRIP_LEFT
-  const { highlight } = useChromeTint(true)
   navRef.current = { index: state.index, routes: state.routes, navigate: navigation.navigate }
   useEffect(() => { onTab(state.routes[state.index]?.name ?? '') }, [state.index])
   // Same hide signal as the main tab bar (scrolling Lenses, an open lens sheet).
@@ -87,7 +89,7 @@ function CoverTabs({ state, navigation, navRef, onTab }: TabBarProps & TabBarExt
               const e = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
               if (!on && !e.defaultPrevented) { haptic.light(); navigation.navigate(route.name) }
             }}
-            style={[styles.coverItem, on && { backgroundColor: highlight }]}>
+            style={[styles.coverItem, on && { backgroundColor: Colors.accentOnDark }]}>
             <Icon name={on ? filled : outline} size={18} color={on ? '#000' : OnDark.text} />
           </Pressable>
         )
@@ -166,7 +168,7 @@ export default function TabLayout() {
 }
 
 // ─── Layout + gestures-only dots ────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   flex: { flex: 1 },
   gestureZone: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 14, alignItems: 'center' },
   dotsRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
@@ -175,4 +177,4 @@ const styles = StyleSheet.create({
   coverStrip:  { position: 'absolute', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, overflow: 'hidden',
                  backgroundColor: 'rgba(12,12,16,0.82)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
   coverItem:   { flex: 1, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-})
+}))

@@ -40,3 +40,12 @@ are allowed to wait (playback: skip, pause, the queue).
   saved. A failed refresh keeps what's on screen.
 - **Writes that can wait** (playlist changes and the like): show them as done at once and
   send them through the outbox (`enqueue` in utils/outbox), which retries across restarts.
+
+## The accent is live (2.0.66)
+
+While a song plays, its cover's colour replaces the accent. Anything that shows
+`Colors.greenPrimary` (or `greenSubtle`, `accentOnDark`, `vibeColor()`…) must call
+`useAccent()` in that component, and a stylesheet containing it must use `liveStyles(() =>
+StyleSheet.create({…}))`, both from utils/liveAccent. Never copy the accent into a
+module-level constant, and never spread `Colors` (that freezes it). `OwnAccent` is the
+accent the user chose.

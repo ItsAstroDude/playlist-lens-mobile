@@ -7,12 +7,14 @@ import { confirmDialog } from '@/utils/dialog'
 import {
   fetchErrors, flushErrors, pendingErrors, sentErrors, clearErrors, type ErrorReport,
 } from '@/utils/errorReport'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Settings › About › Errors — crash + error reports from this account, read back from
  * your backend (falls back to what this phone sent when the server can't be reached).
  */
 export default function ErrorsScreen() {
+  useAccent()
   const [items, setItems]     = useState<ErrorReport[] | null>(null)
   const [offline, setOffline] = useState(false)
   const [pending, setPending] = useState(pendingErrors().length)

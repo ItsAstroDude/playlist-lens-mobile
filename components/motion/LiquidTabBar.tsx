@@ -9,8 +9,9 @@ import { Colors, Floating } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { tabBarHidden, hideTabBar } from '@/utils/tabBar'
 import { Icon, type IconName } from '@/components/ui/Icon'
-import { ChromeWash, useChromeTint } from '@/components/ui/ChromeWash'
+import { ChromeWash } from '@/components/ui/ChromeWash'
 import { useMotionReduced } from './reduced'
+import { useAccent } from '@/utils/liveAccent'
 
 // Same footprint as the 1.x bar (60 tall, 50 minimal; 18 / 80 side gutters), which the
 // tour spotlight and the now-playing bar are positioned against.
@@ -43,6 +44,7 @@ interface TabBarProps {
  * the highlight stretches, pulls apart and re-merges like a drop of liquid.
  */
 export function LiquidTabBar({ state, descriptors, navigation, minimal }: TabBarProps) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const reduced = useMotionReduced()
   const [w, setW] = useState(0)
@@ -72,7 +74,7 @@ export function LiquidTabBar({ state, descriptors, navigation, minimal }: TabBar
   }))
 
   const trailX = useDerivedValue(() => trail.value + pillW * 0.14)
-  const pillColor = useChromeTint().highlight   // the playing song's colour (2.0.63)
+  const pillColor = Colors.greenPrimary   // the accent: the playing song's colour, or yours
 
   return (
     <Animated.View

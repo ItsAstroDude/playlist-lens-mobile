@@ -8,6 +8,7 @@ import { localOffsetSec, periodStatsJob, yearsWithPlays, type Ranked } from '@/u
 import { storage } from '@/utils/cache'
 import { MONTHS, WHEN_ROUNDS, whenPoints, whenRoundsJob, whenVerdict, type WhenRound } from '@/utils/games'
 import { ScoreLine, RoundLinks, g } from './shared'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 const BEST_KEY = 'game.when.best'
 type Phase = 'loading' | 'empty' | 'start' | 'round' | 'over'
@@ -18,6 +19,7 @@ type Phase = 'loading' | 'empty' | 'start' | 'round' | 'over'
  * and imported plays (the more history, the better the game).
  */
 export function WhenGame({ onStart }: { onStart?: () => void }) {
+  useAccent()
   const [phase, setPhase] = useState<Phase>('loading')
   const [top, setTop] = useState<Ranked[]>([])
   const [rounds, setRounds] = useState<WhenRound[]>([])
@@ -146,6 +148,7 @@ export function WhenGame({ onStart }: { onStart?: () => void }) {
 
 /** The answer, and the song's year around it as little bars. */
 function Reveal({ r, pts }: { r: WhenRound; pts: number }) {
+  useAccent()
   const inYear = MONTHS.map((_, m) => r.months.find(x => x.y === r.peak.y && x.m === m)?.n ?? 0)
   const max = Math.max(1, ...inYear)
   const n = inYear[r.peak.m]
@@ -169,7 +172,7 @@ function Reveal({ r, pts }: { r: WhenRound; pts: number }) {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   song:       { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
   songName:   { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg + 2, color: Colors.text, letterSpacing: -0.5 },
   years:      { gap: Spacing.sm, paddingVertical: 2 },
@@ -187,4 +190,4 @@ const styles = StyleSheet.create({
   barCol:     { flex: 1, alignItems: 'center', gap: 4 },
   bar:        { width: '100%', borderRadius: 3 },
   barLabel:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
-})
+}))

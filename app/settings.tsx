@@ -45,6 +45,7 @@ import {
 import type { SpotifyUser } from '@/types'
 import { useSparkMode, setSparkMode, nextSparkMode } from '@/components/spark'
 import { backupStatus, onBackupStatus, backupAgo } from '@/utils/backup'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /** The saved theme, and whether it's waiting for a restart. */
 function readLook() {
@@ -59,6 +60,7 @@ function readLook() {
 function ProfileCard({ me, onReconnect, reconnectMsg }: {
   me: SpotifyUser | null; onReconnect: () => void; reconnectMsg: string | null
 }) {
+  useAccent()
   const avatar = me?.images?.[0]?.url
   const initial = (me?.display_name || '?').trim().charAt(0).toUpperCase()
   const plan = me?.product === 'premium' ? 'Premium' : me?.product ? 'Free' : null
@@ -92,6 +94,7 @@ function ProfileCard({ me, onReconnect, reconnectMsg }: {
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function SettingsScreen() {
+  useAccent()
   const { login, logout, getMe } = useAuth()
 
   const [haptics, setHaptics]           = useState(hapticsEnabled())
@@ -493,7 +496,7 @@ export default function SettingsScreen() {
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
 
   header: { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.xs },
@@ -547,4 +550,4 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', gap: 4, paddingTop: Spacing.sm },
   footerMark: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.textMuted, letterSpacing: -0.5 },
   footerSub: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
-})
+}))

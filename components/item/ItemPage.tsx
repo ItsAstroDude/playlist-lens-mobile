@@ -27,6 +27,7 @@ import { fmtHours, fmtMinutesShort } from '@/utils/wrapped'
 import { hourLabel } from '@/utils/periods'
 import { localOffsetSec } from '@/utils/stats'
 import { itemStatsAsync, peekItemStats, artistHref, songHref, type ItemRef, type ItemStats } from '@/utils/itemStats'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Artist and song pages (2.0.43): your whole history with one artist or one song.
@@ -97,6 +98,7 @@ function useCoverColours(url: string | null, fallback: string): { accent: string
 }
 
 export function ItemPage({ item }: { item: ItemRef }) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const gutter = useNowPlayingGutter()
   const isArtist = item.kind === 'artist'

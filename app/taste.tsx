@@ -9,7 +9,7 @@ import Animated, {
   withTiming, withRepeat, Easing, FadeIn,
 } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
-import { AccentOnDark, Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
 import { Screen, ScreenHeader, Section, Card, Button, ArtThumb, ArtTile, EmptyState as DSEmptyState } from '@/components/ui'
 import { useIsCover } from '@/hooks/useScreen'
 import { Spring, haptic } from '@/constants/animation'
@@ -20,6 +20,7 @@ import { WrappedItemSheet, openSelection, type WrappedSelection } from '@/compon
 import { withMemorialMark } from '@/utils/tribute'
 import type { TasteProfile } from '@/types'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function computeCompatibility(mine: TasteProfile, theirs: TasteProfile): number {
@@ -56,6 +57,7 @@ function VibeDot({ color }: { color: string }) {
 const GAP = 3
 /** One big tile (your #1) and up to five or four small ones, filling the card's width. */
 function TasteHero({ profile, onSelectArtist }: { profile: TasteProfile; onSelectArtist: (a: TasteProfile['topArtists'][number], rank: number) => void }) {
+  useAccent()
   const cover = useIsCover()
   const [w, setW] = useState(0)
   const cols = cover ? 4 : 3                       // the cover screen is short: a wide collage
@@ -94,7 +96,7 @@ function TasteHero({ profile, onSelectArtist }: { profile: TasteProfile; onSelec
       <LinearGradient colors={['rgba(8,6,14,0)', 'rgba(8,6,14,0.62)', 'rgba(8,6,14,0.8)']} locations={[0, 0.5, 1]} style={h_styles.shade} pointerEvents="none" />
       <View style={h_styles.words} pointerEvents="none">
         <View style={h_styles.kicker}>
-          <VibeDot color={AccentOnDark} />
+          <VibeDot color={Colors.accentOnDark} />
           <Text style={h_styles.kickerText}>{profile.vibe ? 'Your vibe' : 'Your taste'}{emoji ? `  ${emoji}` : ''}</Text>
         </View>
         <Text style={h_styles.vibe} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
@@ -121,6 +123,7 @@ const h_styles = StyleSheet.create({
 
 // ─── Artist bar ───────────────────────────────────────────────────────────────
 function ArtistBar({ name, photo, count, maxCount, rank, onPress }: { name: string; /** The plain name, for the picture. */ photo: string; count: number; maxCount: number; rank: number; onPress?: () => void }) {
+  useAccent()
   const w = useSharedValue(0)
   const frac = count / Math.max(maxCount, 1)
   const barStyle = useAnimatedStyle(() => ({ width: `${w.value}%` as any }))
@@ -138,19 +141,20 @@ function ArtistBar({ name, photo, count, maxCount, rank, onPress }: { name: stri
   )
   return onPress ? <TouchableOpacity onPress={onPress} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`${rank}. ${name}, ${count} ${count === 1 ? 'song' : 'songs'}`}>{inner}</TouchableOpacity> : inner
 }
-const a_styles = StyleSheet.create({
+const a_styles = liveStyles(() => StyleSheet.create({
   row:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 5 },
   rank:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 16, textAlign: 'right' },
   name:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text, flex: 1 },
   track: { height: 3, backgroundColor: Colors.glass, borderRadius: 2, overflow: 'hidden', flexDirection: 'row' },
   fill:  { height: '100%', backgroundColor: Colors.greenPrimary, borderRadius: 2, opacity: 0.7 },
   count: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 28, textAlign: 'right' },
-})
+}))
 
 // ─── Section head (divider w/ label) ──────────────────────────────────────────
 
 // ─── Compatibility bar ────────────────────────────────────────────────────────
 function CompatBar({ pct }: { pct: number }) {
+  useAccent()
   const w = useSharedValue(0)
   useEffect(() => { w.value = withDelay(200, withSpring(pct, { mass: 1, damping: 20, stiffness: 80 })) }, [pct])
   const barStyle = useAnimatedStyle(() => ({ width: `${w.value}%` as any }))
@@ -171,6 +175,7 @@ const c_styles = StyleSheet.create({
 
 // ─── Friend result card ───────────────────────────────────────────────────────
 function FriendCard({ theirs, mine }: { theirs: TasteProfile; mine: TasteProfile | null }) {
+  useAccent()
   const compat = mine ? computeCompatibility(mine, theirs) : null
   const genreAccents = [Colors.greenPrimary, Colors.pink, Colors.lavender]
   const sharedGenres = mine
@@ -249,6 +254,7 @@ const f_styles = StyleSheet.create({
 
 // ─── Profile (playlist aggregate) ─────────────────────────────────────────────
 function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; onSelectArtist: (s: WrappedSelection) => void }) {
+  useAccent()
   const maxArtistCount = profile.topArtists[0]?.count ?? 1
   const genreAccents   = [Colors.greenPrimary, Colors.pink, Colors.lavender]
   const open = (a: TasteProfile['topArtists'][number], rank: number) =>
@@ -298,6 +304,7 @@ function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; on
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function TasteScreen() {
+  useAccent()
   const { fetch: fetchPlaylists, data: playlists } = usePlaylists()
   const {
     profile, shareCode, friendProfile, status, errorMsg, scanProgress,
@@ -424,10 +431,10 @@ export default function TasteScreen() {
 }
 
 // ─── Your-code card styles ────────────────────────────────────────────────────
-const my_styles = StyleSheet.create({
+const my_styles = liveStyles(() => StyleSheet.create({
   codeBox: { backgroundColor: alpha(Colors.greenPrimary, 0.08), borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.25), borderRadius: Radius.md, paddingVertical: Spacing.sm, paddingHorizontal: Spacing['2xl'] },
   code: { fontFamily: FontFamily.monoMedium, fontSize: 28, color: Colors.greenPrimary, letterSpacing: 6 },
-})
+}))
 
 // ─── Screen styles ────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({

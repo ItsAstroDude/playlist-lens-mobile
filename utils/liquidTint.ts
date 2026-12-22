@@ -5,14 +5,14 @@
  */
 import { useSyncExternalStore } from 'react'
 import { storage } from '@/utils/cache'
-import { Colors } from '@/constants/theme'
+import { OwnAccent } from '@/constants/theme'
 
 export type Tint = [string, string, string, string]
 const KEY = 'liquid.tint.v1'
 const HEX = /^#[0-9a-f]{6}$/i
 
 export function fallbackTint(): Tint {
-  return [Colors.greenPrimary, '#6a2bd9', '#ff70a5', '#ccbdff']
+  return [OwnAccent.ui, '#6a2bd9', '#ff70a5', '#ccbdff']
 }
 
 function load(): Tint {

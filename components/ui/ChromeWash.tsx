@@ -2,18 +2,19 @@ import React, { useEffect, useRef } from 'react'
 import { StyleSheet } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { FadeIn } from 'react-native-reanimated'
-import { Colors, activeThemeMode, isBlackTheme } from '@/constants/theme'
+import { activeThemeMode, isBlackTheme } from '@/constants/theme'
 import { useNowPlayingSelect } from '@/hooks/useNowPlaying'
 import { useTint } from '@/utils/liquidTint'
 import { chromeTint, type ChromeTint } from '@/utils/chromeTint'
 import { useMotionReduced } from '@/components/motion/reduced'
 
-const IDLE: ChromeTint = { from: '#000000', to: '#000000', highlight: Colors.greenPrimary }
+const IDLE = { from: '#000000', to: '#000000' }
+type Wash = Pick<ChromeTint, 'from' | 'to'>
 
 /** The floating bars' colours for the playing song. The cover screen's strip is dark in every theme. */
-export function useChromeTint(alwaysDark = false): ChromeTint {
+export function useChromeTint(alwaysDark = false): Wash {
   const tint = useTint()
-  // True black with nothing playing: a black bar, and your accent on the open tab.
+  // True black with nothing playing: a black bar.
   const idle = useNowPlayingSelect(np => isBlackTheme && !(np?.is_playing && np.item))
   return React.useMemo(() => (idle ? IDLE : chromeTint(tint, !alwaysDark && activeThemeMode() === 'light')), [tint, alwaysDark, idle])
 }
@@ -38,7 +39,7 @@ export function ChromeWash({ alwaysDark }: { alwaysDark?: boolean }) {
   )
 }
 
-function Wash({ c }: { c: ChromeTint }) {
+function Wash({ c }: { c: Wash }) {
   // Solid, so the list behind doesn't show through the icons.
   return <LinearGradient pointerEvents="none" colors={[c.from, c.to]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
 }

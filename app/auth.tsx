@@ -22,8 +22,10 @@ import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { reduceMotionEnabled } from '@/utils/settings'
 import { useLiveWindow } from '@/utils/liveWindow'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 export default function AuthScreen() {
+  useAccent()
   const { login, isLoading, error } = useAuth()
   // The live window (the Flip's cover screen is short): the orb fits whichever screen.
   const { width, height } = useLiveWindow()
@@ -155,7 +157,7 @@ export default function AuthScreen() {
 }
 
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   container: {
     flex:            1,
     backgroundColor: Colors.background,
@@ -201,4 +203,4 @@ const styles = StyleSheet.create({
   error: { ...Type.caption, fontSize: FontSize.sm, color: Colors.error, textAlign: 'center' },
 
   note: { ...Type.caption, position: 'absolute', bottom: Spacing['3xl'], left: Spacing['3xl'], right: Spacing['3xl'], textAlign: 'center' },
-})
+}))

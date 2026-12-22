@@ -8,6 +8,7 @@ import { Spring } from '@/constants/animation'
 import { ConfirmModal } from '@/components/ui/ConfirmModal'
 import { onDialog, onToast, resolveDialog, type DialogOptions, type ToastOptions } from '@/utils/dialog'
 import { Icon } from '@/components/ui/Icon'
+import { useAccent, liveStyles } from '@/utils/liveAccent'
 
 /**
  * Root-mounted renderer for `showDialog()` / `showToast()` (utils/dialog.ts).
@@ -51,6 +52,7 @@ function DialogLayer() {
 const TOAST_MS = 2600
 
 function ToastLayer() {
+  useAccent()
   const insets = useSafeAreaInsets()
   const [toast, setToast] = useState<ToastOptions | null>(null)
   const y = useSharedValue(-24)
@@ -88,7 +90,7 @@ function ToastLayer() {
   )
 }
 
-const styles = StyleSheet.create({
+const styles = liveStyles(() => StyleSheet.create({
   toastWrap: {
     position: 'absolute', left: Spacing.lg, right: Spacing.lg,
     alignItems: 'center', zIndex: 60,
@@ -104,4 +106,4 @@ const styles = StyleSheet.create({
   specular: { position: 'absolute', top: 0, left: Spacing.lg, right: Spacing.lg, height: 1, backgroundColor: Colors.glassHighlight },
   glyph: { fontSize: FontSize.md, color: Colors.greenPrimary },
   text: { flexShrink: 1, fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.text },
-})
+}))

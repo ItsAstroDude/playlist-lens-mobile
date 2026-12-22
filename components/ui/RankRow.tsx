@@ -1,6 +1,7 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { Colors, Spacing, Type } from '@/constants/theme'
+import { useAccent } from '@/utils/liveAccent'
 
 /**
  * Design system — a ranked row for top-N lists (artists, tracks, albums, genres):
@@ -24,6 +25,7 @@ export const RankRow = React.memo(function RankRow({ rank, name, sub, value, fra
   onPress?:  () => void
   trailing?: React.ReactNode
 }) {
+  useAccent()
   const body = (
     <View style={styles.body}>
       {rank != null && <Text style={styles.rank}>{rank}</Text>}

@@ -32,6 +32,7 @@ import { RadarChart } from '@/components/ui/RadarChart'
 import { WrappedItemSheet, openSelection, type WrappedSelection } from '@/components/wrapped/WrappedItemSheet'
 import { withMemorialMark } from '@/utils/tribute'
 import type { SpotifyPlaylist, PlaylistAnalysis, PlaylistPalette } from '@/types'
+import { useAccent } from '@/utils/liveAccent'
 
 // Sizes come from the live window (the Flip's cover screen is a different shape from
 // the main screen), never from the one the app launched on.
@@ -65,6 +66,7 @@ interface DetailSheetProps {
  * press back to close.
  */
 export function DetailSheet({ playlist, palette, onClose, onGone, coverHidden = false }: DetailSheetProps) {
+  useAccent()
   const insets = useSafeAreaInsets()
   const gutter = useNowPlayingGutter()
   const isOpen = playlist !== null
