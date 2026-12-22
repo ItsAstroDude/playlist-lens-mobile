@@ -1,14 +1,18 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Modal, FlatList, Image, Pressable,
+  Modal, FlatList, Image, Pressable, ActivityIndicator,
 } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, FadeIn,
 } from 'react-native-reanimated'
 import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
-import { Screen, ScreenHeader, EmptyState } from '@/components/ui'
+import { Screen, ScreenHeader, EmptyState, ArtThumb, TrackRow, Icon } from '@/components/ui'
+import { RollingNumber } from '@/components/motion'
+import { AddToQueueButton } from '@/components/queue/AddToQueueButton'
+import { WrappedItemSheet, openSelection, type WrappedSelection } from '@/components/wrapped/WrappedItemSheet'
+import { matchPlaylists } from '@/utils/compare'
 import { useAnalysis } from '@/hooks/useAnalysis'
 import { readCache, CacheKeys } from '@/utils/cache'
 import { isPlaylistAnalysis } from '@/utils/analyze'
@@ -68,36 +72,36 @@ function PlaylistPicker({
   )
 }
 
-// ─── Slot button ──────────────────────────────────────────────────────────────
-function SlotButton({
-  playlist, color, onPress, loading,
-}: {
-  playlist?: SpotifyPlaylist
-  color:     string
-  onPress:   () => void
-  loading?:  boolean
+// ─── Hero: the two covers overlapping, the match score under them ─────────────
+function HeroCover({ playlist, color, side, onPress, loading }: {
+  playlist?: SpotifyPlaylist; color: string; side: 'a' | 'b'; onPress: () => void; loading?: boolean
 }) {
   const thumb = playlist?.images?.[0]?.url
   return (
-    <TouchableOpacity
-      style={[styles.slot, { borderColor: `${color}40` }]}
+    <Pressable
       onPress={onPress}
-      activeOpacity={0.7}
+      style={({ pressed }) => [styles.cover, side === 'a' ? styles.coverA : styles.coverB, { borderColor: playlist ? color : Colors.glassBorder }, !playlist && styles.coverEmpty, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+      accessibilityLabel={playlist ? `${playlist.name}, ${playlist.tracks.total} tracks${loading ? ', analysing' : ''}` : `Choose the ${side === 'a' ? 'first' : 'second'} playlist`}
+      accessibilityHint={playlist ? 'Pick another playlist' : undefined}
     >
-      <View style={[styles.slotAccent, { backgroundColor: color }]} />
-      {thumb
-        ? <Image source={{ uri: thumb }} style={styles.slotThumb} />
-        : <View style={[styles.slotThumb, { backgroundColor: Colors.glass }]} />
-      }
-      <Text style={[styles.slotName, playlist && { color: Colors.text }]} numberOfLines={2}>
-        {loading ? 'Analysing…' : playlist ? playlist.name : 'Tap to choose'}
-      </Text>
-      {playlist && (
-        <Text style={styles.slotCount}>{playlist.tracks.total} tracks</Text>
-      )}
-    </TouchableOpacity>
+      {thumb ? <Image source={{ uri: thumb }} style={styles.coverImg} />
+        : <Icon name={playlist ? 'musical-notes' : 'add'} size={30} color={Colors.textSecondary} />}
+      {loading && <View style={styles.coverBusy}><ActivityIndicator color="#fff" /></View>}
+    </Pressable>
   )
 }
+
+function HeroName({ playlist, color, right, loading }: { playlist?: SpotifyPlaylist; color: string; right?: boolean; loading?: boolean }) {
+  return (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text style={[styles.heroName, { color: playlist ? color : Colors.textMuted }, right && styles.right]} numberOfLines={2}>{playlist ? playlist.name : 'Tap to choose'}</Text>
+      {playlist && <Text style={[styles.heroCount, right && styles.right]}>{loading ? 'Analysing…' : `${playlist.tracks.total} tracks`}</Text>}
+    </View>
+  )
+}
+
+const SONGS_SHOWN = 5
 
 // ─── Stat row ─────────────────────────────────────────────────────────────────
 function StatRow({
@@ -184,7 +188,7 @@ export default function CompareScreen() {
   const playlists = plState.data ?? []
 
   // Keep each playlist's cover hue, but lift any that's too dark to read on the
-  // #131315 background (e.g. a near-black maroon cover → a legible rose).
+  // app's background (e.g. a near-black maroon cover → a legible rose).
   const colorA = ensureReadable((plA ? palettes[plA.id]?.primary : null) ?? Colors.compareA)
   const colorB = ensureReadable((plB ? palettes[plB.id]?.primary : null) ?? Colors.compareB)
 
@@ -237,6 +241,10 @@ export default function CompareScreen() {
   }, [dataA, dataB])
 
   const hasResult = dataA && dataB
+  const match = useMemo(() => (dataA && dataB ? matchPlaylists(dataA, dataB) : null), [dataA, dataB])
+  const [allSongs, setAllSongs] = useState(false)
+  useEffect(() => { setAllSongs(false) }, [plA?.id, plB?.id])
+  const [sel, setSel] = useState<WrappedSelection | null>(null)
   const problem = errA && plA ? { err: errA, name: plA.name } : errB && plB ? { err: errB, name: plB.name } : null
   const retry = () => {
     if (errA === 'failed' && plA) onSelect('a', plA)
@@ -245,7 +253,7 @@ export default function CompareScreen() {
 
   return (
     <Screen
-      overlay={picker !== null && playlists.length > 0 ? (
+      overlay={<>{picker !== null && playlists.length > 0 ? (
         <PlaylistPicker
           playlists={playlists}
           exclude={picker === 'a' ? plB?.id : plA?.id}
@@ -253,19 +261,88 @@ export default function CompareScreen() {
           onClose={() => setPicker(null)}
         />
       ) : null}
+      <WrappedItemSheet selection={sel} onClose={() => setSel(null)} />
+      </>}
     >
-        <ScreenHeader title="compare" subtitle="Side-by-side playlist analysis" />
+        <ScreenHeader title="compare" subtitle="How alike are two of your playlists?" />
 
-        {/* ── Slot selectors ── */}
-        <View style={styles.slots}>
-          <SlotButton playlist={plA} color={colorA} loading={loadingA} onPress={() => openPicker('a')} />
-          <Text style={styles.vs}>vs</Text>
-          <SlotButton playlist={plB} color={colorB} loading={loadingB} onPress={() => openPicker('b')} />
+        {/* ── The two covers (tap one to change it) and how well they match ── */}
+        <View style={styles.hero}>
+          <View style={styles.covers}>
+            <HeroCover side="a" playlist={plA} color={colorA} loading={loadingA} onPress={() => openPicker('a')} />
+            <HeroCover side="b" playlist={plB} color={colorB} loading={loadingB} onPress={() => openPicker('b')} />
+          </View>
+          <View style={styles.heroNames}>
+            <HeroName playlist={plA} color={colorA} loading={loadingA} />
+            <HeroName playlist={plB} color={colorB} loading={loadingB} right />
+          </View>
+          {match && (
+            <View style={styles.score} accessible accessibilityLabel={`${match.score} percent match. ${match.label}`}>
+              <RollingNumber value={`${match.score}%`} style={styles.scoreNum} />
+              <Text style={styles.scoreLabel}>{match.label}</Text>
+              <Text style={styles.scoreHint}>From the artists, genres and songs they share</Text>
+            </View>
+          )}
         </View>
 
         {/* ── Results ── */}
         {hasResult && (
           <Animated.View entering={FadeIn.duration(300)} style={styles.results}>
+
+            {/* Shared artists */}
+            {match && match.artists.length > 0 && (
+              <View style={styles.card}>
+                <View style={styles.cardSpecular} />
+                <View style={styles.labelRow}>
+                  <Text style={styles.sectionLabel}>artists in both</Text>
+                  <Text style={styles.count}>{match.artists.length}</Text>
+                </View>
+                {match.artists.slice(0, 6).map(x => (
+                  <Pressable key={x.id} style={({ pressed }) => [styles.sharedRow, pressed && { opacity: 0.6 }]} onPress={() => openSelection({ kind: 'artist', name: x.name, tracks: x.a + x.b, accent: Colors.greenPrimary }, setSel)}
+                    accessibilityRole="button" accessibilityLabel={`${x.name}: ${x.a} in ${dataA.playlistName}, ${x.b} in ${dataB.playlistName}`}>
+                    <ArtThumb kind="artist" name={x.name} size={40} />
+                    <Text style={styles.sharedName} numberOfLines={1}>{x.name}</Text>
+                    <Text style={styles.sharedN}><Text style={{ color: colorA }}>{x.a}</Text> · <Text style={{ color: colorB }}>{x.b}</Text></Text>
+                  </Pressable>
+                ))}
+              </View>
+            )}
+
+            {/* Shared songs */}
+            {match && (
+              <View style={styles.card}>
+                <View style={styles.cardSpecular} />
+                <View style={styles.labelRow}>
+                  <Text style={styles.sectionLabel}>songs in both</Text>
+                  {match.songs.length > 0 && <Text style={styles.count}>{match.songs.length}</Text>}
+                </View>
+                {match.songs.length === 0 && <Text style={styles.none}>Not one song in common.</Text>}
+                {(allSongs ? match.songs : match.songs.slice(0, SONGS_SHOWN)).map(t => (
+                  <TrackRow key={t.id} title={t.name} sub={t.artists.map(x => x.name).join(', ')} image={t.album?.images?.[0]?.url}
+                    trailing={t.uri?.startsWith('spotify:track:') ? <AddToQueueButton item={{ uri: t.uri, name: t.name, artist: t.artists.map(x => x.name).join(', '), image: t.album?.images?.[0]?.url }} /> : undefined} />
+                ))}
+                {match.songs.length > SONGS_SHOWN && (
+                  <Pressable onPress={() => setAllSongs(v => !v)} hitSlop={8} accessibilityRole="button" style={styles.moreBtn}>
+                    <Text style={styles.more}>{allSongs ? 'Show fewer' : `Show all ${match.songs.length}`}</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+
+            {/* Shared genres */}
+            {sharedGenres.length > 0 && (
+              <View style={styles.card}>
+                <View style={styles.cardSpecular} />
+                <Text style={styles.sectionLabel}>shared genres</Text>
+                <View style={styles.tagWrap}>
+                  {sharedGenres.map(g => (
+                    <View key={g.genre} style={[styles.genreTag, { borderColor: `${colorA}40` }]}>
+                      <Text style={styles.genreTagText}>{g.genre}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* Vibes */}
             {(dataA.vibe || dataB.vibe) && (
@@ -312,21 +389,6 @@ export default function CompareScreen() {
               </View>
             )}
 
-            {/* Shared genres */}
-            {sharedGenres.length > 0 && (
-              <View style={styles.card}>
-                <View style={styles.cardSpecular} />
-                <Text style={styles.sectionLabel}>shared genres</Text>
-                <View style={styles.tagWrap}>
-                  {sharedGenres.map(g => (
-                    <View key={g.genre} style={[styles.genreTag, { borderColor: `${colorA}40` }]}>
-                      <Text style={styles.genreTagText}>{g.genre}</Text>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
             {/* Top artists side-by-side */}
             <View style={styles.card}>
               <View style={styles.cardSpecular} />
@@ -361,7 +423,7 @@ export default function CompareScreen() {
             actionLabel="Try again" onAction={retry} />
         ))}
         {!hasResult && !loadingA && !loadingB && !problem && (
-          <EmptyState icon="git-compare-outline" title="Pick two playlists" body="Choose one for each side above to see how they stack up." />
+          <EmptyState icon="git-compare-outline" title={plA || plB ? 'Now pick the other one' : 'Pick two playlists'} body="Tap a cover above to choose, and see how well they match." />
         )}
     </Screen>
   )
@@ -374,18 +436,37 @@ const styles = StyleSheet.create({
 
   // Branded header
 
-  // Slots
-  slots: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, marginBottom: Spacing.xl },
-  slot: {
-    flex: 1, backgroundColor: Colors.glass, borderWidth: 1, borderRadius: Radius.lg,
-    padding: Spacing.sm, alignItems: 'center', gap: Spacing.xs, overflow: 'hidden',
-    minHeight: 120, justifyContent: 'center',
+  // Hero
+  hero:       { gap: Spacing.md },
+  covers:     { flexDirection: 'row', justifyContent: 'center', paddingVertical: Spacing.sm },
+  cover: {
+    width: 156, height: 156, borderRadius: Radius.lg, borderWidth: 2, overflow: 'hidden',
+    alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.sheet,
   },
-  slotAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 2, opacity: 0.7 },
-  slotThumb:  { width: 56, height: 56, borderRadius: Radius.sm },
-  slotName:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center' },
-  slotCount:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
-  vs: { fontFamily: FontFamily.display, fontSize: FontSize.lg, fontWeight: '800', color: Colors.textMuted, letterSpacing: -1 },
+  // Overlapping, each leaning its own way; the second sits on top.
+  coverA:     { marginRight: -14, transform: [{ rotate: '-5deg' }] },
+  coverB:     { marginLeft: -14, transform: [{ rotate: '5deg' }] },
+  coverEmpty: { borderStyle: 'dashed', borderWidth: 1.5 },
+  coverImg:   { width: '100%', height: '100%' },
+  coverBusy:  { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)' },
+  heroNames:  { flexDirection: 'row', gap: Spacing.xl },
+  heroName:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base },
+  heroCount:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
+  right:      { textAlign: 'right' },
+  score:      { alignItems: 'center', gap: 2 },
+  scoreNum:   { fontFamily: FontFamily.syneBold, fontSize: 64, lineHeight: 72, letterSpacing: -3, color: Colors.greenPrimary },
+  scoreLabel: { textAlign: 'center', fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, letterSpacing: -0.5, color: Colors.text },
+  scoreHint:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center' },
+
+  // In both
+  labelRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  count:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textSecondary },
+  none:       { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted },
+  sharedRow:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 3 },
+  sharedName: { flex: 1, minWidth: 0, fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
+  sharedN:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textMuted },
+  moreBtn:    { alignSelf: 'center', paddingVertical: Spacing.xs },
+  more:       { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.greenPrimary },
 
   // Results
   results:  { gap: Spacing.md },

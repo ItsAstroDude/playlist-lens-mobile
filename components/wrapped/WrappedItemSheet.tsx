@@ -19,7 +19,8 @@ export interface WrappedSelection {
   kind:   ArtKind
   name:   string
   artist?: string
-  rank:   number
+  /** Its place in the list it came from; none when it isn't ranked (Compare). */
+  rank?:  number
   ms?:    number
   plays?: number
   tracks?: number   // cross-playlist track count (Taste / Lenses use this instead of ms/plays)
@@ -61,7 +62,7 @@ export function WrappedItemSheet({ selection, onClose }: {
     if (!selection) return
     haptic.light()
     const parts = [
-      `My #${selection.rank} ${selection.kind} on playlist.lens:`,
+      selection.rank ? `My #${selection.rank} ${selection.kind} on playlist.lens:` : 'From playlist.lens:',
       selection.artist ? `${selection.name} — ${selection.artist}` : selection.name,
       selection.ms != null ? fmtMinutesShort(selection.ms) : null,
       selection.plays != null ? `${selection.plays.toLocaleString()} plays` : null,
@@ -111,9 +112,11 @@ export function WrappedItemSheet({ selection, onClose }: {
               <Text style={[styles.initial, { color: accent }]}>{initial}</Text>
             </LinearGradient>
           )}
-          <View style={[styles.rankBadge, { borderColor: `${accent}66` }]}>
-            <Text style={[styles.rankText, { color: accent }]}>#{selection?.rank}</Text>
-          </View>
+          {selection?.rank ? (
+            <View style={[styles.rankBadge, { borderColor: `${accent}66` }]}>
+              <Text style={[styles.rankText, { color: accent }]}>#{selection.rank}</Text>
+            </View>
+          ) : null}
         </View>
 
         {/* Name */}

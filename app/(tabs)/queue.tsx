@@ -58,7 +58,7 @@ export default function QueueTab() {
     <View style={styles.container}>
 
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <TabHeader title="queue" subtitle="Hand-pick tracks or rediscover old favorites, then play them on Spotify" />
+        <TabHeader title="queue" subtitle="Line up songs, then play them on Spotify" />
 
         <View style={{ flex: 1 }}>
         <ScrollView
@@ -68,19 +68,25 @@ export default function QueueTab() {
           scrollEventThrottle={16}
         >
 
-          {/* ── Your queue ── */}
-          <Card padded>
-            <View style={styles.cardHead}>
-              <Text style={Type.overline}>your queue{count ? ` · ${count}` : ''}</Text>
-              {count > 0 && <Chip label="Clear" icon="trash-outline" onPress={confirmClear} />}
-            </View>
-
-            {count === 0 ? (
+          {/* ── Empty: covers first, ten songs a tap ── */}
+          {count === 0 && (
+            <>
+              <PlaylistSongPicker lead />
               <Text style={styles.hint}>
-                Empty for now. Tap the <Icon name="add-circle" inline size={FontSize.sm + 2} color={Colors.greenPrimary} /> on any track — in a suggestion below, or on your Rewind top tracks — to build a queue.
+                Or tap <Icon name="add-circle" inline size={FontSize.sm + 2} color={Colors.greenPrimary} /> on any song, anywhere in the app.
               </Text>
-            ) : (
-              <>
+            </>
+          )}
+
+          {/* ── Your queue ── */}
+          {count > 0 && (
+            <>
+              <Card padded>
+                <View style={styles.cardHead}>
+                  <Text style={Type.overline}>your queue · {count}</Text>
+                  <Chip label="Clear" icon="trash-outline" onPress={confirmClear} />
+                </View>
+                <Button label={`Start queue · ${count}`} icon="play" onPress={() => emitOpenStartQueue()} style={styles.start} />
                 {items.map(it => (
                   <TrackRow
                     key={it.uri}
@@ -95,13 +101,10 @@ export default function QueueTab() {
                     }
                   />
                 ))}
-                <Button label={`Start queue · ${count}`} icon="play" onPress={() => emitOpenStartQueue()} style={styles.start} />
-              </>
-            )}
-          </Card>
-
-          {/* ── From your playlists ── */}
-          <PlaylistSongPicker />
+              </Card>
+              <PlaylistSongPicker />
+            </>
+          )}
 
           {/* ── Rediscover ── */}
           {shelves.length > 0 ? (
@@ -141,8 +144,8 @@ export default function QueueTab() {
 }
 
 const styles = StyleSheet.create({
-  hint:         { ...Type.caption, fontSize: FontSize.xs, lineHeight: 17, marginTop: Spacing.sm },
-  start:        { marginTop: Spacing.md },
+  hint:         { ...Type.caption, fontSize: FontSize.xs, lineHeight: 17, textAlign: 'center' },
+  start:        { marginVertical: Spacing.md },
   shelfSub:     { marginTop: 2 },
   shelfActions: { flexDirection: 'row', gap: Spacing.sm, marginVertical: Spacing.md },
   more:         { textAlign: 'center', marginTop: Spacing.sm },

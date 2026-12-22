@@ -80,6 +80,9 @@ const _fontOpt  = FONTS.find(f => f.id === _fontId) ?? FONTS[0]
 // hue). On dark it's the accent as-is.
 const _accent = _isLight ? darken(_accentHex, 0.62) : _accentHex
 
+/** The accent for text on always-dark surfaces (photo heroes): never darkened for light mode. */
+export const AccentOnDark: string = _accentHex
+
 /** The selections actually in effect this launch (for the Settings UI). */
 export function activeAccentId(): string { return _accentId }
 export function activeFontId():   string { return _fontId }
@@ -92,7 +95,7 @@ export const isBlackTheme: boolean = _isBlack
 // tokens come from `_accent` (already darkened for light mode above). Vibe/brand
 // colours (violet, compare, Spotify greens) are mode-independent.
 // The light palette is a first pass — tune contrasts/glows from on-device screenshots.
-const NEUTRALS = _isLight ? {
+function neutralsFor(mode: ThemeMode) { return mode === 'light' ? {
   background:     '#F6F5F8',                 // soft near-white, faint cool tint
   sheet:          '#FFFFFF',                 // bottom sheets lift to pure white
   glass:          'rgba(22,20,32,0.04)',
@@ -139,7 +142,7 @@ const NEUTRALS = _isLight ? {
   pinkGlow:       'rgba(255,112,165,0.09)',
   // True black: the same dark palette on #000000. Glass sits a touch brighter (there's
   // no glow behind it to lift it) and sheets are the one lifted surface.
-  ...(_isBlack ? {
+  ...(mode === 'black' ? {
     background:   '#000000',
     sheet:        '#0E0E10',
     glass:        'rgba(255,255,255,0.085)',
@@ -150,6 +153,14 @@ const NEUTRALS = _isLight ? {
     violetGlow:   'rgba(0,0,0,0)',
     pinkGlow:     'rgba(0,0,0,0)',
   } : {}),
+} }
+const NEUTRALS = neutralsFor(_mode)
+
+/** What a look would be like, without restarting (Settings › Appearance's live preview). */
+export function previewLook(mode: ThemeMode, accentId: string, fontId: string) {
+  const hex = (ACCENTS.find(a => a.id === accentId) ?? ACCENTS[0]).hex
+  const font = FONTS.find(f => f.id === fontId) ?? FONTS[0]
+  return { ...neutralsFor(mode), accent: mode === 'light' ? darken(hex, 0.62) : hex, mono: font.mono, monoMedium: font.monoMedium }
 }
 
 export const Colors = {

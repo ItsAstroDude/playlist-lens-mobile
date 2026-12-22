@@ -27,8 +27,10 @@ export function readCachedAnalyses(): PlaylistAnalysis[] {
       const raw = storage.getString(key)
       if (!raw) continue
       try {
-        const { data, ts } = JSON.parse(raw)
-        if (data && Date.now() - ts < CACHE_TTL) {
+        // However old: a saved analysis still says what you like. (2.0.58: a day-old one was
+        // skipped, so the taste page went empty until you opened a lens again.)
+        const { data } = JSON.parse(raw)
+        if (data) {
           // Self-heal: anything in `analysis:*` that isn't a real analysis (the
           // v1.3 raw-tracks poisoning) crashed aggregate() → taste gray-screen.
           if (isPlaylistAnalysis(data)) out.push(data)

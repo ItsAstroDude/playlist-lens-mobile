@@ -99,6 +99,22 @@ export function addManyToCart(items: QueueItem[]): number {
   return added
 }
 
+/** A random few that aren't queued yet ("+ 10 songs" on a playlist), in the playlist's order. */
+export function pickSome(items: QueueItem[], n: number, rand: () => number = Math.random): QueueItem[] {
+  const queued = new Set(read().map(i => i.uri))
+  const seen = new Set<string>()
+  const open = items.map((it, i) => ({ it, i })).filter(({ it }) => {
+    if (!isItem(it) || queued.has(it.uri) || seen.has(it.uri)) return false
+    seen.add(it.uri)
+    return true
+  })
+  for (let i = open.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [open[i], open[j]] = [open[j], open[i]]
+  }
+  return open.slice(0, n).sort((a, b) => a.i - b.i).map(o => o.it)
+}
+
 export function removeFromCart(uri: string): void {
   const cart = read()
   const next = cart.filter(i => i.uri !== uri)

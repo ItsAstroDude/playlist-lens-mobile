@@ -19,6 +19,35 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.58',
+    name:    'New faces',
+    date:    '2026-12-22',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'Compare gives two playlists a match score, with the artists and songs that are in both. Tap ＋ on a shared song to queue it.',
+          'Queue: “+ 10 songs” under any playlist lines up ten random songs in one tap.',
+          'Appearance has its own page in Settings, with a live preview of your look before you restart.',
+        ],
+      },
+      {
+        label: 'Improved',
+        items: [
+          'Taste opens with your top artists as a collage and your vibe across it, and every top artist has a photo.',
+          'Rewind opens with one big card: your time over your top artist’s photo, with the story to play. Top lists show five, with the rest a tap away.',
+          'Rewind’s back button is top left, like everywhere else.',
+        ],
+      },
+      {
+        label: 'Fixed',
+        items: [
+          'Your taste no longer goes empty when you haven’t opened a lens for a day.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.57',
     name:    'Lights out',
     date:    '2026-12-22',

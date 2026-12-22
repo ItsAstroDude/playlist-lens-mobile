@@ -165,3 +165,13 @@ describe('aggregate', () => {
     expect(() => aggregate([a])).not.toThrow()
   })
 })
+
+describe('readCachedAnalyses', () => {
+  it('keeps a saved analysis however old, so the taste page never goes empty', () => {
+    const { storage } = require('../utils/cache')
+    const { readCachedAnalyses } = require('../hooks/useTasteProfile')
+    storage.set('analysis:old', JSON.stringify({ data: makeAnalysis({ playlistId: 'old' }), ts: Date.now() - 30 * 86_400_000 }))
+    expect(readCachedAnalyses().map((a: PlaylistAnalysis) => a.playlistId)).toContain('old')
+    storage.remove('analysis:old')
+  })
+})

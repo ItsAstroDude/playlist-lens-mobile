@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking, ScrollView,
+  View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking, ScrollView, Pressable,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withDelay, withTiming } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
+import { LinearGradient } from 'expo-linear-gradient'
+import { useIsCover } from '@/hooks/useScreen'
+import { AccentOnDark, Colors, FontFamily, FontSize, Spacing, Radius, Type, alpha } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { useWrapped } from '@/hooks/useWrapped'
 import { fmtHours, fmtMinutesShort, type WrappedStats, type StreamRow } from '@/utils/wrapped'
@@ -18,7 +20,7 @@ import { newToYouAsync, onThisDay, streaksAsync, milestonesAsync, type NewToYou,
 import { NewToYouCard, OnThisDayCard, StreaksCard, MilestonesCard } from '@/components/stats/Highlights'
 import { CalendarHeatmap } from '@/components/stats/CalendarHeatmap'
 import { trackingEnrolled } from '@/utils/tracking'
-import { Chip, Stat, EmptyState as DSEmptyState, ListRow, Card, TabHeader, RankRow, IconButton, ArtThumb, BackButton } from '@/components/ui'
+import { Chip, Stat, EmptyState as DSEmptyState, ListRow, Card, TabHeader, RankRow, IconButton, ArtThumb, ArtTile, BackButton } from '@/components/ui'
 import { LiquidBackground } from '@/components/motion/LiquidBackground'
 import { WrappedItemSheet, type WrappedSelection } from '@/components/wrapped/WrappedItemSheet'
 import { artistHref, songHref } from '@/utils/itemStats'
@@ -35,7 +37,7 @@ import { Bubble } from '@/components/motion/Bubble'
 const PRIVACY_URL = 'https://www.spotify.com/account/privacy/'
 
 type Block =
-  | { t: 'hero'; ms: number; since: string }
+  | { t: 'hero'; ms: number; since: string; artist?: string }
   | { t: 'pills'; streams: number; artists: number; tracks: number }
   | { t: 'list'; key: string; title: string; kind: ArtKind; color: string; rows: Row[] }
   | { t: 'clock'; clock: number[] }
@@ -50,12 +52,11 @@ type Block =
   | { t: 'manage' }
   | { t: 'importCta' }
   // ── Period views (v1.8): this week / month / year from the play buffer ──
-  | { t: 'pHero'; kind: SummaryKind; title: string; ms: number; delta: number | null }
+  | { t: 'pHero'; kind: SummaryKind; title: string; ms: number; delta: number | null; artist?: string }
   | { t: 'pTiles'; plays: number; playsDelta: number | null; artists: number; tracks: number }
   | { t: 'pBars'; kind: SummaryKind; buckets: number[]; labels: string[]; current: number }
   | { t: 'pEmpty'; kind: SummaryKind; tracked: boolean }
   | { t: 'pCta' }
-  | { t: 'pStory'; kind: SummaryKind | 'all' }
 
 interface Row { name: string; sub?: string; value: string; frac: number; sel: WrappedSelection; add?: QueueItem }
 
@@ -135,10 +136,9 @@ function buildBlocks(stats: WrappedStats, imported: boolean, years: number[], ex
   }))
 
   const blocks: Block[] = [
-    { t: 'hero', ms: stats.totalMs, since },
+    { t: 'hero', ms: stats.totalMs, since, artist: stats.topArtists[0]?.name },
     { t: 'pills', streams: stats.totalStreams, artists: stats.uniqueArtists, tracks: stats.uniqueTracks },
   ]
-  blocks.push({ t: 'pStory', kind: 'all' })
   if (extra.streaks?.longest) blocks.push({ t: 'streaks', s: extra.streaks })
   if (extra.miles && (extra.miles.reached.length || extra.miles.next.length)) blocks.push({ t: 'miles', m: extra.miles })
   if (artistRows.length) blocks.push({ t: 'list', key: 'artists', title: 'TOP ARTISTS · BY TIME', kind: 'artist', color: Colors.greenPrimary, rows: artistRows })
@@ -170,13 +170,12 @@ const fmtPeriod = (kind: SummaryKind, ms: number) => (kind === 'year' ? fmtHours
 function buildPeriodBlocks(c: PeriodComparison, tracked: boolean, now: Date, extra: { fresh?: NewToYou; otd?: OnThisDayYear[] }): Block[] {
   const s = c.current
   const kind = s.kind
-  const blocks: Block[] = [{ t: 'pHero', kind, title: periodTitle(s), ms: s.ms, delta: c.deltaMs }]
+  const blocks: Block[] = [{ t: 'pHero', kind, title: periodTitle(s), ms: s.ms, delta: c.deltaMs, artist: s.plays ? s.topArtists[0]?.name : undefined }]
   if (!s.plays) {
     blocks.push({ t: 'pEmpty', kind, tracked })
     return blocks
   }
   const today = currentBucket(kind, now)
-  blocks.push({ t: 'pStory', kind })
   blocks.push({ t: 'pTiles', plays: s.plays, playsDelta: c.deltaPlays, artists: s.artists, tracks: s.tracks })
   blocks.push({ t: 'pBars', kind, buckets: s.buckets, labels: bucketLabels(s), current: today })
   if (kind === 'year') blocks.push({ t: 'heat', years: [new Date(s.start).getFullYear()] })
@@ -226,6 +225,73 @@ const Bars = React.memo(function Bars({ buckets, labels, current, kind }: { buck
     </Card>
   )
 })
+
+/** Opens the period's story. */
+const openStory = (kind: Mode) => { haptic.medium(); router.push(`/story?kind=${kind}`) }
+
+/**
+ * The one big card (2.0.58): your time, over your top artist's photo, with the story to
+ * play. The rest of the page sits quieter under it. Words over a photo: fixed colours,
+ * dark in every theme.
+ */
+function Hero({ kicker, value, line, artist, story, onStory }: {
+  kicker: string; value: string; line: string; artist?: string; story: string; onStory?: () => void
+}) {
+  const cover = useIsCover()
+  return (
+    <View style={[styles.hero, { height: cover ? 210 : 280 }, !artist && styles.heroPlain]}>
+      {artist ? (
+        <>
+          <ArtTile kind="artist" name={artist} size={280} letter={false} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['rgba(8,6,14,0.45)', 'rgba(8,6,14,0.1)', 'rgba(8,6,14,0.9)']} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
+        </>
+      ) : null}
+      <View style={styles.heroTop}>
+        <Text style={styles.heroKicker}>{kicker}</Text>
+        {artist ? (
+          <Pressable onPress={() => { haptic.light(); router.push(artistHref(artist)) }} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Your top artist: ${artist}`}>
+            <Text style={styles.heroArtist} numberOfLines={1}>#1 {artist}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <View>
+        <RollingNumber value={value} style={styles.heroValue} />
+        <Text style={styles.heroLine}>{line}</Text>
+        {onStory && (
+          <Pressable onPress={onStory} style={({ pressed }) => [styles.storyBtn, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityHint="As a story, with a card to share">
+            <Icon name="play" size={15} color="#0d0b14" />
+            <Text style={styles.storyText}>{story}</Text>
+          </Pressable>
+        )}
+      </View>
+    </View>
+  )
+}
+
+const TOP_SHOWN = 5
+/** A top list: five rows, the rest behind "Show all". */
+function TopList({ item, onSelect }: { item: Extract<Block, { t: 'list' }>; onSelect: (s: WrappedSelection) => void }) {
+  const [all, setAll] = useState(false)
+  const rows = all ? item.rows : item.rows.slice(0, TOP_SHOWN)
+  return (
+    <View style={styles.card}>
+      <View style={styles.cardSpecular} />
+      <Text style={styles.sectionLabel}>{item.title}</Text>
+      {rows.map((r, i) => (
+        <RackFocus key={r.name + i} index={Math.min(i, 8)} step={70} settle>
+          <RankRow rank={i + 1} name={r.name} sub={r.sub} value={r.value} frac={r.frac} color={item.color} onPress={() => onSelect(r.sel)}
+            leading={<ArtThumb kind={item.kind} name={r.name} artist={item.kind === 'artist' ? undefined : r.sub} />}
+            trailing={r.add ? <AddToQueueButton item={r.add} /> : undefined} />
+        </RackFocus>
+      ))}
+      {item.rows.length > TOP_SHOWN && (
+        <Pressable onPress={() => { haptic.light(); setAll(v => !v) }} hitSlop={8} style={styles.moreBtn} accessibilityRole="button">
+          <Text style={styles.moreText}>{all ? 'Show fewer' : `Show all ${item.rows.length}`}</Text>
+        </Pressable>
+      )}
+    </View>
+  )
+}
 
 // ─── Screen ───────────────────────────────────────────────────────────────────
 export default function WrappedTab() {
@@ -322,11 +388,8 @@ export default function WrappedTab() {
     switch (item.t) {
       case 'hero':
         return (
-          <View style={styles.heroCard}>
-            <View style={styles.cardSpecular} />
-            <Text style={styles.heroValue}>{fmtHours(item.ms)}</Text>
-            <Text style={styles.heroSub}>of listening since {item.since}</Text>
-          </View>
+          <Hero kicker={`Since ${item.since}`} value={fmtHours(item.ms)} line="of listening, all in all" artist={item.artist}
+            story="Play your story" onStory={() => openStory('all')} />
         )
       case 'pills':
         return (
@@ -337,19 +400,7 @@ export default function WrappedTab() {
           </View>
         )
       case 'list':
-        return (
-          <View style={styles.card}>
-            <View style={styles.cardSpecular} />
-            <Text style={styles.sectionLabel}>{item.title}</Text>
-            {item.rows.map((r, i) => (
-              <RackFocus key={r.name + i} index={Math.min(i, 8)} step={70} settle>
-                <RankRow rank={i + 1} name={r.name} sub={r.sub} value={r.value} frac={r.frac} color={item.color} onPress={() => onSelect(r.sel)}
-                  leading={<ArtThumb kind={item.kind} name={r.name} artist={item.kind === 'artist' ? undefined : r.sub} />}
-                  trailing={r.add ? <AddToQueueButton item={r.add} /> : undefined} />
-              </RackFocus>
-            ))}
-          </View>
-        )
+        return <TopList item={item} onSelect={onSelect} />
       case 'clock':
         return <Clock clock={item.clock} />
       case 'weekdays':
@@ -373,37 +424,25 @@ export default function WrappedTab() {
         )
       case 'pHero':
         return (
-          <Card tone="accent" padded style={styles.block}>
-            <Text style={styles.sectionLabel}>{item.title}</Text>
-            <RollingNumber value={fmtPeriod(item.kind, item.ms)} style={styles.pHeroValue} containerStyle={{ marginTop: Spacing.xs }} />
-            <Text style={Type.caption}>
-              {item.delta === null
-                ? `listened this ${PERIOD_WORD[item.kind]}`
-                : `${item.delta >= 0 ? '+' : ''}${item.delta}% vs last ${PERIOD_WORD[item.kind]} at this point`}
-            </Text>
-          </Card>
-        )
-      case 'pStory':
-        return (
-          <Card tone="accent" style={styles.block}>
-            <ListRow icon="play" label={item.kind === 'all' ? 'Play your story: all time' : `Play your ${PERIOD_WORD[item.kind]}`}
-              hint={item.kind === 'all' ? 'Every year, as a story: your top artists, your biggest year, a card to share' : 'As a story: top artists and songs, your biggest day, a card to share'}
-              onPress={() => { haptic.medium(); router.push(`/story?kind=${item.kind}`) }} last />
-          </Card>
+          <Hero kicker={item.title} value={fmtPeriod(item.kind, item.ms)} artist={item.artist}
+            line={item.delta === null
+              ? `listened this ${PERIOD_WORD[item.kind]}`
+              : `${item.delta >= 0 ? '+' : ''}${item.delta}% vs last ${PERIOD_WORD[item.kind]} at this point`}
+            story={`Play your ${PERIOD_WORD[item.kind]}`} onStory={item.artist ? () => openStory(item.kind) : undefined} />
         )
       case 'pTiles':
         // 2.0 Liquid: the headline numbers float as glass bubbles
         return (
           <View style={[styles.block, styles.bubbles]} accessible accessibilityLabel={`${item.plays} plays, ${item.artists} artists, ${item.tracks} tracks`}>
-            <Bubble size={148} color={alpha(Colors.greenPrimary, 0.32)} style={{ left: 4, top: 14 }} phase={0}>
+            <Bubble size={118} color={alpha(Colors.greenPrimary, 0.32)} style={{ left: 0, top: 6 }} phase={0}>
               <RollingNumber value={item.plays.toLocaleString()} style={styles.bubbleNum} />
               <Text style={styles.bubbleLabel}>plays{item.playsDelta !== null ? ` · ${item.playsDelta >= 0 ? '+' : ''}${item.playsDelta}%` : ''}</Text>
             </Bubble>
-            <Bubble size={116} color={alpha(Colors.lavender, 0.3)} style={{ right: 6, top: 0 }} delay={140} phase={1}>
+            <Bubble size={100} color={alpha(Colors.lavender, 0.3)} style={{ left: '37%', top: 0 }} delay={140} phase={1}>
               <RollingNumber value={item.artists.toLocaleString()} style={styles.bubbleNum} />
               <Text style={styles.bubbleLabel}>artists</Text>
             </Bubble>
-            <Bubble size={104} color={alpha(Colors.pink, 0.3)} style={{ right: 70, top: 112 }} delay={280} phase={2}>
+            <Bubble size={96} color={alpha(Colors.pink, 0.3)} style={{ right: 0, top: 26 }} delay={280} phase={2}>
               <RollingNumber value={item.tracks.toLocaleString()} style={styles.bubbleNum} />
               <Text style={styles.bubbleLabel}>tracks</Text>
             </Bubble>
@@ -485,16 +524,17 @@ export default function WrappedTab() {
 
   return (
     <View style={styles.container}>
-      {/* Its own page now (Labs › Wrapped), so it brings the background the tabs share. */}
+      {/* Its own page now (Play › Rewind), so it brings the background the tabs share. */}
       <LiquidBackground />
 
       <SafeAreaView style={styles.safe} edges={['top']}>
         <TabHeader
           title={mode === 'all' ? 'all time' : `your ${PERIOD_WORD[mode]}`}
           subtitle={subtitle}
+          leading={<BackButton />}
+          settings={false}
           titleRight={
             <>
-              <BackButton />
               <IconButton icon="time-outline" label="History: every play, searchable, by day" onPress={() => router.push('/history')} />
               <IconButton icon="albums-outline" label="Recaps: past weeks, months, seasons and years" onPress={() => router.push('/recaps')} />
             </>
@@ -582,8 +622,8 @@ function EmptyState({ onImport }: { onImport: () => void }) {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  bubbles:     { height: 226, position: 'relative' },
-  bubbleNum:   { fontFamily: FontFamily.syneBold, fontSize: 24, color: Colors.text, letterSpacing: -0.8 },
+  bubbles:     { height: 128, position: 'relative' },
+  bubbleNum:   { fontFamily: FontFamily.syneBold, fontSize: 20, color: Colors.text, letterSpacing: -0.8 },
   bubbleLabel: { ...Type.caption, fontSize: FontSize.xs, color: Colors.textSecondary, textAlign: 'center' },
   container: { flex: 1, backgroundColor: 'transparent' },
   safe: { flex: 1, zIndex: 1 },
@@ -593,14 +633,27 @@ const styles = StyleSheet.create({
   modes: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md, flexWrap: 'wrap' },
   block: { marginBottom: Spacing.md },
   tiles: { flexDirection: 'row', gap: Spacing.md },
-  pHeroValue: { fontFamily: FontFamily.syneBold, fontSize: FontSize['4xl'], color: Colors.greenPrimary, letterSpacing: -2 },
   fillPct: { fontFamily: FontFamily.syneBold, fontSize: 34, color: '#ffffff', letterSpacing: -1 },
   bucketLabels: { flexDirection: 'row', gap: 2, marginTop: 4 },
   bucketLabel: { flex: 1, textAlign: 'center' },
 
-  heroCard: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.lg, overflow: 'hidden', paddingVertical: Spacing.xl, alignItems: 'center', gap: 2, marginBottom: Spacing.md },
-  heroValue: { fontFamily: FontFamily.syneBold, fontSize: FontSize['4xl'], color: Colors.greenPrimary, letterSpacing: -2 },
-  heroSub: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted },
+  hero: {
+    borderRadius: Radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: '#131315',
+    padding: Spacing.lg, justifyContent: 'space-between', marginBottom: Spacing.lg,
+  },
+  heroPlain:  { height: 150, backgroundColor: '#17171b' },
+  heroTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.md },
+  heroKicker: { ...Type.overline, color: '#fff' },
+  heroArtist: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#fff', maxWidth: 170, textAlign: 'right' },
+  heroValue:  { fontFamily: FontFamily.syneBold, fontSize: 60, lineHeight: 66, color: AccentOnDark, letterSpacing: -2.5 },
+  heroLine:   { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: 'rgba(255,255,255,0.85)' },
+  storyBtn: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: Spacing.sm, marginTop: Spacing.md,
+    backgroundColor: '#fff', borderRadius: Radius.full, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.sm + 2,
+  },
+  storyText:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: '#0d0b14' },
+  moreBtn:    { alignSelf: 'center', paddingVertical: Spacing.xs },
+  moreText:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.greenPrimary },
 
   statRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
   statPill: { flex: 1, backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.md, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.sm, alignItems: 'center', gap: 2 },

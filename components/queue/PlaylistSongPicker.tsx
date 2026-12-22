@@ -8,7 +8,9 @@ import { haptic } from '@/constants/animation'
 import { usePlaylists, usePlaylistTracks } from '@/hooks/useSpotify'
 import { AddToQueueButton } from './AddToQueueButton'
 import { TrackRow } from '@/components/ui/TrackRow'
-import { addManyToCart, addAllMessage, cartFull, type QueueItem } from '@/utils/queueCart'
+import { addManyToCart, addAllMessage, cartFull, pickSome, type QueueItem } from '@/utils/queueCart'
+import { CacheKeys, readCache } from '@/utils/cache'
+import { showToast } from '@/utils/dialog'
 import type { SpotifyPlaylist, SpotifyTrack } from '@/types'
 import { Icon } from '@/components/ui/Icon'
 
@@ -20,38 +22,73 @@ const toItem = (t: SpotifyTrack): QueueItem | null =>
 /**
  * "From your playlists" (v1.5) — a horizontal strip of the user's playlists; tap one
  * to open its tracks and ＋ them (or ＋ all) into the queue cart. Lives on the Queue
- * tab between the cart and the rediscovery shelves.
+ * tab between the cart and the rediscovery shelves. "+ 10 songs" under a cover queues a
+ * random ten in one tap (2.0.58). `lead`: the queue is empty, so this opens the page, big.
  */
-export function PlaylistSongPicker() {
+const QUICK = 10
+export function PlaylistSongPicker({ lead = false }: { lead?: boolean }) {
   const { data: playlists, fetch, status } = usePlaylists()
+  const { fetch: fetchTracks } = usePlaylistTracks()
   const [chosen, setChosen] = useState<SpotifyPlaylist | null>(null)
 
   useEffect(() => { if (!playlists?.length) fetch() }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   const list = playlists ?? []
 
+  // One tap, ten songs. Saved tracks are used however old, so it's instant for any
+  // playlist you've opened before; otherwise they're fetched first.
+  const [busy, setBusy] = useState<string | null>(null)
+  const quickAdd = async (pl: SpotifyPlaylist) => {
+    if (busy) return
+    haptic.light()
+    let tracks = readCache<SpotifyTrack[]>(CacheKeys.playlistTracks(pl.id))?.data ?? null
+    if (!tracks) {
+      setBusy(pl.id)
+      tracks = await fetchTracks(pl.id)
+      setBusy(null)
+    }
+    if (!tracks) { haptic.warning(); showToast(`Couldn’t load “${pl.name}”. Try again in a moment.`, 'alert-circle-outline'); return }
+    const items = tracks.map(toItem).filter(Boolean) as QueueItem[]
+    const some = pickSome(items, QUICK)
+    const n = addManyToCart(some)
+    n ? haptic.success() : haptic.light()
+    showToast(n ? `Added ${n} ${n === 1 ? 'song' : 'songs'} from “${pl.name}”` : addAllMessage(0, items.length, cartFull()), n ? 'checkmark-circle' : 'information-circle-outline')
+  }
+  const size = lead ? 148 : 104
+
   return (
     <View style={styles.card}>
       <View style={styles.cardSpecular} />
-      <Text style={styles.title}>From your playlists</Text>
-      <Text style={styles.sub}>Pull songs straight out of a playlist into your queue</Text>
+      <Text style={styles.title} accessibilityRole="header">{lead ? 'Start with a playlist' : 'From your playlists'}</Text>
+      <Text style={styles.sub}>{lead ? 'Queue ten random songs in one tap, or tap a cover to choose' : 'Ten random songs in one tap, or tap a cover to choose'}</Text>
 
       {list.length ? (
         <FlatList
           horizontal
           data={list}
+          extraData={busy}
           keyExtractor={p => p.id}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.strip}
           renderItem={({ item }) => {
             const thumb = item.images?.[0]?.url
             return (
-              <Pressable style={styles.plCard} onPress={() => { haptic.light(); setChosen(item) }}>
-                {thumb
-                  ? <Image source={{ uri: thumb }} style={styles.plThumb} />
-                  : <View style={[styles.plThumb, styles.plThumbEmpty]}><Icon name="musical-notes" style={styles.plThumbGlyph} /></View>}
-                <Text style={styles.plName} numberOfLines={2}>{item.name}</Text>
-              </Pressable>
+              <View style={{ width: size }}>
+                <Pressable onPress={() => { haptic.light(); setChosen(item) }} accessibilityRole="button" accessibilityLabel={`Choose songs from ${item.name}`}
+                  style={({ pressed }) => pressed && { opacity: 0.8 }}>
+                  {thumb
+                    ? <Image source={{ uri: thumb }} style={[styles.plThumb, { width: size, height: size }]} />
+                    : <View style={[styles.plThumb, styles.plThumbEmpty, { width: size, height: size }]}><Icon name="musical-notes" style={styles.plThumbGlyph} /></View>}
+                  <Text style={styles.plName} numberOfLines={1}>{item.name}</Text>
+                </Pressable>
+                <Pressable onPress={() => quickAdd(item)} disabled={busy !== null} hitSlop={{ top: 4, bottom: 8 }}
+                  style={({ pressed }) => [styles.quick, lead && styles.quickLead, (pressed || (busy !== null && busy !== item.id)) && { opacity: 0.6 }]}
+                  accessibilityRole="button" accessibilityLabel={`Add ${QUICK} songs from ${item.name}`} accessibilityState={{ busy: busy === item.id }}>
+                  {busy === item.id
+                    ? <ActivityIndicator size="small" color={lead ? Colors.background : Colors.greenPrimary} style={styles.quickBusy} />
+                    : <><Icon name="add" size={14} color={lead ? Colors.background : Colors.greenPrimary} /><Text style={[styles.quickText, lead && { color: Colors.background }]}>{QUICK} songs</Text></>}
+                </Pressable>
+              </View>
             )
           }}
         />
@@ -129,9 +166,12 @@ const styles = StyleSheet.create({
   title: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
   sub: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
 
-  strip: { gap: Spacing.sm, paddingTop: Spacing.md },
-  plCard: { width: 92 },
-  plThumb: { width: 92, height: 92, borderRadius: Radius.md, backgroundColor: Colors.glass },
+  strip: { gap: Spacing.md, paddingTop: Spacing.md },
+  quick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, height: 32, marginTop: Spacing.sm, borderRadius: Radius.full, borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.4), backgroundColor: alpha(Colors.greenPrimary, 0.1) },
+  quickLead: { backgroundColor: Colors.greenPrimary, borderColor: Colors.greenPrimary, height: 36 },
+  quickText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.greenPrimary },
+  quickBusy: { transform: [{ scale: 0.8 }] },
+  plThumb: { borderRadius: Radius.md, backgroundColor: Colors.glass },
   plThumbEmpty: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: Colors.glassBorder },
   plThumbGlyph: { fontFamily: FontFamily.mono, fontSize: FontSize.lg, color: Colors.textMuted },
   plName: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary, marginTop: Spacing.xs, lineHeight: FontSize.xs * 1.3 },

@@ -22,13 +22,15 @@ import { SparkTiny, SparkLine, useSparkMode, greetingLine, tapLine, LINE_MS } fr
  * Lowercase title (matches the tab label). Settings is one tap away from every tab.
  * Rises in on mount; still under Reduce motion.
  */
-export function TabHeader({ title, subtitle, actions, titleRight, children, settings = true }: {
+export function TabHeader({ title, subtitle, actions, titleRight, leading, children, settings = true }: {
   title:       string
   subtitle?:   string
   /** Extra items left of the settings button on the wordmark row (badges, buttons). */
   actions?:    React.ReactNode
   /** The screen's own controls (IconButtons, a Done button), left of settings. */
   titleRight?: React.ReactNode
+  /** Before everything, top left: a pushed page's back button. */
+  leading?:    React.ReactNode
   /** Anything under the subtitle — period chips, a search box. */
   children?:   React.ReactNode
   settings?:   boolean
@@ -77,7 +79,8 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
     return (
       <Animated.View style={[styles.wrapCover, enter]}>
         <View style={styles.titleRow}>
-          <Text style={styles.titleCover} accessibilityRole="header" numberOfLines={1}>{title.charAt(0).toUpperCase() + title.slice(1)}</Text>
+          {leading}
+          <Text style={[styles.titleCover, !!leading && { flex: 1 }]} accessibilityRole="header" numberOfLines={1}>{title.charAt(0).toUpperCase() + title.slice(1)}</Text>
           <View style={styles.actions}>
             {titleRight}
             {actions}
@@ -92,6 +95,7 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
   return (
     <Animated.View style={[styles.wrap, enter]}>
       <View style={styles.brandRow}>
+        {leading}
         {mode === 'off' ? (
           <Text maxFontSizeMultiplier={CHROME_FONT_MAX} style={styles.logo} accessibilityRole="header" accessibilityLabel="playlist.lens">
             playlist<Text style={styles.dot}>.</Text>lens
@@ -105,7 +109,7 @@ export function TabHeader({ title, subtitle, actions, titleRight, children, sett
             <Text maxFontSizeMultiplier={CHROME_FONT_MAX} style={styles.logo}>lens</Text>
           </View>
         )}
-        <View style={styles.actions}>
+        <View style={[styles.actions, styles.pushRight]}>
           {titleRight}
           {actions}
           {settings && (
@@ -134,7 +138,7 @@ function greeting(): string {
 
 const styles = StyleSheet.create({
   wrap:     { paddingHorizontal: Spacing.lg, paddingTop: Spacing.sm, paddingBottom: Spacing.lg, gap: 4 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: 36 },
   logo:     { fontFamily: FontFamily.syneBold, fontSize: FontSize.md, color: Colors.textSecondary, letterSpacing: -0.5 },
   greet:    { ...Type.caption, fontSize: 13, color: Colors.textSecondary, marginTop: Spacing.sm },
   dot:      { color: Colors.greenPrimary },
@@ -145,6 +149,7 @@ const styles = StyleSheet.create({
   // Spark takes the greeting and title's place while he talks, so the page never jumps.
   sayRow:   { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   actions:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  pushRight: { marginLeft: 'auto' },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.md },
   title:    { ...Type.title, fontSize: 30, lineHeight: 36, letterSpacing: -1.2, flexShrink: 1 },
   sub:      { ...Type.caption, fontSize: FontSize.xs },
