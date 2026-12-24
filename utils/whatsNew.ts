@@ -19,6 +19,19 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.67',
+    name:    'Lights up',
+    date:    '2026-12-24',
+    sections: [
+      {
+        label: 'New',
+        items: [
+          'Happy holidays: a string of lights hangs across the top of Home. They twinkle slowly (and stay still with Reduce motion on), and come down by themselves after New Year’s Day.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.66',
     name:    'In the song’s colours',
     date:    '2026-12-22',

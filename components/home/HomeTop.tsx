@@ -14,6 +14,7 @@ import { useTastePreview } from '@/utils/tastePreview'
 import { allTimeAsync } from '@/utils/stats'
 import { erasAsync } from '@/utils/eras'
 import { readMoment } from '@/utils/homeMoment'
+import { FestiveLights } from '@/components/home/FestiveLights'
 
 /**
  * The top of Home (2.0.61): the one thing worth opening right now, a line about you, and
@@ -38,6 +39,7 @@ export const HomeTop = React.memo(function HomeTop() {
 
   return (
     <View style={styles.wrap}>
+      <FestiveLights />
       <View style={styles.card}>
       <HeroCard kicker={m.kicker} value={m.value} words={m.words} line={m.line} artist={m.photo} top={m.top}
         button={m.button} icon={m.icon} onPress={m.href ? () => { haptic.medium(); router.push(m.href as never) } : undefined}
