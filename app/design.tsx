@@ -61,9 +61,9 @@ export default function DesignGallery() {
 
       <Section label="rows">
         <ListRow icon="sparkles-outline" label="List row" hint="Icon tile, label, hint, chevron when tappable" onPress={() => {}} />
-        <ListRow icon="layers-outline" tint="sky" label="With a value" value="1.7.1" />
-        <ListRow icon="checkmark-done-outline" tint="violet" label="Confirmation" value="Cleared" valueTone="ok" />
-        <ToggleRow icon="pulse" tint="pink" label="Toggle row" hint="Switches live here" value={on} onValueChange={setOn} />
+        <ListRow icon="layers-outline" label="With a value" value="1.7.1" />
+        <ListRow icon="checkmark-done-outline" label="Confirmation" value="Cleared" valueTone="ok" />
+        <ToggleRow icon="pulse" label="Toggle row" hint="Switches live here" value={on} onValueChange={setOn} />
         <ListRow icon="log-out-outline" label="Danger row" danger onPress={() => {}} last />
       </Section>
 

@@ -171,21 +171,21 @@ function RecapDetail({ period, kind, isKept, isHidden, onShare, onToggleKeep, on
       </Card>
 
       {period.topArtists.length > 0 && (
-        <RankCard title="top artists · by time">
+        <RankCard title="Top artists · by time">
           {period.topArtists.map((a, i) => <RankRow key={a.name + i} rank={i + 1} name={a.name} value={fmtHours(a.ms)} frac={a.ms / maxA} color={Colors.greenPrimary}
             leading={<ArtThumb kind="artist" name={a.name} />}
             onPress={() => { haptic.light(); router.push(artistHref(a.name)) }} />)}
         </RankCard>
       )}
       {period.topTracks.length > 0 && (
-        <RankCard title="top tracks · by plays">
+        <RankCard title="Top tracks · by plays">
           {period.topTracks.map((t, i) => <RankRow key={t.name + i} rank={i + 1} name={t.name} sub={t.artist} value={`${t.plays}×`} frac={t.plays / maxT} color={Colors.pink}
             leading={<ArtThumb kind="track" name={t.name} artist={t.artist} />}
             onPress={t.artist ? () => { haptic.light(); router.push(songHref(t.name, t.artist)) } : undefined} />)}
         </RankCard>
       )}
       {period.topAlbums.length > 0 && (
-        <RankCard title="top albums · by time">
+        <RankCard title="Top albums · by time">
           {period.topAlbums.map((a, i) => <RankRow key={a.name + i} rank={i + 1} name={a.name} value={fmtHours(a.ms)} frac={a.ms / maxL} color={Colors.lavender}
             leading={<ArtThumb kind="album" name={a.name} />} />)}
         </RankCard>

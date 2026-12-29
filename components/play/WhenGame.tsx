@@ -92,7 +92,7 @@ export function WhenGame({ onStart }: { onStart?: () => void }) {
     const of = rounds.length * 200
     return (
       <Card padded>
-        <Text style={g.overline}>{score >= best && score > 0 ? 'NEW BEST' : 'DONE'}</Text>
+        <Text style={g.overline}>{score >= best && score > 0 ? 'New best' : 'Done'}</Text>
         <Text style={g.bigScore}>{score}</Text>
         <Text style={g.rules}>out of {of}. {whenVerdict(score, of)}</Text>
         <Button label="Play again" icon="refresh" onPress={start} />
@@ -103,7 +103,7 @@ export function WhenGame({ onStart }: { onStart?: () => void }) {
 
   return (
     <View style={{ gap: Spacing.md }}>
-      <ScoreLine left={`ROUND ${i + 1} OF ${rounds.length}`} right={`${score} pts`} />
+      <ScoreLine left={`Round ${i + 1} of ${rounds.length}`} right={`${score} pts`} />
       <View style={[g.panel, styles.song]}>
         <ArtThumb kind="track" name={r.name} artist={r.artist} size={88} />
         <View style={{ flex: 1, minWidth: 0 }}>

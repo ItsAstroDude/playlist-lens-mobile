@@ -85,7 +85,7 @@ export default function QueueTab() {
             <>
               <Card padded>
                 <View style={styles.cardHead}>
-                  <Text style={Type.overline}>your queue · {count}</Text>
+                  <Text style={Type.overline}>Your queue · {count}</Text>
                   <Chip label="Clear" icon="trash-outline" onPress={confirmClear} />
                 </View>
                 <Button label={`Start queue · ${count}`} icon="play" onPress={() => emitOpenStartQueue()} style={styles.start} />

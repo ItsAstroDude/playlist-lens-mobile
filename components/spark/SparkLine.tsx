@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(21,25,38,0.72)',
     borderColor: 'rgba(255,194,61,0.28)', borderWidth: 1,
     borderRadius: 16, borderTopLeftRadius: 6,
-    paddingHorizontal: 12, paddingVertical: 7,
+    paddingHorizontal: 12, paddingVertical: 8,
   },
   text:   { fontFamily: 'Outfit_500Medium', fontSize: 13, lineHeight: 18, color: SPARK.cream },
 })

@@ -7,7 +7,7 @@ import Animated, {
   runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated'
 import { useMotionReduced } from '@/components/motion'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { pokeNowPlaying } from '@/hooks/useNowPlaying'
 import { skipNext, classifyPlaybackError, transportErrorMessage } from '@/utils/playback'
@@ -101,7 +101,7 @@ export function UpNextTop({ m, state, W, height, padTop, skipFirst, onContentH }
         ))}
       </View>
       <View style={styles.titleBlock}>
-        <Text style={styles.overline}>{m.playing ? 'NOW PLAYING' : 'PAUSED'} · {fmtClock(m.liveMs)} / {fmtClock(m.dur)}</Text>
+        <Text style={styles.overline}>{m.playing ? 'Now playing' : 'Paused'} · {fmtClock(m.liveMs)} / {fmtClock(m.dur)}</Text>
         <Text style={styles.title} numberOfLines={2}>{m.item?.name}</Text>
         {!!m.item?.artists?.length && <Text style={styles.artist} numberOfLines={1}>{m.item.artists.join(', ')}</Text>}
       </View>
@@ -219,7 +219,7 @@ export function DeckCard({ deck, cardStyle, gesture, compact, artSize }: {
           accessible accessibilityLabel={deck.dropped
             ? `Dropped: ${t.name} by ${t.artists.join(', ')}, skipped when it starts. Swipe right to keep it after all, left to leave it dropped.`
             : `Up next: ${t.name} by ${t.artists.join(', ')}, ${inLabel(deck.at)}. Swipe left to drop it, right to keep it, up to play it now.`}>
-          {compact && <Text style={[styles.overline, { color: Colors.pink }]}>UP NEXT</Text>}
+          {compact && <Text style={[styles.overline, { color: Colors.pink }]}>Up next</Text>}
           {t.image ? <Image source={{ uri: t.image }} style={{ width: art, height: art, borderRadius: Radius.lg }} contentFit="cover" />
                    : <View style={[{ width: art, height: art, borderRadius: Radius.lg }, styles.artEmpty]} />}
           <View style={compact ? styles.cardTextCompact : styles.cardText}>
@@ -295,7 +295,7 @@ export function SongAbout({ m, again }: { m: Model; again?: () => void }) {
   return (
     <View style={[styles.card, styles.about]} accessible
       accessibilityLabel={`About this song: ${headline}. ${chips.map(c => `${c.v} ${c.l}`).join(', ')}`}>
-      <Text style={[styles.overline, { color: Colors.pink }]}>ABOUT THIS SONG</Text>
+      <Text style={[styles.overline, { color: Colors.pink }]}>About this song</Text>
       <Text style={styles.aboutHead} numberOfLines={1}>{headline}</Text>
       {chips.length > 0 && <FactChips chips={chips} />}
       {again && <AgainLink again={again} />}
@@ -359,7 +359,7 @@ function NowInfo({ m, open, again, chart = true, onDetailH, onRowH }: {
         <View style={styles.detail} onLayout={e => { h.value = e.nativeEvent.layout.height; onDetailH?.(e.nativeEvent.layout.height) }}
           accessible={open} accessibilityElementsHidden={!open} importantForAccessibility={open ? 'yes' : 'no-hide-descendants'}
           accessibilityLabel={`End of the queue. ${facts.headline}. ${facts.chips.map(c => `${c.v} ${c.l}`).join(', ')}`}>
-          <Text style={[styles.overline, { color: Colors.pink }]}>THAT'S THE QUEUE · ABOUT THIS SONG</Text>
+          <Text style={[styles.overline, { color: Colors.pink }]}>That’s the queue · about this song</Text>
           <Text style={styles.aboutHead} numberOfLines={1}>{facts.headline}</Text>
           {facts.chips.length > 0 && <FactChips chips={facts.chips} />}
           {depth && <SongYear depth={depth} artist={m.item?.artists?.[0] ?? ''} chart={chart} />}
@@ -388,7 +388,7 @@ function SongYear({ depth, artist, chart }: { depth: SongDepth; artist: string; 
     <View style={styles.year}>
       {any && (
         <View>
-          <Text style={styles.yearLabel}>YOUR LAST 12 MONTHS WITH IT</Text>
+          <Text style={styles.yearLabel}>Your last 12 months with it</Text>
           <View style={styles.yearBars} accessible
             accessibilityLabel={`Plays by month, the last 12 months: ${depth.months.join(', ')}`}>
             {depth.months.map((n, i) => (
@@ -500,7 +500,7 @@ export function UpNextStrip({ m, state, refresh, W, height, padBottom, roomy = t
   return (
     <View style={[styles.flat, { height, paddingBottom: padBottom }]}>
       <View style={styles.headRow}>
-        {!done && <Text style={styles.overline}>{deck.card ? `UP NEXT${deck.total ? ` · ${deck.total - deck.count + 1} OF ${deck.total}` : ''}` : 'UP NEXT'}</Text>}
+        {!done && <Text style={styles.overline}>{deck.card ? `Up next${deck.total ? ` · ${deck.total - deck.count + 1} of ${deck.total}` : ''}` : 'Up next'}</Text>}
         {!!deck.card && <Text style={styles.hint}>swipe the card ← drop · keep →</Text>}
       </View>
       <Animated.View style={[styles.cardArea, cardArea]} pointerEvents={done ? 'none' : 'auto'}>
@@ -533,10 +533,10 @@ const styles = liveStyles(() => StyleSheet.create({
   infoArt:    { width: 44, height: 44, borderRadius: Radius.md },
   infoText:   { flex: 1, minWidth: 0 },
   infoTitle:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
-  badge:      { paddingHorizontal: Spacing.sm + 2, paddingVertical: 5, borderRadius: Radius.full, borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.35), backgroundColor: alpha(Colors.greenPrimary, 0.08) },
+  badge:      { paddingHorizontal: Spacing.sm + 2, paddingVertical: 4, borderRadius: Radius.full, borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.35), backgroundColor: alpha(Colors.greenPrimary, 0.08) },
   badgeText:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.greenPrimary },
   year:       { gap: Spacing.md, marginTop: Spacing.xs },
-  yearLabel:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1.5, color: Colors.textMuted, marginBottom: 6 },
+  yearLabel:  { ...Type.overline, marginBottom: 6 },
   yearBars:   { flexDirection: 'row', alignItems: 'flex-end', gap: 5, height: 65 },
   yearCol:    { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
   yearBar:    { width: '100%', borderRadius: 3, backgroundColor: Colors.greenPrimary },
@@ -558,7 +558,7 @@ const styles = liveStyles(() => StyleSheet.create({
   rowArt:     { borderRadius: Radius.lg },
   rowArtNext: { borderWidth: 2, borderColor: alpha(Colors.pink, 0.8) },
   titleBlock: { paddingRight: Spacing.xl },
-  overline:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
+  overline:   { ...Type.overline },
   title:      { fontFamily: FontFamily.syneBold, fontSize: 24, letterSpacing: -0.5, lineHeight: 28, color: Colors.text, marginTop: 4 },
   artist:     { fontFamily: FontFamily.mono, fontSize: FontSize.base, color: Colors.textSecondary, marginTop: 4 },
 

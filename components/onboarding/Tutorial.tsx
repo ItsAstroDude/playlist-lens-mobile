@@ -221,7 +221,7 @@ export function Tutorial({ onDone }: { onDone: () => void }) {
       {/* Spotlight ring around the cut-out */}
       <Animated.View
         pointerEvents="none"
-        style={[styles.ring, { borderColor: step.tint, shadowColor: step.tint }, ringStyle]}
+        style={[styles.ring, { borderColor: step.tint }, ringStyle]}
       />
 
       {/* Caption card */}
@@ -280,10 +280,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: HOLE_RADIUS,
     borderWidth: 2,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 16,
-    elevation: 0,
   },
 
   cardWrap: { position: 'absolute', left: Spacing.xl, right: Spacing.xl },

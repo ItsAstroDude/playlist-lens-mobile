@@ -58,7 +58,7 @@ export default function ErrorsScreen() {
             {items.map((e, i) => (
               <View key={`${e.at}${i}`}>
                 <ListRow
-                  icon={e.fatal ? 'warning-outline' : 'bug-outline'} tint={e.fatal ? 'pink' : 'amber'}
+                  icon={e.fatal ? 'warning-outline' : 'bug-outline'}
                   label={e.message.split('\n')[0]}
                   hint={[new Date(e.at).toLocaleString(), e.screen, e.version && `v${e.version}`].filter(Boolean).join(' · ')}
                   onPress={() => setOpen(open === i ? null : i)}

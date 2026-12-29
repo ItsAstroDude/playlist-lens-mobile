@@ -171,7 +171,7 @@ export default function TabLayout() {
 const styles = liveStyles(() => StyleSheet.create({
   flex: { flex: 1 },
   gestureZone: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 14, alignItems: 'center' },
-  dotsRow:     { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  dotsRow:     { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: alpha(Colors.text, 0.28) },
   dotActive:   { width: 18, backgroundColor: Colors.greenPrimary },
   coverStrip:  { position: 'absolute', flexDirection: 'row', gap: 4, padding: 4, borderRadius: 24, overflow: 'hidden',

@@ -140,7 +140,7 @@ export function CoverPlayer({ np, open, onClose }: { np: NowPlaying | null; open
           accessibilityLabel={`${fmtClock(liveMs)} of ${fmtClock(dur)}`}>
           <View style={styles.track}>
             <View style={[styles.fill, { width: `${pct * 100}%`, backgroundColor: tint }]} />
-            <View style={[styles.thumb, { left: `${pct * 100}%`, backgroundColor: tint, shadowColor: tint }]} />
+            <View style={[styles.thumb, { left: `${pct * 100}%`, backgroundColor: tint, shadowColor: '#000' }]} />
           </View>
           <View style={styles.times}>
             <Text style={styles.time}>{fmtClock(liveMs)}</Text>

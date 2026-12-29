@@ -145,7 +145,7 @@ export function BlindFive({ onStart }: { onStart?: () => void }) {
   if (phase === 'over') {
     return (
       <Card padded>
-        <Text style={g.overline}>{score >= best && score > 0 ? 'NEW BEST' : 'DONE'}</Text>
+        <Text style={g.overline}>{score >= best && score > 0 ? 'New best' : 'Done'}</Text>
         <Text style={g.bigScore}>{score}</Text>
         <Text style={g.rules}>{right} of {rounds.length} right. {blindVerdict(right, rounds.length)}</Text>
         <View style={{ gap: Spacing.sm }}>
@@ -160,7 +160,7 @@ export function BlindFive({ onStart }: { onStart?: () => void }) {
   // ── a round ──
   return (
     <View style={{ gap: Spacing.md }}>
-      <ScoreLine left={`ROUND ${i + 1} OF ${rounds.length}`} right={`${streak > 1 ? `🔥 ${streak} in a row · ` : ''}${score} pts`} />
+      <ScoreLine left={`Round ${i + 1} of ${rounds.length}`} right={`${streak > 1 ? `🔥 ${streak} in a row · ` : ''}${score} pts`} />
       <View style={[g.panel, styles.stage]}>
         {picked
           ? <ArtThumb kind="track" name={r.answer.name} artist={r.answer.artist} size={140} />

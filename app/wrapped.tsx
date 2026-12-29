@@ -80,7 +80,7 @@ const Weekdays = React.memo(function Weekdays({ days }: { days: number[] }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardSpecular} />
-      <Text style={styles.sectionLabel}>BY WEEKDAY</Text>
+      <Text style={styles.sectionLabel}>By weekday</Text>
       <View style={styles.clockRow} accessible accessibilityLabel={`Listening by weekday; busiest is ${WEEKDAY_NAME[peak]}`}>
         {days.map((ms, d) => (
           <View key={d} style={styles.clockCol}>
@@ -103,7 +103,7 @@ const Clock = React.memo(function Clock({ clock }: { clock: number[] }) {
   return (
     <View style={styles.card}>
       <View style={styles.cardSpecular} />
-      <Text style={styles.sectionLabel}>LISTENING CLOCK</Text>
+      <Text style={styles.sectionLabel}>Listening clock</Text>
       <View style={styles.clockRow}>
         {clock.map((ms, h) => (
           <View key={h} style={styles.clockCol}>
@@ -148,9 +148,9 @@ function buildBlocks(stats: WrappedStats, imported: boolean, years: number[], ex
   blocks.push({ t: 'link', key: 'eras', icon: 'hourglass-outline', label: 'Your eras', hint: 'The artists you went through a phase with, and when', path: '/eras' })
   if (extra.streaks?.longest) blocks.push({ t: 'streaks', s: extra.streaks })
   if (extra.miles && (extra.miles.reached.length || extra.miles.next.length)) blocks.push({ t: 'miles', m: extra.miles })
-  if (artistRows.length) blocks.push({ t: 'list', key: 'artists', title: 'TOP ARTISTS · BY TIME', kind: 'artist', color: Colors.greenPrimary, rows: artistRows })
-  if (trackRows.length)  blocks.push({ t: 'list', key: 'tracks',  title: 'TOP SONGS · BY PLAYS', kind: 'track', color: Colors.pink, rows: trackRows })
-  if (albumRows.length)  blocks.push({ t: 'list', key: 'albums',  title: 'TOP ALBUMS · BY TIME', kind: 'album', color: Colors.lavender, rows: albumRows })
+  if (artistRows.length) blocks.push({ t: 'list', key: 'artists', title: 'Top artists · by time', kind: 'artist', color: Colors.greenPrimary, rows: artistRows })
+  if (trackRows.length)  blocks.push({ t: 'list', key: 'tracks',  title: 'Top songs · by plays', kind: 'track', color: Colors.pink, rows: trackRows })
+  if (albumRows.length)  blocks.push({ t: 'list', key: 'albums',  title: 'Top albums · by time', kind: 'album', color: Colors.lavender, rows: albumRows })
   blocks.push({ t: 'clock', clock: stats.clock })
   // WrappedStats keeps weekdays Sunday-first; the chart reads Monday-first.
   if (stats.weekday?.length === 7 && stats.weekday.some(v => v > 0)) {
@@ -192,14 +192,14 @@ function buildPeriodBlocks(c: PeriodComparison, tracked: boolean, now: Date, ext
   const maxA = s.topArtists[0]?.ms || 1
   const maxT = s.topTracks[0]?.plays || 1
   const maxL = s.topAlbums[0]?.ms || 1
-  if (s.topArtists.length) blocks.push({ t: 'list', key: 'p-artists', title: 'TOP ARTISTS', kind: 'artist', color: Colors.greenPrimary,
+  if (s.topArtists.length) blocks.push({ t: 'list', key: 'p-artists', title: 'Top artists', kind: 'artist', color: Colors.greenPrimary,
     rows: s.topArtists.map((a, i) => ({ name: a.name, value: fmtPeriod(kind, a.ms), frac: a.ms / maxA,
       sel: { kind: 'artist', name: a.name, rank: i + 1, ms: a.ms, plays: a.plays, accent: Colors.greenPrimary } })) })
-  if (s.topTracks.length) blocks.push({ t: 'list', key: 'p-tracks', title: 'TOP SONGS', kind: 'track', color: Colors.pink,
+  if (s.topTracks.length) blocks.push({ t: 'list', key: 'p-tracks', title: 'Top songs', kind: 'track', color: Colors.pink,
     rows: s.topTracks.map((t, i) => ({ name: t.name, sub: t.sub, value: `${t.plays}×`, frac: t.plays / maxT,
       sel: { kind: 'track', name: t.name, artist: t.sub ?? '', rank: i + 1, ms: t.ms, plays: t.plays, accent: Colors.pink },
       add: t.uri ? { uri: t.uri, name: t.name, artist: t.sub ?? '' } : undefined })) })
-  if (s.topAlbums.length) blocks.push({ t: 'list', key: 'p-albums', title: 'TOP ALBUMS', kind: 'album', color: Colors.lavender,
+  if (s.topAlbums.length) blocks.push({ t: 'list', key: 'p-albums', title: 'Top albums', kind: 'album', color: Colors.lavender,
     rows: s.topAlbums.map((a, i) => ({ name: a.name, sub: a.sub, value: fmtPeriod(kind, a.ms), frac: a.ms / maxL,
       sel: { kind: 'album', name: a.name, rank: i + 1, ms: a.ms, accent: Colors.lavender } })) })
   // The listening clock for every period; the weekday split where the bars aren't
@@ -217,7 +217,7 @@ const Bars = React.memo(function Bars({ buckets, labels, current, kind }: { buck
   const max = Math.max(...buckets, 1)
   return (
     <Card padded style={styles.block}>
-      <Text style={styles.sectionLabel}>{kind === 'year' ? 'BY MONTH' : 'BY DAY'}</Text>
+      <Text style={styles.sectionLabel}>{kind === 'year' ? 'By month' : 'By day'}</Text>
       <View style={styles.clockRow} accessible accessibilityLabel={`Listening ${kind === 'year' ? 'by month' : 'by day'}`}>
         {buckets.map((ms, i) => (
           <View key={i} style={styles.clockCol}>
@@ -366,9 +366,9 @@ export default function WrappedTab() {
       case 'pills':
         return (
           <View style={styles.statRow}>
-            <Pill label="plays" value={item.streams.toLocaleString()} />
-            <Pill label="artists" value={item.artists.toLocaleString()} />
-            <Pill label="songs"  value={item.tracks.toLocaleString()} />
+            <Pill label="Plays" value={item.streams.toLocaleString()} />
+            <Pill label="Artists" value={item.artists.toLocaleString()} />
+            <Pill label="Songs"  value={item.tracks.toLocaleString()} />
           </View>
         )
       case 'list':
@@ -381,7 +381,7 @@ export default function WrappedTab() {
         return (
           <View style={styles.card}>
             <View style={styles.cardSpecular} />
-            <Text style={styles.sectionLabel}>BY YEAR</Text>
+            <Text style={styles.sectionLabel}>By year</Text>
             {item.rows.map(y => (
               <RankRow key={y.year} name={String(y.year)} sub={y.topArtist} value={fmtHours(y.ms)} frac={y.frac} color={Colors.greenPrimary}
                 onPress={y.topArtist ? () => { haptic.light(); router.push(artistHref(y.topArtist)) } : undefined} />
@@ -622,11 +622,11 @@ const styles = liveStyles(() => StyleSheet.create({
   statRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.md },
   statPill: { flex: 1, backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.md, paddingVertical: Spacing.sm, paddingHorizontal: Spacing.sm, alignItems: 'center', gap: 2 },
   statValue: { fontFamily: FontFamily.display, fontSize: 16, fontWeight: '700', color: Colors.text, letterSpacing: -0.5, alignSelf: 'stretch', textAlign: 'center' },
-  statLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 1 },
+  statLabel: { ...Type.overline },
 
   card: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.lg, overflow: 'hidden', padding: Spacing.lg, gap: Spacing.sm, marginBottom: Spacing.md },
   cardSpecular: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: Colors.glassHighlight },
-  sectionLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2, textTransform: 'uppercase', marginBottom: Spacing.xs },
+  sectionLabel: { ...Type.overline, marginBottom: Spacing.xs },
 
 
   clockRow: { flexDirection: 'row', alignItems: 'flex-end', height: 64, gap: 2 },

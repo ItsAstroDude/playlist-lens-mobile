@@ -78,7 +78,7 @@ describe('cover bento', () => {
     act(() => { layout(r) })
     await act(async () => { await Promise.resolve() })
     expect(r.getByText('PPPP')).toBeTruthy()
-    expect(r.getByText('THIS WEEK')).toBeTruthy()
+    expect(r.getByText('This week')).toBeTruthy()
     r.unmount()
   })
   it('says when nothing is playing', () => {

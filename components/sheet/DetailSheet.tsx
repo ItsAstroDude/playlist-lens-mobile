@@ -17,7 +17,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 import { Ionicons } from '@expo/vector-icons'
-import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, alpha, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { ArtThumb } from '@/components/ui/ArtThumb'
 import { emitOpenStartQueue } from '@/utils/overlayEvents'
@@ -214,7 +214,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
               valence={af.valence} instrumentalness={af.instrumentalness} liveness={af.liveness}
               color={accent} size={112} labels={false} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.tileLabel}>SOUND</Text>
+              <Text style={styles.tileLabel}>Sound</Text>
               <Text style={styles.soundHead} numberOfLines={2}>{data.vibe ?? 'Your mix'}</Text>
               <Text style={styles.tileSub}>energy {Math.round(af.energy * 100)} · dance {Math.round(af.danceability * 100)}</Text>
               <Text style={styles.tileSub}>{Math.round(af.avgTempo)} bpm on average</Text>
@@ -226,7 +226,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
       {artists.length > 0 && (
         <Tile wide>
           <View style={styles.tileHead}>
-            <Text style={styles.tileLabel}>TOP ARTISTS</Text>
+            <Text style={styles.tileLabel}>Top artists</Text>
             <Text style={styles.tileCount}>{data.artistCount.toLocaleString()} in all</Text>
           </View>
           {artists.map((a, i) => (
@@ -254,7 +254,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
       <View style={styles.pair}>
         <Tile>
           <View accessible accessibilityLabel={`Fame ${fame} out of 100, ${fameWord}`}>
-            <Text style={styles.tileLabel}>FAME</Text>
+            <Text style={styles.tileLabel}>Fame</Text>
             <Text style={[styles.tileBig, { color: Colors.warning }]}>{fame}</Text>
             <Text style={styles.tileSub}>{fameWord}</Text>
           </View>
@@ -269,7 +269,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
         </Tile>
         <Tile>
           <View accessible accessibilityLabel={played == null ? 'You played: nothing tracked yet' : `You played ${played}% of it this month`}>
-            <Text style={styles.tileLabel}>YOU PLAYED</Text>
+            <Text style={styles.tileLabel}>You played</Text>
             <Text style={[styles.tileBig, { color: Colors.lavender }]}>{played == null ? '—' : `${played}%`}</Text>
             <Text style={styles.tileSub}>{played == null ? 'turn on tracking to see' : 'of its songs this month'}</Text>
           </View>
@@ -282,7 +282,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
       {data.decades.length > 0 && (
         <Tile wide>
           <View style={styles.tileHead}>
-            <Text style={styles.tileLabel}>ERAS</Text>
+            <Text style={styles.tileLabel}>Eras</Text>
             {topDec && <Text style={styles.tileCount}>{Math.round(100 * topDec.count / decTotal)}% from the {topDec.label}</Text>}
           </View>
           <View style={styles.decBars} accessible
@@ -301,7 +301,7 @@ function Bento({ data, accent, onSelectArtist }: { data: PlaylistAnalysis; accen
       {data.topGenres.length > 0 && (
         <Tile wide>
           <View style={styles.tileHead}>
-            <Text style={styles.tileLabel}>GENRES</Text>
+            <Text style={styles.tileLabel}>Genres</Text>
             <Text style={styles.tileCount}>{data.topGenres.length}</Text>
           </View>
           <View style={styles.genreCloud}>
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl, borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass,
   },
   tileWide: { minHeight: 0 },
-  tileLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
+  tileLabel: { ...Type.overline },
   tileName: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   tileSub:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary, marginTop: 2 },
   tileBig:  { fontFamily: FontFamily.syneBold, fontSize: 34, letterSpacing: -1 },
@@ -392,9 +392,9 @@ const styles = StyleSheet.create({
   decCount: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary },
   tileHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: Spacing.sm },
   tileCount: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textSecondary },
-  artistRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingVertical: 3 },
+  artistRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingVertical: 4 },
   artistRank: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 18, textAlign: 'right' },
-  artistText: { flex: 1, minWidth: 0, gap: 5 },
+  artistText: { flex: 1, minWidth: 0, gap: 4 },
   artistTrack: { height: 3, borderRadius: 2, backgroundColor: Colors.glass, overflow: 'hidden' },
   artistFill: { height: 3, borderRadius: 2, opacity: 0.85 },
   artistCount: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textSecondary, minWidth: 22, textAlign: 'right' },

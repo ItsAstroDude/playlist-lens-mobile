@@ -206,7 +206,7 @@ export default function SwipeTab() {
               onScroll={e => { scrollY.value = e.nativeEvent.contentOffset.y }}
               scrollEventThrottle={16}
               ListHeaderComponent={
-                <Text style={[Type.overline, styles.pickHint]}>pick a playlist to clean up</Text>
+                <Text style={[Type.overline, styles.pickHint]}>Pick a playlist to clean up</Text>
               }
               ListEmptyComponent={
                 plStatus === 'loading' || plStatus === 'idle'

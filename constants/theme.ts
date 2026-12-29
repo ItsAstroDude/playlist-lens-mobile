@@ -285,7 +285,7 @@ export const Type = {
   body:     { fontFamily: FontFamily.mono,       fontSize: FontSize.base,   lineHeight: FontSize.base * 1.5, color: Colors.text },
   label:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base,   color: Colors.text },
   caption:  { fontFamily: FontFamily.mono,       fontSize: FontSize.xs,     lineHeight: FontSize.xs * 1.45, color: Colors.textMuted },
-  overline: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs,     letterSpacing: 1.5, textTransform: 'uppercase' as const, color: Colors.textMuted },
+  overline: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted },
 } as const
 
 export const LineHeight = {

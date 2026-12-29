@@ -375,7 +375,7 @@ export default function SettingsScreen() {
 
           {/* Appearance */}
           <Section>
-            <SettingRow icon="color-palette-outline" tint="violet" label="Appearance"
+            <SettingRow icon="color-palette-outline" label="Appearance"
               hint={look.dirty ? 'Restart to apply your new look' : 'Theme, accent, app icon, font and tab bar'}
               value={look.label} onPress={() => { haptic.light(); router.push('/appearance') }} last />
           </Section>
@@ -386,7 +386,7 @@ export default function SettingsScreen() {
               value={trackOn} onValueChange={onToggleTracking}
               disabled={trackBusy || (track !== null && !track.available)} last={!trackOn} />
             {trackOn && (
-              <SettingRow icon="sync" tint="sky" label="Sync now"
+              <SettingRow icon="sync" label="Sync now"
                 hint="Pull the latest saved plays onto this phone" onPress={onSyncNow} last />
             )}
           </Section>
@@ -395,13 +395,13 @@ export default function SettingsScreen() {
           <Section label="experience">
             <ToggleRow icon="phone-portrait-outline" label="Haptics" hint="Little taps on presses and confirmations"
               value={haptics} onValueChange={onToggleHaptics} />
-            <ToggleRow icon="leaf-outline" tint="sky" label="Reduce motion" hint="Calmer screens — no drifting glows or auto-rotating tips"
+            <ToggleRow icon="leaf-outline" label="Reduce motion" hint="Calmer screens — no drifting glows or auto-rotating tips"
               value={reduceMotion} onValueChange={onToggleReduceMotion} />
-            <ToggleRow icon="image-outline" tint="violet" label="Show artwork" hint="Covers and artist photos across the app"
+            <ToggleRow icon="image-outline" label="Show artwork" hint="Covers and artist photos across the app"
               value={artwork} onValueChange={onToggleArtwork} />
-            <ToggleRow icon="flower-outline" tint="pink" label="Memorial marks" hint="A quiet † beside artists who’ve passed"
+            <ToggleRow icon="flower-outline" label="Memorial marks" hint="A quiet † beside artists who’ve passed"
               value={tribute} onValueChange={onToggleTribute} />
-            <SettingRow icon="star-outline" tint="amber" label="Spark"
+            <SettingRow icon="star-outline" label="Spark"
               hint={sparkMode === 'on' ? 'Says hi now and then, and answers when you tap him'
                 : sparkMode === 'quiet' ? 'Only talks when you tap him' : 'Hidden — the wordmark gets its dot back'}
               value={sparkMode === 'on' ? 'On' : sparkMode === 'quiet' ? 'Quiet' : 'Off'}
@@ -410,58 +410,58 @@ export default function SettingsScreen() {
 
           {/* Notifications */}
           <Section label="notifications">
-            <ToggleRow icon="notifications-outline" tint="amber" label="Recap notifications"
+            <ToggleRow icon="notifications-outline" label="Recap notifications"
               hint="A nudge when your weekly, monthly, seasonal or yearly recap is ready"
               value={notifs} onValueChange={onToggleNotifications} />
-            <SettingRow icon="paper-plane-outline" tint="amber" label="Send a test notification"
+            <SettingRow icon="paper-plane-outline" label="Send a test notification"
               value={notifTested ? 'Sent' : undefined} valueTone="ok" onPress={onTestNotification} last />
           </Section>
 
           {/* Data */}
           <Section label="data & storage">
-            <SettingRow icon="shield-half-outline" tint="violet" label="Backup & restore"
+            <SettingRow icon="shield-half-outline" label="Backup & restore"
               hint="Keep your history safe: one file in Drive or Files"
               value={backup.lastAt ? backupAgo(backup.lastAt) : 'Never'}
               onPress={() => { haptic.light(); router.push('/backup') }} />
-            <SettingRow icon="layers-outline" tint="sky" label="Clear cache"
+            <SettingRow icon="layers-outline" label="Clear cache"
               hint="Playlist analyses + taste profile — they rebuild as you browse"
               value={cacheCleared ? 'Cleared' : undefined} valueTone="ok" onPress={onClearCache} />
-            <SettingRow icon="disc-outline" tint="violet" label="Clear imported history"
+            <SettingRow icon="disc-outline" label="Clear imported history"
               hint="Only the Spotify import. Tracked plays stay"
               value={wrappedCleared ? 'Cleared' : undefined} valueTone="ok" onPress={onClearWrapped} />
-            <SettingRow icon="flag-outline" tint="pink" label="Flagged covers"
+            <SettingRow icon="flag-outline" label="Flagged covers"
               value={flaggedCount > 0 ? String(flaggedCount) : undefined}
               onPress={() => { haptic.light(); router.push('/flagged-covers') }} last />
           </Section>
 
           {/* Help */}
           <Section label="help">
-            <SettingRow icon="book-outline" tint="sky" label="Learn the app"
+            <SettingRow icon="book-outline" label="Learn the app"
               hint="Everything playlist.lens can do, and where to find it"
               onPress={() => { haptic.light(); router.push('/learn') }} />
             <SettingRow icon="sparkles-outline" label="What’s new" value={`v${appVersion()}`}
               onPress={() => { haptic.light(); emitOpenWhatsNew() }} />
-            <SettingRow icon="school-outline" tint="sky" label="Replay the tour"
+            <SettingRow icon="school-outline" label="Replay the tour"
               onPress={() => { haptic.light(); emitOpenTutorial() }} last />
           </Section>
 
           {/* About */}
           <Section label="about">
-            <SettingRow icon="information-circle-outline" tint="violet" label="Version"
+            <SettingRow icon="information-circle-outline" label="Version"
               hint={`Build ${nativeVersion()} · ${currentUpdateLabel() === 'base build' ? 'base build' : `update ${currentUpdateLabel()}`}`}
               value={appVersion()} />
-            <SettingRow icon="cloud-download-outline" tint="sky" label="Check for updates"
+            <SettingRow icon="cloud-download-outline" label="Check for updates"
               value={updateMsg ?? undefined} valueTone={okMsg(updateMsg) ? 'ok' : undefined} onPress={onCheckUpdates} />
-            <SettingRow icon="flask-outline" tint="amber" label="Labs"
+            <SettingRow icon="flask-outline" label="Labs"
               hint="Prototypes and testing tools: cover screen, motion, load times, errors, design system, update details"
               onPress={() => { haptic.light(); router.push('/labs') }} />
-            <ToggleRow icon="bug-outline" tint="pink" label="Send crash reports"
+            <ToggleRow icon="bug-outline" label="Send crash reports"
               hint="Error details go to the playlist.lens server, linked to your Spotify account"
               value={crashReports} onValueChange={onToggleCrashReports} />
-            <SettingRow icon="shield-checkmark-outline" tint="sky" label="Privacy policy"
+            <SettingRow icon="shield-checkmark-outline" label="Privacy policy"
               hint="What’s stored, where, and how to delete it"
               onPress={() => { haptic.light(); Linking.openURL(PRIVACY_POLICY_URL).catch(() => {}) }} />
-            <SettingRow icon="shapes-outline" tint="pink" label="Icons" hint="Ionicons by Ionic — MIT licence"
+            <SettingRow icon="shapes-outline" label="Icons" hint="Ionicons by Ionic — MIT licence"
               onPress={() => { Linking.openURL('https://ionic.io/ionicons').catch(() => {}) }} last />
           </Section>
 
@@ -521,17 +521,17 @@ const styles = liveStyles(() => StyleSheet.create({
   avatarEmpty: { backgroundColor: alpha(Colors.greenPrimary, 0.18), alignItems: 'center', justifyContent: 'center' },
   avatarInitial: { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: Colors.greenPrimary },
   profileName: { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
-  profileMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, flexWrap: 'wrap' },
+  profileMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4, flexWrap: 'wrap' },
   profileMetaText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   planChip: {
-    marginLeft: 4, paddingHorizontal: 7, paddingVertical: 2, borderRadius: Radius.full,
+    marginLeft: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: Radius.full,
     backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder,
   },
   planChipPremium: { backgroundColor: alpha(Colors.greenPrimary, 0.15), borderColor: alpha(Colors.greenPrimary, 0.4) },
-  planText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 0.5, textTransform: 'uppercase' },
+  planText: { ...Type.overline },
   planTextPremium: { color: Colors.greenPrimary },
   reconnectBtn: {
-    flexDirection: 'row', alignItems: 'center', gap: 5,
+    flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: Spacing.md, paddingVertical: Spacing.sm - 1, borderRadius: Radius.full,
     borderWidth: 1, borderColor: alpha(Colors.greenPrimary, 0.4), backgroundColor: alpha(Colors.greenPrimary, 0.08),
   },

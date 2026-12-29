@@ -5,7 +5,7 @@ import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { useMotionReduced } from '@/components/motion'
 import { useNowPlaying } from '@/hooks/useNowPlaying'
@@ -70,7 +70,7 @@ export function FlexPanel({ height }: { height: number }) {
       {isTrack ? (
         <>
           <View style={styles.head}>
-            <Text style={styles.overline}>{deck.card ? 'UP NEXT' : 'NOW PLAYING'}</Text>
+            <Text style={styles.overline}>{deck.card ? 'Up next' : 'Now playing'}</Text>
             {!!deck.card && <Text style={styles.hint}>← drop · keep →</Text>}
           </View>
           <View style={styles.deck}>
@@ -107,7 +107,7 @@ const styles = liveStyles(() => StyleSheet.create({
   track:    { height: 3, borderRadius: 2, backgroundColor: alpha(Colors.greenPrimary, 0.18), overflow: 'hidden' },
   fill:     { height: 3, borderRadius: 2, backgroundColor: Colors.greenPrimary },
   head:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
-  overline: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
+  overline: { ...Type.overline },
   hint:     { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center' },
   deck:     { flex: 1, minHeight: 96 },
   wait:     { flex: 1, alignItems: 'center', justifyContent: 'center' },

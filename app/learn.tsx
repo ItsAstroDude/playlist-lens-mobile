@@ -82,7 +82,7 @@ function Item({ item: it, tint, last }: { item: LearnItem; tint: LearnChapter['t
   const a = it.action
   const body = (
     <View style={[styles.item, !last && styles.itemDivider]}>
-      <Tile icon={it.icon} tint={tint} size={34} />
+      <Tile icon={it.icon} size={34} />
       <View style={styles.itemText}>
         <View style={styles.titleRow}>
           <Text style={styles.title}>{it.title}</Text>

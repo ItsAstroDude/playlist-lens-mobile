@@ -28,46 +28,46 @@ export default function Labs() {
       <ScreenHeader title="labs" subtitle="Prototypes and testing tools. Things here may change or go away." />
 
       <Section label="prototypes">
-        <ListRow icon="disc-outline" tint="violet" label="Rewind"
+        <ListRow icon="disc-outline" label="Rewind"
           hint="Your week, month, year and all time. Also on Home"
           onPress={go('/wrapped')} />
         {/* Galaxy Z Flip only (Android): no cover screen or hinge on an iPhone */}
         {Platform.OS === 'android' && (
-          <ListRow icon="phone-portrait-outline" tint="sky" label="Cover screen lab"
+          <ListRow icon="phone-portrait-outline" label="Cover screen lab"
             hint="A ring round the cameras on the Flip's cover screen"
             onPress={go('/cover-lab')} />
         )}
-        <ListRow icon="sparkles-outline" tint="violet" label="Motion lab"
+        <ListRow icon="sparkles-outline" label="Motion lab"
           hint="Try the 2.0 animations one by one"
           onPress={go('/motion-lab')} last />
       </Section>
 
       {Platform.OS === 'android' && (
       <Section label="half-folded">
-        <ToggleRow icon="laptop-outline" tint="sky" label="Flex panel"
+        <ToggleRow icon="laptop-outline" label="Flex panel"
           hint="Folded, the app moves to the top half and the flat half becomes a music remote"
           value={flexOn} onValueChange={v => { haptic.light(); setFlexPanelEnabled(v) }} />
-        <ToggleRow icon="expand-outline" tint="violet" label="Open Now playing when you fold"
+        <ToggleRow icon="expand-outline" label="Open Now playing when you fold"
           hint="Folding while a song plays opens Now playing full screen instead"
           value={tabletop} onValueChange={v => { haptic.light(); setTabletopEnabled(v) }} />
-        <ToggleRow icon="contrast-outline" tint="amber" label="Simulate half-folded"
+        <ToggleRow icon="contrast-outline" label="Simulate half-folded"
           hint="Pretend the phone is folded halfway, to try the layout flat on the table"
           value={simulate} onValueChange={v => { haptic.light(); setSimulateHalfFold(v) }} />
-        <ListRow icon="analytics-outline" tint="violet" label="Fold right now"
+        <ListRow icon="analytics-outline" label="Fold right now"
           value={fold} last />
       </Section>
       )}
 
       <Section label="testing">
-        <ListRow icon="git-commit-outline" tint="amber" label="Update details"
+        <ListRow icon="git-commit-outline" label="Update details"
           value={upd.running} hint={upd.detail} />
-        <ListRow icon="image-outline" tint="sky" label="Covers check"
+        <ListRow icon="image-outline" label="Covers check"
           hint="Why song and artist covers aren't showing, step by step"
           onPress={go('/covers-check')} />
-        <ListRow icon="timer-outline" tint="amber" label="Load times"
+        <ListRow icon="timer-outline" label="Load times"
           hint="How fast each screen opens on this phone"
           onPress={go('/load-times')} />
-        <ListRow icon="bug-outline" tint="pink" label="Errors"
+        <ListRow icon="bug-outline" label="Errors"
           hint="Crash and error reports, sent to your own server"
           onPress={go('/errors')} />
         <ListRow icon="color-palette-outline" label="Design system"

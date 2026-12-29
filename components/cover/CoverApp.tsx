@@ -7,7 +7,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, withDelay, withTiming, withRepeat, withSequence, runOnJS,
 } from 'react-native-reanimated'
-import { Colors, OnDark, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constants/theme'
+import { Colors, OnDark, FontFamily, FontSize, Spacing, Radius, alpha, Type } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { Icon } from '@/components/ui/Icon'
 import { ArtThumb } from '@/components/ui'
@@ -31,7 +31,7 @@ import { fmtHours } from '@/utils/wrapped'
 import { useLiveWindow } from '@/utils/liveWindow'
 import { useAccent } from '@/utils/liveAccent'
 
-const SECTIONS = ['now playing', 'this week', 'more'] as const
+const SECTIONS = ['Now playing', 'This week', 'More'] as const
 const HINT_KEY = 'cover.hintSeen.v2'
 /** Keep swipes off the system's back-gesture edges. */
 const EDGE = 28
@@ -207,7 +207,7 @@ function NowPlayingSection({ np, art }: { np: ReturnType<typeof useNowPlaying>['
           <View style={styles.pausedBadge}><Icon name="pause" size={16} color="#fff" /></View>
         )}
       </Pressable>
-      <Text style={styles.kicker}>{playing ? 'NOW PLAYING' : 'PAUSED'}</Text>
+      <Text style={styles.kicker}>{playing ? 'Now playing' : 'Paused'}</Text>
       <Text style={styles.title} numberOfLines={2}>{item.name}</Text>
       <Text style={styles.muted} numberOfLines={1}>{item.artists.join(', ')}</Text>
       <View style={styles.controls}>
@@ -244,14 +244,14 @@ function WeekSection({ active }: { active: boolean }) {
   const artist = s.topArtists[0], song = s.topTracks[0]
   return (
     <View style={styles.week}>
-      <Text style={styles.kicker}>LISTENED THIS WEEK</Text>
+      <Text style={styles.kicker}>Listened this week</Text>
       <RollingNumber value={fmtHours(s.ms)} style={styles.hours} />
       <Text style={styles.muted}>{s.plays} plays · {s.artists} artists · {s.activeDays} of 7 days</Text>
       {artist && (
         <View style={styles.topRow}>
           <ArtThumb kind="artist" name={artist.name} size={44} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.kicker}>TOP ARTIST</Text>
+            <Text style={styles.kicker}>Top artist</Text>
             <Text style={styles.rowName} numberOfLines={1}>{artist.name}</Text>
           </View>
         </View>
@@ -260,7 +260,7 @@ function WeekSection({ active }: { active: boolean }) {
         <View style={styles.topRow}>
           <ArtThumb kind="track" name={song.name} artist={song.sub} size={44} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.kicker}>TOP SONG</Text>
+            <Text style={styles.kicker}>Top song</Text>
             <Text style={styles.rowName} numberOfLines={1}>{song.name}</Text>
           </View>
         </View>
@@ -304,13 +304,13 @@ const styles = StyleSheet.create({
   dots:        { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: Spacing.lg, height: 24 },
   dot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
   dotOn:       { width: 18, backgroundColor: '#fff' },
-  sectionName: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: OnDark.textMuted, marginLeft: 6, letterSpacing: 1, textTransform: 'uppercase' },
+  sectionName: { ...Type.overline, color: OnDark.textMuted, marginLeft: 6 },
 
   np:          { gap: 4 },
   art:         { width: 150, height: 150, borderRadius: Radius.lg, marginBottom: Spacing.sm },
   artEmpty:    { backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   pausedBadge: { position: 'absolute', left: 8, top: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
-  kicker:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1.5, color: OnDark.textMuted },
+  kicker:      { ...Type.overline, color: OnDark.textMuted },
   title:       { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: OnDark.text, letterSpacing: -0.5, maxWidth: 360 },
   big:         { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: OnDark.text, letterSpacing: -0.5 },
   muted:       { fontFamily: FontFamily.mono, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.45, color: OnDark.textMuted, maxWidth: 340 },

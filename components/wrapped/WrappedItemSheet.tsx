@@ -5,7 +5,7 @@ import {
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router } from 'expo-router'
-import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { Sheet, Button } from '@/components/ui'
 import { useArtwork, type ArtKind } from '@/hooks/useArtwork'
@@ -96,7 +96,7 @@ export function WrappedItemSheet({ selection, onClose }: {
 
   const accent = selection?.accent ?? Colors.greenPrimary
   const initial = (selection?.name ?? '?').trim().charAt(0).toUpperCase()
-  const kindLabel = selection ? selection.kind.toUpperCase() : ''
+  const kindLabel = selection ? selection.kind.charAt(0).toUpperCase() + selection.kind.slice(1) : ''
   // Quiet in-memoriam line — matches the artist (or a track's artist).
   const mem = memorialFor(selection?.kind === 'artist' ? selection?.name : selection?.artist)
 
@@ -106,7 +106,7 @@ export function WrappedItemSheet({ selection, onClose }: {
         <View style={styles.body}>
 
         {/* Artwork */}
-        <View style={[styles.artWrap, { shadowColor: accent }]}>
+        <View style={[styles.artWrap, { shadowColor: '#000' }]}>
           {art ? (
             <Image source={{ uri: art }} style={styles.art} contentFit="cover" transition={200} />
           ) : (
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 2,
   },
   rankText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs },
-  kind: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2, marginTop: Spacing.lg },
+  kind: { ...Type.overline, marginTop: Spacing.lg },
   name: { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: Colors.text, textAlign: 'center', letterSpacing: -0.5, marginTop: 2 },
   artist: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2 },
   memorial: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: Spacing.sm, letterSpacing: 0.5 },

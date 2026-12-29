@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-native'
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Spacing, Radius, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, alpha, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { Card, ArtThumb, Button, EmptyState } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
@@ -146,7 +146,7 @@ export function MoreOrLess({ onStart }: { onStart?: () => void }) {
       {phase === 'over' && (
         <Animated.View entering={enterDown}>
           <Card padded>
-            <Text style={styles.overLabel}>{newBest ? 'New best!' : 'Game over'}</Text>
+            <Text style={styles.overLabel}>{newBest ? 'New best' : 'Game over'}</Text>
             <RollingNumber value={String(score)} style={styles.bigScore} />
             <Text style={styles.rules}>{verdict(score)}</Text>
             {pair && (
@@ -170,7 +170,7 @@ function GameCard({ item, reveal, result = null }: { item: GameItem; reveal: boo
     <View style={[styles.card, tone && { borderColor: alpha(tone, 0.8), backgroundColor: alpha(tone, 0.1) }]}>
       <ArtThumb kind={item.kind} name={item.name} artist={item.kind === 'track' ? item.sub : undefined} size={64} />
       <View style={{ flex: 1 }}>
-        <Text style={styles.kind}>{item.kind === 'artist' ? 'ARTIST' : 'SONG'}</Text>
+        <Text style={styles.kind}>{item.kind === 'artist' ? 'Artist' : 'Song'}</Text>
         <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
         {!!item.sub && <Text style={styles.sub} numberOfLines={1}>{item.sub}</Text>}
       </View>
@@ -209,7 +209,7 @@ const styles = liveStyles(() => StyleSheet.create({
 
   card:      { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.md, borderRadius: Radius.lg,
                borderWidth: 1, borderColor: Colors.glassBorder, backgroundColor: Colors.glass },
-  kind:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1.5, color: Colors.textMuted },
+  kind:      { ...Type.overline },
   name:      { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
   sub:       { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   playsBox:  { alignItems: 'flex-end', minWidth: 56 },
@@ -222,7 +222,7 @@ const styles = liveStyles(() => StyleSheet.create({
                backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder },
   guessText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
 
-  overLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted, textTransform: 'uppercase' },
+  overLabel: { ...Type.overline },
   bigScore:  { fontFamily: FontFamily.syneBold, fontSize: 56, color: Colors.text },
   answer:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginBottom: Spacing.sm },
 }))

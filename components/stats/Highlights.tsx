@@ -40,7 +40,7 @@ export function NewToYouCard({ kind, n }: { kind: string; n: NewToYou }) {
   const max = n.topArtists[0]?.ms || 1
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.title]}>new to you</Text>
+      <Text style={[Type.overline, styles.title]}>New to you</Text>
       <Text style={styles.lead}>
         {plural(n.artists, 'artist')} and {plural(n.tracks, 'song')} you’d never played before this {PERIOD_WORD[kind] ?? kind}.
       </Text>
@@ -57,7 +57,7 @@ export function NewToYouCard({ kind, n }: { kind: string; n: NewToYou }) {
 export function OnThisDayCard({ years }: { years: OnThisDayYear[] }) {
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.title]}>on this day</Text>
+      <Text style={[Type.overline, styles.title]}>On this day</Text>
       {years.slice(0, 3).map((y, idx) => {
         const items: QueueItem[] = y.tracks.filter(t => t.uri).map(t => ({ uri: t.uri!, name: t.name, artist: t.artist }))
         const ago = new Date().getFullYear() - y.year
@@ -106,7 +106,7 @@ export function StreaksCard({ s }: { s: Streaks }) {
   if (!s.longest) return null
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.title]}>streaks</Text>
+      <Text style={[Type.overline, styles.title]}>Streaks</Text>
       <StatLine icon="flame" big={plural(s.current, 'day')} label="in a row with music, right now"
         sub={s.current ? undefined : 'Play something today to start one'} />
       <StatLine icon="trophy" big={plural(s.longest.length, 'day')} label="your longest streak"
@@ -130,7 +130,7 @@ export function MilestonesCard({ reached, next }: { reached: Milestone[]; next: 
   if (!reached.length && !next.length) return null
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.title]}>milestones</Text>
+      <Text style={[Type.overline, styles.title]}>Milestones</Text>
       {next.map(n => (
         <View key={n.kind} style={styles.next}>
           <View style={styles.nextHead}>

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { router } from 'expo-router'
 import { ArtThumb } from '@/components/ui'
@@ -71,7 +71,7 @@ function NowTile({ size }: { size: number }) {
       <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.82)']} locations={[0.3, 1]} style={StyleSheet.absoluteFill} />
       <View style={styles.nowFoot}>
         <View style={styles.nowText}>
-          <Text style={styles.overline}>{m.playing ? 'NOW PLAYING' : 'PAUSED'}</Text>
+          <Text style={styles.overline}>{m.playing ? 'Now playing' : 'Paused'}</Text>
           <Text style={styles.nowTitle} numberOfLines={2}>{m.item?.name}</Text>
           <Text style={styles.nowSub} numberOfLines={1}>{m.item?.artists?.[0]}{m.dur > 0 ? ` · ${fmtClock(m.liveMs)} / ${fmtClock(m.dur)}` : ''}</Text>
         </View>
@@ -94,7 +94,7 @@ function WeekTiles({ size, gap }: { size: number; gap: number }) {
   if (!loaded || !week || !week.plays) {
     return (
       <View style={[styles.tile, { width: size, height: size * 2 + gap }]}>
-        <Text style={styles.overline}>THIS WEEK</Text>
+        <Text style={styles.overline}>This week</Text>
         <View style={{ gap: Spacing.md }}>
           <Text style={styles.tileHint} numberOfLines={6} adjustsFontSizeToFit minimumFontScale={0.7}>{!loaded ? 'Adding up…'
             : tracking ? 'No plays this week yet. They show up here after the next sync.'
@@ -113,7 +113,7 @@ function WeekTiles({ size, gap }: { size: number; gap: number }) {
   return (
     <>
       <View style={[styles.tile, box]} accessible accessibilityLabel={`This week: ${fmtHours(week.ms)}, ${week.plays} plays`}>
-        <Text style={styles.overline}>THIS WEEK</Text>
+        <Text style={styles.overline}>This week</Text>
         <View>
           <Text style={styles.big}>{fmtHours(week.ms)}</Text>
           <Text style={styles.tileSub}>{week.plays.toLocaleString()} plays · {week.activeDays}/7 days</Text>
@@ -140,7 +140,7 @@ const styles = liveStyles(() => StyleSheet.create({
   emptyHint: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center' },
   nowFoot:   { position: 'absolute', left: Spacing.md + 2, right: Spacing.md + 2, bottom: Spacing.md + 6, flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.sm },
   nowText:   { flex: 1, minWidth: 0 },
-  overline:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: 'rgba(255,255,255,0.8)' },
+  overline:  { ...Type.overline, color: 'rgba(255,255,255,0.8)' },
   nowTitle:  { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg + 2, letterSpacing: -0.5, lineHeight: 23, color: '#fff', marginTop: 2 },
   nowSub:    { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: 'rgba(255,255,255,0.8)', marginTop: 2 },
   playBtn:   { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },

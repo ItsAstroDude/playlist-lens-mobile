@@ -222,26 +222,24 @@ export default function PlaylistsTab() {
   const renderItem = useCallback(({ item, index }: { item: SpotifyPlaylist; index: number }) => (
     <PlaylistCard
       playlist={item}
-      palette={palettes[item.id] || null}
       index={index}
       onPress={handleCardPress}
       onLongPress={openActions}
       layout={listLayout}
     />
-  ), [palettes, handleCardPress, openActions, listLayout])
+  ), [handleCardPress, openActions, listLayout])
 
   // Reorder mode — same card, but long-press starts a drag instead of opening actions.
   const renderDraggable = useCallback(({ item, drag, isActive }: RenderItemParams<SpotifyPlaylist>) => (
     <ScaleDecorator activeScale={1.04}>
       <PlaylistCard
         playlist={item}
-        palette={palettes[item.id] || null}
         index={0}
         onPress={() => drag()}
         onLongPress={() => drag()}
       />
     </ScaleDecorator>
-  ), [palettes])
+  ), [])
 
   const keyExtractor = useCallback((item: SpotifyPlaylist) => item.id, [])
 

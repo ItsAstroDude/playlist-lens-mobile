@@ -35,7 +35,7 @@ export function Section({ label, footer, children, style }: {
 }) {
   return (
     <View style={[styles.section, style]}>
-      {label ? <Text style={styles.label} accessibilityRole="header">{label}</Text> : null}
+      {label ? <Text style={styles.label} accessibilityRole="header">{label.charAt(0).toUpperCase() + label.slice(1)}</Text> : null}
       <Card>{children}</Card>
       {footer ? <Text style={styles.footer}>{footer}</Text> : null}
     </View>

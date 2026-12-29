@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, {
   runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { useMotionReduced } from '@/components/motion'
 import { Icon } from '@/components/ui/Icon'
@@ -214,7 +214,7 @@ function NewsCard({ news, a, W, reduced }: { news: DropNews | null; a: Anchor; W
           : <Icon name="musical-note" size={16} color={Colors.greenPrimary} />
       ) : <Icon name={shown.glyph ?? 'checkmark'} size={16} color={Colors.greenPrimary} />}
       <View style={styles.newsText}>
-        {shown.kind === 'song' && <Text style={styles.overline}>NOW PLAYING</Text>}
+        {shown.kind === 'song' && <Text style={styles.overline}>Now playing</Text>}
         <Text style={styles.newsTitle} numberOfLines={2}>{shown.title}</Text>
         {shown.sub ? <Text style={styles.newsSub} numberOfLines={1}>{shown.sub}</Text> : null}
       </View>
@@ -241,5 +241,5 @@ const styles = liveStyles(() => StyleSheet.create({
   newsText:  { flex: 1, minWidth: 0 },
   newsTitle: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   newsSub:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-  overline:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
+  overline:  { ...Type.overline },
 }))

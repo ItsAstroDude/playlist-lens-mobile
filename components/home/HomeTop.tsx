@@ -5,7 +5,7 @@ import { Colors, FontFamily, FontSize, Radius, Spacing, CHROME_FONT_MAX } from '
 import { haptic } from '@/constants/animation'
 import { HeroCard } from '@/components/stats/HeroCard'
 import { RotatingStrip } from '@/components/ui/RotatingStrip'
-import { Tile, type Tint } from '@/components/ui/ListRow'
+import { Tile } from '@/components/ui/ListRow'
 import { ArtThumb } from '@/components/ui/ArtThumb'
 import type { IconName } from '@/components/ui/Icon'
 import { aggregate, readCachedAnalyses } from '@/hooks/useTasteProfile'
@@ -60,19 +60,19 @@ function Shortcuts() {
   const face = useTastePreview(build)?.topArtists[0]
   return (
     <View style={styles.row}>
-      <Shortcut icon="stats-chart-outline" tint="violet" label="Rewind" path="/wrapped" />
-      <Shortcut icon="list-outline" tint="accent" label={'Smart\nplaylists'} path="/smart" />
-      <Shortcut icon="sparkles-outline" tint="pink" label="Your taste" path="/taste" face={face} />
-      <Shortcut icon="git-compare-outline" tint="sky" label="Compare" path="/compare" />
+      <Shortcut icon="stats-chart-outline" label="Rewind" path="/wrapped" />
+      <Shortcut icon="list-outline" label={'Smart\nplaylists'} path="/smart" />
+      <Shortcut icon="person-outline" label="Your taste" path="/taste" face={face} />
+      <Shortcut icon="git-compare-outline" label="Compare" path="/compare" />
     </View>
   )
 }
 
-function Shortcut({ icon, tint, label, path, face }: { icon: IconName; tint: Tint; label: string; path: '/wrapped' | '/smart' | '/taste' | '/compare'; face?: string }) {
+function Shortcut({ icon, label, path, face }: { icon: IconName; label: string; path: '/wrapped' | '/smart' | '/taste' | '/compare'; face?: string }) {
   return (
     <Pressable onPress={() => { haptic.light(); router.push(path) }} accessibilityRole="button" accessibilityLabel={label.replace('\n', ' ')}
       style={({ pressed }) => [styles.shortcut, pressed && { opacity: 0.8 }]}>
-      {face ? <ArtThumb kind="artist" name={face} size={34} /> : <Tile icon={icon} tint={tint} size={34} />}
+      {face ? <ArtThumb kind="artist" name={face} size={34} /> : <Tile icon={icon} size={34} />}
       <Text style={styles.label} numberOfLines={2} maxFontSizeMultiplier={CHROME_FONT_MAX}>{label}</Text>
     </Pressable>
   )

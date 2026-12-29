@@ -108,7 +108,7 @@ export function RankIt({ onStart }: { onStart?: () => void }) {
   const s = rankScore(order)
   return (
     <View style={{ gap: Spacing.md }}>
-      <ScoreLine left={daily ? 'TODAY\'S FIVE' : 'PRACTICE FIVE'} right={done ? `${s} / 5 right` : best ? `best: ${best} / 5` : ''} />
+      <ScoreLine left={daily ? 'Today’s five' : 'Practice five'} right={done ? `${s} / 5 right` : best ? `Best: ${best} / 5` : ''} />
       <Text style={g.question}>Put them in order. Who did you play most {scope}?</Text>
       <View style={{ height: ROW * order.length - Spacing.sm }}>
         {order.map((it, i) => (

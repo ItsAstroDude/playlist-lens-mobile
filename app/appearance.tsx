@@ -329,8 +329,6 @@ const styles = liveStyles(() => StyleSheet.create({
     fontFamily:    FontFamily.mono,
     fontSize:      FontSize.xs,
     color:         Colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
   },
   segment: {
     flexDirection:   'row',

@@ -46,7 +46,7 @@ export const LEARN: LearnChapter[] = [
       { id: 'lens-find', icon: 'search-outline', title: 'Search, grid or list', where: 'Home › the search button, and the one by “Your playlists”',
         body: 'Find a playlist by its name or who made it, and switch between a list and a two-column grid. Pull the list down to refresh it.',
         keywords: 'search find grid list layout refresh pull' },
-      { id: 'taste', icon: 'sparkles-outline', title: 'Your taste', where: 'Home › Your taste', action: route('/taste'),
+      { id: 'taste', icon: 'person-outline', title: 'Your taste', where: 'Home › Your taste', action: route('/taste'),
         body: 'All your playlists together: your top artists and genres across every playlist. Share a code so a friend can see it next to theirs.',
         keywords: 'taste profile aggregate share code friend' },
       { id: 'strip', icon: 'chatbubble-ellipses-outline', title: 'The strip', where: 'Home › the bottom of the big card',

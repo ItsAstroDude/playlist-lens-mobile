@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
 
   meta: {
     position: 'absolute', left: 0, right: 0, bottom: 0,
-    padding: Spacing.lg, gap: 3,
+    padding: Spacing.lg, gap: 4,
   },
   // On the dark cover scrim regardless of theme → fixed light text.
   trackName:  { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: '#F2EFF4', letterSpacing: -0.5 },

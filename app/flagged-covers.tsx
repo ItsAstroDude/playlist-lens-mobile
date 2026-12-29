@@ -1,12 +1,12 @@
 import React, { useState, useCallback } from 'react'
 import { confirmDialog } from '@/utils/dialog'
 import { loadArtReports, clearArtReports, type ArtReport } from '@/hooks/useArtwork'
-import { Screen, ScreenHeader, Section, ListRow, EmptyState, IconButton, type IconName, type Tint } from '@/components/ui'
+import { Screen, ScreenHeader, Section, ListRow, EmptyState, IconButton, type IconName } from '@/components/ui'
 
-const KIND_ICON: Record<string, { icon: IconName; tint: Tint }> = {
-  artist: { icon: 'person-outline', tint: 'accent' },
-  track:  { icon: 'musical-note',   tint: 'pink' },
-  album:  { icon: 'disc-outline',   tint: 'violet' },
+const KIND_ICON: Record<string, { icon: IconName }> = {
+  artist: { icon: 'person-outline' },
+  track:  { icon: 'musical-note' },
+  album:  { icon: 'disc-outline' },
 }
 
 export default function FlaggedCoversScreen() {
@@ -42,11 +42,11 @@ export default function FlaggedCoversScreen() {
           footer="Stored on this device only. The cover fixer (pick · re-search · upload) solves most covers without a report."
         >
           {reports.map((r, i) => {
-            const k = KIND_ICON[r.kind] ?? { icon: 'image-outline' as IconName, tint: 'sky' as Tint }
+            const k = KIND_ICON[r.kind] ?? { icon: 'image-outline' as IconName }
             return (
               <ListRow
                 key={`${r.name}-${r.at}-${i}`}
-                icon={k.icon} tint={k.tint}
+                icon={k.icon}
                 label={r.name}
                 hint={[r.kind, r.artist].filter(Boolean).join(' · ')}
                 value={new Date(r.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}

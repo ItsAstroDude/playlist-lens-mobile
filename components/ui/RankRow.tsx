@@ -64,9 +64,9 @@ export const RankRow = React.memo(function RankRow({ rank, name, sub, value, fra
 const styles = StyleSheet.create({
   row:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex:  { flex: 1, minWidth: 0 },
-  body:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 5 },
+  body:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 4 },
   rank:  { ...Type.caption, width: 18, textAlign: 'right' },
-  text:  { flex: 1, gap: 5, minWidth: 0 },
+  text:  { flex: 1, gap: 4, minWidth: 0 },
   name:  { ...Type.label, fontSize: 12, color: Colors.textSecondary },
   sub:   { ...Type.caption },
   track: { height: 4, backgroundColor: Colors.glass, borderRadius: 2, overflow: 'hidden', flexDirection: 'row' },

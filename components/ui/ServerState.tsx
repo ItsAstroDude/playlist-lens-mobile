@@ -180,11 +180,6 @@ const styles = liveStyles(() => StyleSheet.create({
     height:          DOT,
     borderRadius:    DOT / 2,
     backgroundColor: Colors.greenPrimary,
-    shadowColor:     Colors.greenPrimary,
-    shadowOpacity:   0.8,
-    shadowRadius:    6,
-    shadowOffset:    { width: 0, height: 0 },
-    elevation:       4,
   },
   text: {
     fontFamily: FontFamily.mono,

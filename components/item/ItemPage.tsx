@@ -140,7 +140,7 @@ export function ItemPage({ item }: { item: ItemRef }) {
       : null
 
   const coverArt = (size: number) => (
-    <Animated.View style={[styles.coverWrap, { shadowColor: accent }, cc.cover]}>
+    <Animated.View style={[styles.coverWrap, { shadowColor: '#000' }, cc.cover]}>
       <Pressable onLongPress={() => { haptic.light(); setFixOpen(true) }} accessibilityLabel={`${name} cover`} accessibilityHint="Long-press to fix the picture">
         {art ? (
           <Image source={{ uri: art }} style={coverShape(size, isArtist)} contentFit="cover" transition={200} cachePolicy="memory-disk" />
@@ -154,7 +154,7 @@ export function ItemPage({ item }: { item: ItemRef }) {
   )
   const info = (
     <Animated.View style={[cover ? styles.heroInfoSide : styles.heroInfo, cc.title]}>
-      <Text style={styles.kind}>{isArtist ? 'ARTIST' : 'SONG'}</Text>
+      <Text style={styles.kind}>{isArtist ? 'Artist' : 'Song'}</Text>
       <Text style={[styles.name, cover && styles.nameSide]} numberOfLines={2} accessibilityRole="header">{name}</Text>
       {!isArtist ? (
         <Pressable onPress={() => { haptic.light(); router.push(artistHref(item.artist)) }} hitSlop={6} accessibilityRole="link" accessibilityLabel={`Open ${item.artist}`}>
@@ -262,14 +262,14 @@ function ItemBody({ stats: s, item, accent }: { stats: ItemStats; item: ItemRef;
 
       {/* Headline numbers */}
       <View style={styles.tiles}>
-        <Tile value={fmtHours(s.ms)} label="listened" accent={accent} />
-        <Tile value={s.plays.toLocaleString()} label={s.plays === 1 ? 'play' : 'plays'} accent={accent} />
-        <Tile value={s.days.toLocaleString()} label={s.days === 1 ? 'day' : 'days'} accent={accent} />
+        <Tile value={fmtHours(s.ms)} label="Listened" accent={accent} />
+        <Tile value={s.plays.toLocaleString()} label={s.plays === 1 ? 'Play' : 'Plays'} accent={accent} />
+        <Tile value={s.days.toLocaleString()} label={s.days === 1 ? 'Day' : 'Days'} accent={accent} />
       </View>
 
       {/* The story so far */}
       <Card padded>
-        <Text style={[Type.overline, styles.cardTitle]}>{isArtist ? 'you and them' : 'you and this song'}</Text>
+        <Text style={[Type.overline, styles.cardTitle]}>{isArtist ? 'You and them' : 'You and this song'}</Text>
         {s.first && (
           <Line icon="sparkles" accent={accent}
             big={isArtist ? `Found ${tDate(s.first.t)}` : `First played ${tDate(s.first.t)}`}
@@ -291,7 +291,7 @@ function ItemBody({ stats: s, item, accent }: { stats: ItemStats; item: ItemRef;
       {/* Top songs (artist) */}
       {isArtist && s.topTracks.length > 0 && (
         <Card padded>
-          <Text style={[Type.overline, styles.cardTitle]}>your top songs · by plays</Text>
+          <Text style={[Type.overline, styles.cardTitle]}>Your top songs · by plays</Text>
           {s.topTracks.slice(0, TOP_N).map((t, i) => (
             <RackFocus key={t.name} index={Math.min(i, 8)} step={70} settle>
               <RankRow rank={i + 1} name={t.name} value={`${t.plays}×`} frac={t.plays / (s.topTracks[0].plays || 1)} color={accent}
@@ -306,7 +306,7 @@ function ItemBody({ stats: s, item, accent }: { stats: ItemStats; item: ItemRef;
       {/* Top albums (artist) */}
       {isArtist && s.topAlbums.length > 1 && (
         <Card padded>
-          <Text style={[Type.overline, styles.cardTitle]}>albums · by time</Text>
+          <Text style={[Type.overline, styles.cardTitle]}>Albums · by time</Text>
           {s.topAlbums.map((a, i) => (
             <RankRow key={a.name} rank={i + 1} name={a.name} value={fmtHours(a.ms)} frac={a.ms / (s.topAlbums[0].ms || 1)} color={Colors.lavender}
               leading={<ArtThumb kind="album" name={a.name} artist={item.artist} />}
@@ -321,7 +321,7 @@ function ItemBody({ stats: s, item, accent }: { stats: ItemStats; item: ItemRef;
       {/* Runs and big days */}
       {(s.longestRun || s.biggestDay) && (
         <Card padded>
-          <Text style={[Type.overline, styles.cardTitle]}>runs</Text>
+          <Text style={[Type.overline, styles.cardTitle]}>Runs</Text>
           {s.longestRun && s.longestRun.length >= 2 && (
             <Line icon="flame" accent={accent}
               big={`${plural(s.longestRun.length, 'day')} in a row`}
@@ -390,7 +390,7 @@ const OverTime = React.memo(function OverTime({ series, accent }: { series: NonN
   const peakLabel = series.labels[series.peak]
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.cardTitle]}>over time · by {series.unit}</Text>
+      <Text style={[Type.overline, styles.cardTitle]}>Over time · by {series.unit}</Text>
       <View style={styles.bars} accessible accessibilityLabel={`Listening by ${series.unit}; the biggest was ${peakLabel}`}>
         {series.ms.map((ms, i) => (
           <View key={i} style={styles.barCol}>
@@ -416,7 +416,7 @@ const WhenCard = React.memo(function WhenCard({ clock, weekdays, accent, them }:
   const maxD = Math.max(...weekdays, 1), peakD = weekdays.indexOf(maxD)
   return (
     <Card padded>
-      <Text style={[Type.overline, styles.cardTitle]}>{them ? 'when you play them' : 'when you play it'}</Text>
+      <Text style={[Type.overline, styles.cardTitle]}>{them ? 'When you play them' : 'When you play it'}</Text>
       <View style={styles.bars} accessible accessibilityLabel={`Listening clock; most often around ${hourLabel(peakH)}`}>
         {clock.map((ms, h) => (
           <View key={h} style={styles.barCol}>
@@ -485,7 +485,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.lg,
   },
   tileValue: { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, letterSpacing: -0.8 },
-  tileLabel: { ...Type.caption, textTransform: 'uppercase', letterSpacing: 1 },
+  tileLabel: { ...Type.caption },
 
   cardTitle: { marginBottom: Spacing.sm },
   line:      { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.sm },

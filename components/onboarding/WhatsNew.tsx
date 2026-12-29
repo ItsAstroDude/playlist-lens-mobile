@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { View, Text, StyleSheet, Pressable, ScrollView, BackHandler } from 'react-native'
 import { BlurView } from 'expo-blur'
 import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, Easing } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, Type } from '@/constants/theme'
 import { Spring, haptic } from '@/constants/animation'
 import { unseenPatches, CHANGELOG, type ChangeKind } from '@/utils/whatsNew'
 import { useIsCover } from '@/hooks/useScreen'
@@ -60,7 +60,7 @@ export function WhatsNew({ visible, all, onClose }: { visible: boolean; all?: bo
       <Animated.View style={[styles.card, cover && { maxHeight: winH - above - Spacing.md }, cardStyle]}>
         <View style={styles.specular} />
 
-        <Text style={styles.eyebrow}>{all ? 'CHANGELOG' : "WHAT'S NEW"}</Text>
+        <Text style={styles.eyebrow}>{all ? 'Changelog' : 'What’s new'}</Text>
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           {patches.map((patch, pi) => (
@@ -107,7 +107,7 @@ const styles = liveStyles(() => StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.5, shadowRadius: 30, elevation: 20,
   },
   specular: { position: 'absolute', top: 0, left: Spacing.xl, right: Spacing.xl, height: 1, backgroundColor: Colors.glassHighlight },
-  eyebrow: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2 },
+  eyebrow: { ...Type.overline },
   title: { fontFamily: FontFamily.syneBold, fontSize: FontSize['2xl'], color: Colors.text, letterSpacing: -1, marginTop: 2 },
   titleName: { color: Colors.greenPrimary },
   scroll: { marginTop: Spacing.lg },
@@ -115,7 +115,7 @@ const styles = liveStyles(() => StyleSheet.create({
   patchBlock: { marginTop: Spacing.lg, paddingTop: Spacing.xl, borderTopWidth: 1, borderTopColor: Colors.glassBorder },
   section: { marginBottom: Spacing.lg, gap: Spacing.sm },
   tag: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 2 },
-  tagText: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 1, textTransform: 'uppercase' },
+  tagText: { ...Type.overline },
   item: { flexDirection: 'row', gap: Spacing.sm, paddingRight: Spacing.sm },
   dot: { width: 5, height: 5, borderRadius: 2.5, marginTop: 6 },
   itemText: { flex: 1, fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, lineHeight: FontSize.sm * 1.5 },

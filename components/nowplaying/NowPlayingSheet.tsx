@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { haptic } from '@/constants/animation'
 import { Sheet, Button, Chip } from '@/components/ui'
 import { usePageLinks } from '@/hooks/usePageLinks'
@@ -90,10 +90,10 @@ export function NowPlayingSheet({ np, onClose }: {
     <Sheet open={isOpen} onClose={onClose} zIndex={30}>
       {aurora}
       <View style={styles.body}>
-        <View style={[styles.artWrap, { shadowColor: accent }]}>{artView}</View>
+        <View style={[styles.artWrap, { shadowColor: '#000' }]}>{artView}</View>
 
         {/* Track */}
-        <Text style={[styles.kind, styles.kindGap]}>{np?.is_playing ? 'NOW PLAYING' : 'PAUSED'}</Text>
+        <Text style={[styles.kind, styles.kindGap]}>{np?.is_playing ? 'Now playing' : 'Paused'}</Text>
         <Text style={styles.name} numberOfLines={2}>{item?.name}</Text>
         {!!item?.artists?.length && (
           <Text style={styles.artist} numberOfLines={1}>{item.artists.join(', ')}</Text>
@@ -148,17 +148,17 @@ const styles = liveStyles(() => StyleSheet.create({
   },
   art: { width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: FontFamily.syneBold, fontSize: 64 },
-  kind: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2 },
+  kind: { ...Type.overline },
   kindGap: { marginTop: Spacing.lg },
   name: { fontFamily: FontFamily.syneBold, fontSize: FontSize.xl, color: Colors.text, textAlign: 'center', letterSpacing: -0.5, marginTop: 2 },
   artist: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted, marginTop: 2 },
   clock: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textSecondary },
-  progressWrap: { alignSelf: 'stretch', alignItems: 'center', gap: 7, marginTop: Spacing.lg, paddingHorizontal: Spacing.lg },
+  progressWrap: { alignSelf: 'stretch', alignItems: 'center', gap: 8, marginTop: Spacing.lg, paddingHorizontal: Spacing.lg },
   progressBarTrack: { alignSelf: 'stretch', height: 4, borderRadius: 2, backgroundColor: alpha(Colors.greenPrimary, 0.16), overflow: 'hidden' },
   progressBarFill: { height: 4, borderRadius: 2, backgroundColor: Colors.greenPrimary },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing['2xl'], marginTop: Spacing.lg },
   ctrlBtn:  { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
-  ctrlPlay: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', shadowColor: Colors.greenPrimary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
+  ctrlPlay: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 12, elevation: 8 },
   statRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.lg },
   statChip: {
     backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder,

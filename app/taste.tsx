@@ -132,7 +132,7 @@ function ArtistBar({ name, photo, count, maxCount, rank, onPress }: { name: stri
     <View style={a_styles.row}>
       <Text style={a_styles.rank}>{rank}</Text>
       <ArtThumb kind="artist" name={photo} size={36} />
-      <View style={{ flex: 1, gap: 5 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <Text style={a_styles.name} numberOfLines={1}>{name}</Text>
         <View style={a_styles.track}><Animated.View style={[a_styles.fill, barStyle]} /></View>
       </View>
@@ -142,7 +142,7 @@ function ArtistBar({ name, photo, count, maxCount, rank, onPress }: { name: stri
   return onPress ? <TouchableOpacity onPress={onPress} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={`${rank}. ${name}, ${count} ${count === 1 ? 'song' : 'songs'}`}>{inner}</TouchableOpacity> : inner
 }
 const a_styles = liveStyles(() => StyleSheet.create({
-  row:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 5 },
+  row:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 4 },
   rank:  { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 16, textAlign: 'right' },
   name:  { fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text, flex: 1 },
   track: { height: 3, backgroundColor: Colors.glass, borderRadius: 2, overflow: 'hidden', flexDirection: 'row' },
@@ -195,13 +195,13 @@ function FriendCard({ theirs, mine }: { theirs: TasteProfile; mine: TasteProfile
       </View>
       {compat !== null && (
         <View style={f_styles.section}>
-          <Text style={f_styles.sectionLabel}>TASTE MATCH</Text>
+          <Text style={f_styles.sectionLabel}>Taste match</Text>
           <CompatBar pct={compat} />
         </View>
       )}
       {theirs.af && (
         <View style={f_styles.section}>
-          <Text style={f_styles.sectionLabel}>AUDIO PROFILE</Text>
+          <Text style={f_styles.sectionLabel}>Audio profile</Text>
           <View style={{ alignItems: 'center' }}>
             <RadarChart acousticness={theirs.af.acousticness} danceability={theirs.af.danceability} energy={theirs.af.energy} valence={theirs.af.valence} instrumentalness={theirs.af.instrumentalness} liveness={theirs.af.liveness} color={Colors.lavender} size={180} />
           </View>
@@ -209,7 +209,7 @@ function FriendCard({ theirs, mine }: { theirs: TasteProfile; mine: TasteProfile
       )}
       {theirs.topArtists.length > 0 && (
         <View style={f_styles.section}>
-          <Text style={f_styles.sectionLabel}>TOP ARTISTS</Text>
+          <Text style={f_styles.sectionLabel}>Top artists</Text>
           {theirs.topArtists.slice(0, 5).map((a, i) => (
             <View key={a.id} style={f_styles.artistRow}>
               <Text style={f_styles.artistRank}>{i + 1}</Text>
@@ -221,7 +221,7 @@ function FriendCard({ theirs, mine }: { theirs: TasteProfile; mine: TasteProfile
       )}
       {sharedGenres.length > 0 && (
         <View style={f_styles.section}>
-          <Text style={f_styles.sectionLabel}>YOU BOTH LIKE</Text>
+          <Text style={f_styles.sectionLabel}>You both like</Text>
           <View style={f_styles.genreCloud}>
             {sharedGenres.map((g, i) => (
               <View key={g.genre} style={[f_styles.genrePill, { borderColor: `${genreAccents[i % 3]}30` }]}>
@@ -240,15 +240,15 @@ const f_styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.sm },
   name: { fontFamily: FontFamily.display, fontSize: FontSize.lg, color: Colors.text, letterSpacing: -0.5 },
   meta: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, marginTop: 2 },
-  vibePill: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.full, paddingVertical: 3, paddingHorizontal: Spacing.sm, maxWidth: 140 },
+  vibePill: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.full, paddingVertical: 4, paddingHorizontal: Spacing.sm, maxWidth: 140 },
   vibeText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.lavender },
   section: { gap: Spacing.sm },
-  sectionLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2, textTransform: 'uppercase' },
+  sectionLabel: { ...Type.overline },
   artistRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 2 },
   artistRank: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, width: 16, textAlign: 'right' },
   artistName: { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary, flex: 1 },
   genreCloud: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
-  genrePill: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 3, backgroundColor: Colors.glass },
+  genrePill: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 4, backgroundColor: Colors.glass },
   genreText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs },
 })
 
@@ -266,7 +266,7 @@ function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; on
         <View style={styles.card}>
           <View style={styles.cardSpecular} />
           <View style={styles.labelRow}>
-            <Text style={styles.sectionLabel}>TOP ARTISTS</Text>
+            <Text style={styles.sectionLabel}>Top artists</Text>
             <Text style={Type.caption}>by songs in your playlists</Text>
           </View>
           {profile.topArtists.slice(0, 10).map((a, i) => (
@@ -278,7 +278,7 @@ function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; on
       {profile.topGenres.length > 0 && (
         <View style={styles.card}>
           <View style={styles.cardSpecular} />
-          <Text style={styles.sectionLabel}>TOP GENRES</Text>
+          <Text style={styles.sectionLabel}>Top genres</Text>
           <View style={styles.genreCloud}>
             {profile.topGenres.map((g, i) => (
               <View key={g.genre} style={[styles.genrePill, i < 3 && styles.genreTop, { borderColor: `${genreAccents[i % 3]}30` }]}>
@@ -291,7 +291,7 @@ function ProfileContent({ profile, onSelectArtist }: { profile: TasteProfile; on
       {profile.af && (
         <View style={styles.card}>
           <View style={styles.cardSpecular} />
-          <Text style={styles.sectionLabel}>AUDIO FINGERPRINT</Text>
+          <Text style={styles.sectionLabel}>Audio fingerprint</Text>
           <View style={{ alignItems: 'center' }}>
             <RadarChart acousticness={profile.af.acousticness} danceability={profile.af.danceability} energy={profile.af.energy} valence={profile.af.valence} instrumentalness={profile.af.instrumentalness} liveness={profile.af.liveness} color={Colors.greenPrimary} size={200} />
           </View>
@@ -453,11 +453,11 @@ const styles = StyleSheet.create({
 
   card: { backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.lg, overflow: 'hidden', padding: Spacing.lg, gap: Spacing.sm },
   cardSpecular: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: Colors.glassHighlight },
-  sectionLabel: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, color: Colors.textMuted, letterSpacing: 2, textTransform: 'uppercase', marginBottom: Spacing.xs },
+  sectionLabel: { ...Type.overline, marginBottom: Spacing.xs },
   bpmText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', marginTop: Spacing.xs },
 
   genreCloud: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.xs + 2 },
-  genrePill: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 3, backgroundColor: Colors.glass },
+  genrePill: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: Spacing.sm, paddingVertical: 4, backgroundColor: Colors.glass },
   genreText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs },
 
 

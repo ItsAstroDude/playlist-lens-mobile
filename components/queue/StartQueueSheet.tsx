@@ -306,7 +306,7 @@ const styles = liveStyles(() => StyleSheet.create({
   deviceRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   dot: { width: 8, height: 8, borderRadius: 4 },
   deviceText: { flex: 1, fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textSecondary },
-  shuffle: { paddingVertical: 5, paddingHorizontal: Spacing.sm, borderRadius: Radius.full, borderWidth: 1, borderColor: Colors.glassBorder },
+  shuffle: { paddingVertical: 4, paddingHorizontal: Spacing.sm, borderRadius: Radius.full, borderWidth: 1, borderColor: Colors.glassBorder },
   shuffleOn: { borderColor: alpha(Colors.greenPrimary, 0.5), backgroundColor: alpha(Colors.greenPrimary, 0.12) },
   shuffleText: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted },
   shuffleTextOn: { color: Colors.greenPrimary },

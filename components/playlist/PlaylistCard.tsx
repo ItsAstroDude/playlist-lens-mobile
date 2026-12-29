@@ -10,12 +10,12 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated'
-import { Colors, Spacing, Type, alpha, FontSize } from '@/constants/theme'
+import { Colors, Spacing, Type, FontSize } from '@/constants/theme'
 import { Spring, STAGGER_DELAY_MS, haptic } from '@/constants/animation'
 import { getCache, CacheKeys } from '@/utils/cache'
 import { vibeColor } from '@/utils/color'
 import { reduceMotionEnabled } from '@/utils/settings'
-import type { SpotifyPlaylist, PlaylistPalette, PlaylistAnalysis } from '@/types'
+import type { SpotifyPlaylist, PlaylistAnalysis } from '@/types'
 import { useLiveWindow } from '@/utils/liveWindow'
 import { useAccent } from '@/utils/liveAccent'
 
@@ -38,7 +38,6 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 interface PlaylistCardProps {
   playlist:      SpotifyPlaylist
-  palette:       PlaylistPalette | null
   index:         number
   /** `rect` = the cover's frame in window coordinates (for the open transition). */
   onPress:       (playlist: SpotifyPlaylist, rect?: { x: number; y: number; w: number; h: number }) => void
@@ -48,7 +47,7 @@ interface PlaylistCardProps {
   layout?:       'full' | 'grid' | 'tile'
 }
 
-export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, layout = 'full' }: PlaylistCardProps) {
+export function PlaylistCard({ playlist, index, onPress, onLongPress, layout = 'full' }: PlaylistCardProps) {
   useAccent()
   const grid = layout === 'grid'
   const coverUrl = playlist.images?.[0]?.url
@@ -127,8 +126,6 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
     )
   }
 
-  // The tile's edge picks up the cover's own colour.
-  const edge = palette ? alpha(palette.primary, 0.35) : Colors.glassBorder
   // Two across: each fills its cell, with the side gutter outside and half the gap inside
   // (sized by the cell, not the window, which can be stale after Samsung's resize).
   const gridPos = grid
@@ -153,9 +150,10 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
         {playlist.tracks.total} {playlist.tracks.total === 1 ? 'song' : 'songs'}{grid ? '' : ` · ${playlist.owner.display_name}`}
       </Text>
       {cachedVibe && (
-        <View style={[styles.vibe, { borderColor: alpha(vibeColor(cachedVibe), 0.45), backgroundColor: alpha(vibeColor(cachedVibe), 0.12) }]}>
+        <View style={styles.vibe}>
           <View style={[styles.vibeDot, { backgroundColor: vibeColor(cachedVibe) }]} />
-          <Text style={[styles.vibeText, { color: vibeColor(cachedVibe) }]} numberOfLines={1}>{cachedVibe}</Text>
+          {/* "🎹 Instrumental": the dot stands in for the emoji */}
+          <Text style={styles.sub} numberOfLines={1}>{cachedVibe.replace(/^[^a-z]+/i, '')}</Text>
         </View>
       )}
     </View>
@@ -169,7 +167,7 @@ export function PlaylistCard({ playlist, palette, index, onPress, onLongPress, l
         onPress={handlePress}
         onLongPress={handleLongPress}
         delayLongPress={300}
-        style={[pressStyle, styles.tile, grid ? styles.tileGrid : styles.tileRow, { borderColor: edge }]}
+        style={[pressStyle, styles.tile, grid ? styles.tileGrid : styles.tileRow]}
         accessibilityRole="button"
         accessibilityLabel={`${playlist.name}, ${playlist.tracks.total} songs${cachedVibe ? `, ${cachedVibe}` : ''}`}
         accessibilityHint={onLongPress ? 'Opens the playlist. Long-press for more actions.' : 'Opens the playlist.'}
@@ -189,6 +187,7 @@ const styles = StyleSheet.create({
   tile: {
     backgroundColor: Colors.glass,
     borderWidth:     1,
+    borderColor:     Colors.glassBorder,
     borderRadius:    COVER_RADIUS + TILE_PAD,
     padding:         TILE_PAD,
   },
@@ -201,13 +200,12 @@ const styles = StyleSheet.create({
   coverTile:     { borderRadius: COVER_RADIUS, overflow: 'hidden' },
   nameTile:      { ...Type.caption, fontSize: FontSize.xs, color: Colors.text, marginTop: 6, paddingHorizontal: 2 },
 
-  metaRow:  { flex: 1, minWidth: 0, gap: 3, paddingRight: Spacing.sm },
+  metaRow:  { flex: 1, minWidth: 0, gap: 4, paddingRight: Spacing.sm },
   metaGrid: { gap: 2, paddingHorizontal: 4, paddingBottom: 4 },
   name:     { ...Type.heading, fontSize: 16, lineHeight: 20 },
   nameGrid: { ...Type.heading, fontSize: 15, lineHeight: 19, letterSpacing: -0.3 },
   sub:      { ...Type.caption, fontSize: FontSize.xs },
 
-  vibe:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1, maxWidth: '100%' },
+  vibe:     { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%' },
   vibeDot:  { width: 6, height: 6, borderRadius: 3 },
-  vibeText: { ...Type.caption, fontSize: FontSize.xs, letterSpacing: 0.3 },
 })

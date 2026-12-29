@@ -19,6 +19,20 @@ export interface PatchEntry {
 // Newest first. Bump the top entry's `version` whenever a drop should surface notes.
 export const CHANGELOG: PatchEntry[] = [
   {
+    version: '2.0.68',
+    name:    'Quieter edges',
+    date:    '2026-12-29',
+    sections: [
+      {
+        label: 'Improved',
+        items: [
+          'Calmer screens, so the covers stand out: labels no longer shout in capitals, icons share one quiet style, and coloured glows are gone.',
+          'Playlist cards are simpler: a plain edge, and the vibe is a small coloured dot with its name.',
+        ],
+      },
+    ],
+  },
+  {
     version: '2.0.67',
     name:    'Lights up',
     date:    '2026-12-24',

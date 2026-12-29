@@ -100,7 +100,7 @@ export default function BackupScreen() {
       <ScreenHeader title="backup" subtitle="Your history lives only on this phone — keep a copy" />
 
       <Card tone={never ? 'accent' : 'glass'} padded>
-        <Text style={Type.overline}>{never ? 'not backed up yet' : 'last backup'}</Text>
+        <Text style={Type.overline}>{never ? 'Not backed up yet' : 'Last backup'}</Text>
         <Text style={[styles.big, never && { color: Colors.warning }]}>{never ? 'Never' : ago(st.lastAt!)}</Text>
         <Text style={Type.caption}>
           {never
@@ -127,22 +127,22 @@ export default function BackupScreen() {
             hint={st.folderName ? `Into ${st.folderName} · the two newest are kept` : 'Choose a folder once (Drive, Documents…)'}
             onPress={busy ? undefined : () => { haptic.light(); onBackup() }} />
         )}
-        <ListRow icon={busy === 'share' ? 'hourglass-outline' : 'share-outline'} tint="sky" label={busy === 'share' ? 'Making it…' : 'Share a copy'}
+        <ListRow icon={busy === 'share' ? 'hourglass-outline' : 'share-outline'} label={busy === 'share' ? 'Making it…' : 'Share a copy'}
           hint="Send the file to Drive, email or another app" onPress={busy ? undefined : () => { haptic.light(); onShare() }}
           last={!android} />
         {android && (
-          <ToggleRow icon="repeat" tint="violet" label="Back up every week" value={st.weekly} onValueChange={onWeekly}
+          <ToggleRow icon="repeat" label="Back up every week" value={st.weekly} onValueChange={onWeekly}
             hint={st.folderName ? `When you open the app, into ${st.folderName} — only when there are new plays` : 'Into a folder you choose, when you open the app'}
             last={!st.folder} />
         )}
         {android && st.folder && (
-          <ListRow icon="folder-open-outline" tint="amber" label="Change folder" hint={st.folderName ?? undefined}
+          <ListRow icon="folder-open-outline" label="Change folder" hint={st.folderName ?? undefined}
             onPress={() => { haptic.light(); chooseFolder() }} last />
         )}
       </Section>
 
       <Section label="restore">
-        <ListRow icon="cloud-download-outline" tint="pink" label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'}
+        <ListRow icon="cloud-download-outline" label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'}
           hint="Adds its plays to this phone — nothing here is replaced"
           onPress={busy ? undefined : () => { haptic.light(); onRestore() }} last />
       </Section>

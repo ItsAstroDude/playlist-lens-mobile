@@ -7,7 +7,7 @@ import { useLocalSearchParams } from 'expo-router'
 import Animated, {
   useSharedValue, useAnimatedStyle, withSpring, FadeIn,
 } from 'react-native-reanimated'
-import { Colors, FontFamily, FontSize, Spacing, Radius } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Spacing, Radius, Type } from '@/constants/theme'
 import { Screen, ScreenHeader, EmptyState, ArtThumb, TrackRow, Icon } from '@/components/ui'
 import { RollingNumber } from '@/components/motion'
 import { AddToQueueButton } from '@/components/queue/AddToQueueButton'
@@ -153,7 +153,7 @@ function AudioBar({ label, valA, valB, colorA, colorB }: {
   return (
     <View style={styles.audioRow}>
       <Text style={[styles.audioLabel, { textAlign: 'right', color: colorA }]}>{pct(valA)}</Text>
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={{ flex: 1, gap: 4 }}>
         <View style={styles.barTrack} onLayout={e => setBarW(e.nativeEvent.layout.width)}>
           <Animated.View style={[styles.barFill, { backgroundColor: colorA }, styleA]} />
         </View>
@@ -296,7 +296,7 @@ export default function CompareScreen() {
               <View style={styles.card}>
                 <View style={styles.cardSpecular} />
                 <View style={styles.labelRow}>
-                  <Text style={styles.sectionLabel}>artists in both</Text>
+                  <Text style={styles.sectionLabel}>Artists in both</Text>
                   <Text style={styles.count}>{match.artists.length}</Text>
                 </View>
                 {match.artists.slice(0, 6).map(x => (
@@ -315,7 +315,7 @@ export default function CompareScreen() {
               <View style={styles.card}>
                 <View style={styles.cardSpecular} />
                 <View style={styles.labelRow}>
-                  <Text style={styles.sectionLabel}>songs in both</Text>
+                  <Text style={styles.sectionLabel}>Songs in both</Text>
                   {match.songs.length > 0 && <Text style={styles.count}>{match.songs.length}</Text>}
                 </View>
                 {match.songs.length === 0 && <Text style={styles.none}>Not one song in common.</Text>}
@@ -335,7 +335,7 @@ export default function CompareScreen() {
             {sharedGenres.length > 0 && (
               <View style={styles.card}>
                 <View style={styles.cardSpecular} />
-                <Text style={styles.sectionLabel}>shared genres</Text>
+                <Text style={styles.sectionLabel}>Shared genres</Text>
                 <View style={styles.tagWrap}>
                   {sharedGenres.map(g => (
                     <View key={g.genre} style={[styles.genreTag, { borderColor: `${colorA}40` }]}>
@@ -365,12 +365,12 @@ export default function CompareScreen() {
                 <Text style={[styles.colHead, { color: colorA }]} numberOfLines={1}>{dataA.playlistName}</Text>
                 <Text style={[styles.colHead, { color: colorB, textAlign: 'right' }]} numberOfLines={1}>{dataB.playlistName}</Text>
               </View>
-              <StatRow label="tracks"     a={dataA.tracks.length.toLocaleString()} b={dataB.tracks.length.toLocaleString()} colorA={colorA} colorB={colorB} winner={dataA.tracks.length > dataB.tracks.length ? 'a' : dataB.tracks.length > dataA.tracks.length ? 'b' : 'tie'} />
-              <StatRow label="artists"    a={dataA.artistCount.toString()} b={dataB.artistCount.toString()} colorA={colorA} colorB={colorB} winner={dataA.artistCount > dataB.artistCount ? 'a' : dataB.artistCount > dataA.artistCount ? 'b' : 'tie'} />
-              <StatRow label="total time" a={fmtMs(dataA.totalMs)} b={fmtMs(dataB.totalMs)} colorA={colorA} colorB={colorB} />
-              <StatRow label="avg pop"    a={`${dataA.avgPop}/100`} b={`${dataB.avgPop}/100`} colorA={colorA} colorB={colorB} winner={dataA.avgPop > dataB.avgPop ? 'a' : dataB.avgPop > dataA.avgPop ? 'b' : 'tie'} />
+              <StatRow label="Tracks"     a={dataA.tracks.length.toLocaleString()} b={dataB.tracks.length.toLocaleString()} colorA={colorA} colorB={colorB} winner={dataA.tracks.length > dataB.tracks.length ? 'a' : dataB.tracks.length > dataA.tracks.length ? 'b' : 'tie'} />
+              <StatRow label="Artists"    a={dataA.artistCount.toString()} b={dataB.artistCount.toString()} colorA={colorA} colorB={colorB} winner={dataA.artistCount > dataB.artistCount ? 'a' : dataB.artistCount > dataA.artistCount ? 'b' : 'tie'} />
+              <StatRow label="Total time" a={fmtMs(dataA.totalMs)} b={fmtMs(dataB.totalMs)} colorA={colorA} colorB={colorB} />
+              <StatRow label="Avg popularity"    a={`${dataA.avgPop}/100`} b={`${dataB.avgPop}/100`} colorA={colorA} colorB={colorB} winner={dataA.avgPop > dataB.avgPop ? 'a' : dataB.avgPop > dataA.avgPop ? 'b' : 'tie'} />
               {dataA.audioFeatures && dataB.audioFeatures && (
-                <StatRow label="avg bpm" a={dataA.audioFeatures.avgTempo.toString()} b={dataB.audioFeatures.avgTempo.toString()} colorA={colorA} colorB={colorB} />
+                <StatRow label="Avg BPM" a={dataA.audioFeatures.avgTempo.toString()} b={dataB.audioFeatures.avgTempo.toString()} colorA={colorA} colorB={colorB} />
               )}
             </View>
 
@@ -378,7 +378,7 @@ export default function CompareScreen() {
             {dataA.audioFeatures && dataB.audioFeatures && (
               <View style={styles.card}>
                 <View style={styles.cardSpecular} />
-                <Text style={styles.sectionLabel}>audio profile</Text>
+                <Text style={styles.sectionLabel}>Audio profile</Text>
                 {([
                   ['Danceability', dataA.audioFeatures.danceability,     dataB.audioFeatures.danceability],
                   ['Energy',       dataA.audioFeatures.energy,           dataB.audioFeatures.energy],
@@ -394,7 +394,7 @@ export default function CompareScreen() {
             {/* Top artists side-by-side */}
             <View style={styles.card}>
               <View style={styles.cardSpecular} />
-              <Text style={styles.sectionLabel}>top artists</Text>
+              <Text style={styles.sectionLabel}>Top artists</Text>
               <View style={styles.artistCols}>
                 <View style={{ flex: 1 }}>
                   {dataA.topArtists.slice(0, 5).map((a, i) => (
@@ -464,7 +464,7 @@ const styles = liveStyles(() => StyleSheet.create({
   labelRow:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   count:      { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textSecondary },
   none:       { fontFamily: FontFamily.mono, fontSize: FontSize.sm, color: Colors.textMuted },
-  sharedRow:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 3 },
+  sharedRow:  { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: 4 },
   sharedName: { flex: 1, minWidth: 0, fontFamily: FontFamily.monoMedium, fontSize: FontSize.base, color: Colors.text },
   sharedN:    { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.textMuted },
   moreBtn:    { alignSelf: 'center', paddingVertical: Spacing.xs },
@@ -487,19 +487,19 @@ const styles = liveStyles(() => StyleSheet.create({
   cardSpecular: { position: 'absolute', top: 0, left: 0, right: 0, height: 1, backgroundColor: Colors.glassHighlight },
   colHeaders:   { flexDirection: 'row', justifyContent: 'space-between', marginBottom: Spacing.xs, gap: Spacing.sm },
   colHead:      { flex: 1, fontFamily: FontFamily.display, fontSize: FontSize.sm, fontWeight: '700' },
-  sectionLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 2, marginBottom: Spacing.xs },
+  sectionLabel: { ...Type.overline, marginBottom: Spacing.xs },
 
   // Stat rows
-  statRow:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 3 },
+  statRow:   { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 4 },
   statVal:   { flex: 1, fontFamily: FontFamily.display, fontSize: 18, letterSpacing: -0.5 },
   statMid:   { alignItems: 'center', gap: 2, minWidth: 80 },
-  statLabel: { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1.5 },
+  statLabel: { ...Type.overline, textAlign: 'center' },
   tieChip:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: Radius.full, paddingHorizontal: 4, paddingVertical: 1 },
 
   // Audio bars
   audioRow:     { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   audioLabel:   { fontFamily: FontFamily.mono, fontSize: FontSize.xs, width: 36, color: Colors.textMuted },
-  audioBarLabel:{ fontFamily: FontFamily.mono, fontSize: FontSize.xs, color: Colors.textMuted, textAlign: 'center', textTransform: 'uppercase', letterSpacing: 1 },
+  audioBarLabel:{ ...Type.overline, textAlign: 'center' },
   barTrack:     { height: 6, backgroundColor: Colors.glass, borderWidth: 1, borderColor: Colors.glassBorder, borderRadius: 4, overflow: 'hidden', flexDirection: 'row' },
   barFill:      { height: '100%', borderRadius: 4 },
 
@@ -511,7 +511,7 @@ const styles = liveStyles(() => StyleSheet.create({
   // Artist cols
   artistCols:    { flexDirection: 'row', gap: Spacing.md },
   artistDivider: { width: 1, alignSelf: 'stretch' },
-  artistName:    { fontFamily: FontFamily.mono, fontSize: FontSize.sm, paddingVertical: 3 },
+  artistName:    { fontFamily: FontFamily.mono, fontSize: FontSize.sm, paddingVertical: 4 },
 
   // Picker modal
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },

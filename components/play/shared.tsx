@@ -1,12 +1,12 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { router } from 'expo-router'
-import { Colors, FontFamily, FontSize, Radius, Spacing, alpha } from '@/constants/theme'
+import { Colors, FontFamily, FontSize, Radius, Spacing, alpha, Type } from '@/constants/theme'
 import { Chip } from '@/components/ui'
 import { artistHref, songHref, roundLinkList, type PageRef } from '@/utils/itemStats'
 import { liveStyles } from '@/utils/liveAccent'
 
-/** "ROUND 3 OF 10" on the left, the score on the right. */
+/** "Round 3 of 10" on the left, the score on the right. */
 export function ScoreLine({ left, right }: { left: string; right: string }) {
   return (
     <View style={g.scoreLine} accessible accessibilityLabel={`${left}. ${right}`}>
@@ -27,7 +27,7 @@ export function RoundLinks({ items, max = 6 }: { items: PageRef[]; max?: number 
   if (!list.length) return null
   return (
     <View style={g.links}>
-      <Text style={g.overline}>FROM THIS ROUND</Text>
+      <Text style={g.overline}>From this round</Text>
       <View style={g.linkChips}>
         {list.map(it => (
           <Chip key={`${it.kind}|${it.name}|${it.artist ?? ''}`} label={it.name} icon={it.kind === 'artist' ? 'person' : 'musical-note'}
@@ -42,7 +42,7 @@ export const g = liveStyles(() => StyleSheet.create({
   links:      { gap: Spacing.sm, marginTop: Spacing.md },
   linkChips:  { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   scoreLine:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 2 },
-  overline:   { fontFamily: FontFamily.monoMedium, fontSize: FontSize.xs, letterSpacing: 2, color: Colors.textMuted },
+  overline:   { ...Type.overline },
   scoreRight: { fontFamily: FontFamily.monoMedium, fontSize: FontSize.sm, color: Colors.warning },
   title:      { fontFamily: FontFamily.syneBold, fontSize: FontSize['2xl'], color: Colors.text, letterSpacing: -1 },
   question:   { fontFamily: FontFamily.syneBold, fontSize: FontSize.lg + 2, lineHeight: 26, color: Colors.text, letterSpacing: -0.5 },
